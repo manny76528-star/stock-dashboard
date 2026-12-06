@@ -21881,7 +21881,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v45';
+const DASH_VER='v46';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22683,7 +22683,9 @@ function v45NavAt(S,d){let r=null;for(const e of S){if(e[0]>d)break;r=e;}return 
 function v45Rec(f){return (db.settings&&db.settings.fundRecon||{})[f.id]||null;}
 function v45FundVal(f,d){const S=v45NavS(f);if(!S)return null;const rec=v45Rec(f);
   const L=(db.fundDeductionLogs||[]).filter(x=>x.fundId===f.id&&x.date<=d);const inv=L.reduce((s,x)=>s+(x.amount||0),0);
-  let u=rec&&rec.date<=d?+rec.units||0:0;L.forEach(x=>{if(rec&&rec.date<=d&&x.date<=rec.date)return;u+=(x.amount||0)/v45NavOn(S,x.date);});   // 手續費 0%
+  const useRec=rec&&rec.date<=d,need=L.filter(x=>!(useRec&&x.date<=rec.date));
+  if(need.some(x=>_dayDiff(S[0][0],x.date)>7))return{inv,units:null,nav:null,mv:inv,navDate:null,gap:S[0][0]};   // 淨值歷史沒抓到那麼早，單位數算不出來
+  let u=useRec?+rec.units||0:0;need.forEach(x=>{u+=(x.amount||0)/v45NavOn(S,x.date);});   // 手續費 0%
   const n=v45NavAt(S,d);if(!n)return{inv,units:u,nav:null,mv:inv,navDate:null};return{inv,units:u,nav:n[1],navDate:n[0],mv:u*n[1]};}
 function v45FundsVal(F,d){let inv=0,mv=0,ok=false,nd=null;F.forEach(f=>{const v=v45FundVal(f,d);const i=(db.fundDeductionLogs||[]).filter(x=>x.fundId===f.id&&x.date<=d).reduce((s,x)=>s+(x.amount||0),0);
   if(v&&v.nav!=null){ok=true;inv+=v.inv;mv+=v.mv;if(!nd||v.navDate>nd)nd=v.navDate;}else{inv+=i;mv+=i;}});return{inv,mv,ok,nd};}
@@ -22703,8 +22705,11 @@ function v45FundHero(){const h=document.querySelector('#v15-fund .v15-hero');if(
   h.classList.add('v45-hero');h.innerHTML=left;if(kv)h.appendChild(kv);if(hb)h.appendChild(hb);
   // 只有自動抓淨值失敗才出現一行小字
   const bad=on.filter(f=>(db.fundDeductionLogs||[]).some(x=>x.fundId===f.id)&&!v45NavS(f));
-  document.querySelector('#v15-fund .v45-nerr')?.remove();
-  if(bad.length||(_v45NavErr&&!_v45Nav))h.insertAdjacentHTML('afterend',`<div class="v45-nerr">⚠️ ${bad.length?_ae(bad.map(f=>f.name).join('、'))+' ':''}今天基金淨值沒抓到${_v45NavErr?'（'+_ae(_v45NavErr)+'）':''}，市值和報酬率先用上次的；可以按該檔的「🧾 和銀行對帳」填單位數。</div>`);}
+  const gap=on.map(f=>({f,v:v45FundVal(f,T)})).filter(x=>x.v&&x.v.gap);
+  document.querySelector('#v15-fund .v45-nerr')?.remove();let msg='';
+  if(bad.length||(_v45NavErr&&!_v45Nav))msg=/404/.test(_v45NavErr)&&!_v45Nav?'⏳ 基金淨值檔還沒建立：雲端第一次抓完後，GitHub 網頁大約 1～2 分鐘才會更新，等一下重新整理就好。':`⚠️ ${bad.length?_ae(bad.map(f=>f.name).join('、'))+' ':''}今天基金淨值沒抓到${_v45NavErr?'（'+_ae(_v45NavErr)+'）':''}${_v45Nav?'，市值和報酬率先用上次的':''}；可以按該檔的「🧾 和銀行對帳」填單位數。`;
+  else if(gap.length)msg=`ℹ️ 基金淨值歷史目前只抓到 ${_b6md(gap[0].v.gap)} 以後，更早扣款的單位數算不出來，所以 ${_ae(gap.map(x=>String(x.f.name).replace(/基金$/,'')).join('、'))} 先不顯示市值。雲端會再試著補歷史；等不及的話按該檔「🧾 和銀行對帳」填一次 LINE Bank 上的持有單位數就能算。`;
+  if(msg)h.insertAdjacentHTML('afterend',`<div class="v45-nerr">${msg}</div>`);}
 // 每檔基金：淨值、估算單位、市值；🧾 和銀行對帳
 function v45FundCards(){const all=db.settings?.fundDeductions||[],T=_twToday();document.querySelectorAll('#v15-fund .v15-fc').forEach((c,i)=>{const f=all[i];if(!f)return;
   const v=v45FundVal(f,T),rec=v45Rec(f),fr=c.querySelector('.v15-fr2'),ff=c.querySelector('.v15-ff2');if(!fr||!ff)return;
