@@ -967,6 +967,7 @@ body.fam2on #v20-px,body.fam2on #v31-plbtn-fam,body.fam3on #v31-plbtn-fam{displa
 .db-page-name{white-space:nowrap;flex-shrink:0}.db-topbar-left{flex:1 1 auto;min-width:0}#v13-sw{min-width:150px;flex:0 1 auto}
 .db-topbar-right #pstat{max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db-topbar-right>button,.db-topbar-right>a{white-space:nowrap;flex-shrink:0}
 @media(max-width:1500px){.db-topbar-right #pstat{display:none}}
+.v45-dk1 .t{font-size:12.5px;font-weight:700;color:#334155}.v45-dk1 .v45-dt{font-size:19px}.v45-dk1 .v45-dl{max-height:84px}.v45-dk1 .s{font-size:12.5px;color:#475569;margin-top:3px}
 .v45-pt{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;white-space:nowrap;margin-left:2px}.v45-pt.pl{background:#dbeafe;color:#1d4ed8}.v45-pt.cs{background:#fee2e2;color:#b91c1c}
 body:not(.privacy) .v45-ph{display:none!important}body.privacy .v45-h{display:none!important}body.privacy .v45-hv2{visibility:hidden!important}
 #dbpage-invest .privacy-mask,#inv-detail-modal-body .privacy-mask{filter:none!important}body.privacy #dbpage-invest .privacy-mask{visibility:hidden}
@@ -1037,6 +1038,13 @@ body:not(.v31-plon) .v31-pl{filter:none!important;user-select:auto;pointer-event
 #v15-fund .v15-chc .v15-h{display:flex;align-items:center;gap:8px}
 #v15-fund .v15-chc .v15-h .v45-tabs{padding:2px}#v15-fund .v15-chc .v15-h .v45-tabs button{padding:4px 11px;font-size:12.5px}
 #v15-fund .v15-chw{height:auto!important;flex:1;min-height:140px}
+#v15-chw{position:relative;cursor:crosshair}
+.v46-gl{display:none;position:absolute;inset:0;pointer-events:none}.v46-gl i{position:absolute;border-left:1.5px dashed #334155;width:0}.v46-gl b{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:3px solid #2563eb;box-sizing:border-box}
+.v46-tip{display:none;position:absolute;z-index:5;background:#fff;border:1.5px solid #bfdbfe;border-radius:12px;padding:8px 11px;box-shadow:0 8px 22px rgba(15,23,42,.14);font-size:12.5px;min-width:190px;max-width:260px;pointer-events:auto}
+.v46-th{font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:5px;white-space:nowrap}.v46-th span{font-weight:500;color:#94a3b8;font-size:11px}
+.v46-tg2{display:grid;grid-template-columns:repeat(2,auto);gap:3px 14px}.v46-tg2 span{display:block;font-size:11px;color:#64748b}.v46-tg2 b{font-family:'JetBrains Mono',monospace;font-size:14px}
+.v46-tf{margin-top:6px;border-top:1px dashed #e2e8f0;padding-top:5px;display:flex;flex-direction:column;gap:3px;color:#475569}
+.v46-tf>div{display:flex;align-items:center;gap:5px;white-space:nowrap}.v46-tf i{width:9px;height:9px;border-radius:3px;flex-shrink:0}.v46-tf b{font-family:'JetBrains Mono',monospace;margin-left:auto}.v46-tn{margin-left:6px;color:#94a3b8;font-size:11.5px}.v46-tn b{color:#334155;margin:0}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -21910,7 +21918,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v47';
+const DASH_VER='v50';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22605,11 +22613,17 @@ function v45PasteApply(){const B=v45Split(document.getElementById('v45-pt').valu
 // ── ⑩ 今天頁大卡：30 天內股息（照日期排）──
 function v45Div30(){const T=_twToday(),E=_addDays(T,30);const nm=c=>{const i=(db.investments||[]).find(x=>x.code===c);return i&&i.name||(db.prices?.[c]?.name)||'';};
   return (db.dividends||[]).filter(d=>d.date&&d.date<=E&&(d.date>T||(d.date===T&&d.pending))).sort((a,b)=>a.date.localeCompare(b.date)||String(a.code).localeCompare(String(b.code))).map(d=>({...d,nm:nm(d.code)}));}
-function v45DivCard(){const box=document.getElementById('v11-today');if(!box)return;const k=[...box.querySelectorAll('.v11-k4 > .v11-k')].find(x=>/下次股息|30 天內股息/.test(x.querySelector('.t')?.textContent||''));if(!k)return;
-  const L=v45Div30(),T=_twToday(),tot=L.reduce((s,d)=>s+(d.amount||0),0),W='日一二三四五六';k.classList.add('v45-dk');
+function v45DivHTML(){const L=v45Div30(),T=_twToday(),tot=L.reduce((s,d)=>s+(d.amount||0),0),W='日一二三四五六';
   if(!L.length){const n=(db.dividends||[]).filter(d=>d.date&&d.date>T).sort((a,b)=>a.date.localeCompare(b.date))[0];
-    k.innerHTML=`<div class="t">💰 30 天內股息</div><div class="v" style="font-size:15px;color:#64748b">30 天內沒有股息入帳</div><div class="s">${n?`下一筆 ${_b6md(n.date)} ${_ae(n.code)} +${Math.round(n.amount||0).toLocaleString()}`:'暫無預告'}</div>`;return;}
-  k.innerHTML=`<div class="v45-dh"><span class="t">💰 30 天內股息 <span class="v45-dn">${L.length} 筆</span></span><b class="v45-dt">${_b6m(tot)}</b></div><div class="v45-dl">${L.map(d=>{const n=_dayDiff(d.date,T);return`<div><b class="mono">${_b6md(d.date)}</b><span class="w">週${W[_dowOf(d.date)]}</span><span class="c">${_ae(d.code)} ${_ae(d.nm)}</span><span class="w">${n===0?'今天':n+' 天後'}</span><b class="a">+${Math.round(d.amount||0).toLocaleString()}</b></div>`;}).join('')}</div>`;}
+    return`<div class="t">💰 30 天內股息</div><div class="v" style="font-size:15px;color:#64748b">30 天內沒有股息入帳</div><div class="s">${n?`下一筆 ${_b6md(n.date)} ${_ae(n.code)} +${Math.round(n.amount||0).toLocaleString()}`:'暫無預告'}</div>`;}
+  // 只顯示代號（不顯示名稱）
+  return`<div class="v45-dh"><span class="t">💰 30 天內股息 <span class="v45-dn">${L.length} 筆</span></span><b class="v45-dt">${_b6m(tot)}</b></div><div class="v45-dl">${L.map(d=>{const n=_dayDiff(d.date,T);return`<div><b class="mono">${_b6md(d.date)}</b><span class="w">週${W[_dowOf(d.date)]}</span><span class="c">${_ae(d.code)}</span><span class="w">${n===0?'今天':n+' 天後'}</span><b class="a">+${Math.round(d.amount||0).toLocaleString()}</b></div>`;}).join('')}</div>`;}
+function v45DivCard(){const box=document.getElementById('v11-today');if(!box)return;const k=[...box.querySelectorAll('.v11-k4 > .v11-k')].find(x=>/下次股息|30 天內股息/.test(x.querySelector('.t')?.textContent||''));if(!k)return;
+  k.classList.add('v45-dk');k.innerHTML=v45DivHTML();}
+// 投資頁「我的持股」那張「下次股息」也改成 30 天內股息（同一個樣子）
+function v45DivL1(){const b=document.getElementById('invest-l1-body');if(!b)return;const k=[...b.querySelectorAll('.b8-k4 > div')].find(x=>/下次股息|30 天內股息/.test(x.firstElementChild?.textContent||''));if(!k)return;
+  k.classList.add('v45-dk','v45-dk1');k.innerHTML=v45DivHTML();}
+(function(){const o=_renderInvestL1Body;_renderInvestL1Body=function(){const r=o.apply(this,arguments);try{v45DivL1();}catch(e){console.warn('v45 L1 div',e);}return r;};})();
 
 // ── ⑫ 永豐不限用途：剩下的額度付不起 4 次利息就通知 ──
 function v45FlexInt(f){const L=(db.flexDeductLogs||[]).filter(x=>x.id===f.id&&x.amount>0).sort((a,b)=>a.date.localeCompare(b.date));const last=L[L.length-1];
@@ -22638,6 +22652,10 @@ function v45LbChip(){const bar=document.querySelector('.db-topbar-right');if(!ba
 (function(){const o=dbShowPage;dbShowPage=function(){const r=o.apply(this,arguments);try{v45LbChip();}catch(e){}return r;};})();
 (function(){const o=save;save=function(){const r=o.apply(this,arguments);try{clearTimeout(window._v45lbT);window._v45lbT=setTimeout(v45LbChip,200);}catch(e){}return r;};})();
 setTimeout(()=>{try{v45LbChip();}catch(e){}},1200);
+// 手機版也改成「30 天內股息」：把清單一起同步給手機（只有日期、代號、金額）
+(function(){const o=buildMobileV2;buildMobileV2=function(){const r=o.apply(this,arguments);try{const T=_twToday();
+  r.inv.div30=v45Div30().map(d=>({date:d.date,code:String(d.code||''),amt:Math.round(d.amount||0)}));
+  const n=(db.dividends||[]).filter(d=>d.date&&d.date>T).sort((a,b)=>a.date.localeCompare(b.date))[0];r.inv.nextCode=n?String(n.code||''):'';}catch(e){}return r;};})();
 
 // ── ⑨ 現股／質押中：照質押頁的張數自動標 ──
 function v45PlLots(code){const C=String(code||'').toUpperCase();return (db.pledgeAssets||[]).filter(a=>String(a.code||'').toUpperCase()===C).reduce((s,a)=>s+(+a.lots||0),0);}
@@ -22781,16 +22799,19 @@ v15Chart=function(){const ck=document.getElementById('v15-cks'),w=document.getEl
       svg+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" font-size="11" fill="#64748b" text-anchor="middle">${+m.slice(5)}月</text>`;});
     const pts=cum.map((v,i)=>`${pl+i*bw+bw/2},${YL(v).toFixed(1)}`);svg+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#334155" stroke-width="2.6"/>`+pts.map(p=>`<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="3" fill="#fff" stroke="#334155" stroke-width="2"/>`).join('');
     const lp=pts[pts.length-1].split(',');svg+=`<text x="${Math.min(+lp[0],W-pr-4)}" y="${+lp[1]-9}" font-size="11.5" font-weight="800" fill="#334155" text-anchor="end">${_b6m(cum[n-1])}</text>`;
-    sum.innerHTML=`${sel.length>1?sel.map(f=>`<span><i style="background:${FC(f)}"></i>${_ae(nm(f))}</span>`).join(''):''}<span><i style="background:#334155;height:3px"></i>累積投入</span>`;}
+    sum.innerHTML=`${sel.length>1?sel.map(f=>`<span><i style="background:${FC(f)}"></i>${_ae(nm(f))}</span>`).join(''):''}<span><i style="background:#334155;height:3px"></i>累積投入</span>`;
+    window._v46CD={t:'inv',W,H,pt,pb,x:M.map((m,i)=>pl+i*bw+bw/2),y:cum.map(v=>YL(v)),it:M.map((m,i)=>({m,cum:cum[i],tot:mon[i],per:sel.map(f=>({f,a:amt(m,f),c:FC(f)}))}))};}
   else{// 每週五一個點（從開始扣款那週到今天）
     const start=logs.filter(x=>sel.some(f=>f.id===x.fundId))[0]?.date||logs[0].date;let D=[];for(let d=_v18Fri(start);d<T;d=_addDays(d,7))D.push(d);D.push(T);
     const P=D.map(d=>({d,...v45FundsVal(sel,d)})).filter(p=>p.inv>0);const ok=P.some(p=>p.ok);
     if(!ok){w.innerHTML=`<div class="v45-nod">📭 還沒抓到基金淨值<br><small>雲端每天早上 9 點會自動抓；抓到之後這裡就會出現${_v45FT.t==='mv'?'市值':'報酬率'}走勢</small></div>`;sum.innerHTML='';return;}
     const n=P.length,X=i=>pl+(n<2?0:i*(W-pl-pr)/(n-1)),last=P[n-1],gain=last.mv-last.inv,nd=last.nd;
     const lab=[0,Math.floor((n-1)/2),n-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${H-6}" font-size="11" fill="#64748b" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${_b6md(P[i].d)}</text>`).join('');
+    window._v46CD={t:_v45FT.t,W,H,pt,pb,x:P.map((p,i)=>X(i)),y:[],it:P,sel};
     if(_v45FT.t==='mv'){const mx=Math.max(...P.map(p=>Math.max(p.mv,p.inv)))*1.05,Y=v=>pt+(1-v/mx)*(H-pt-pb);svg+=yAx(0,mx,wan);
       for(let i=1;i<n;i++){const a=P[i-1],b=P[i],up=(a.mv-a.inv)+(b.mv-b.inv)>=0;svg+=`<polygon points="${X(i-1)},${Y(a.inv)} ${X(i)},${Y(b.inv)} ${X(i)},${Y(b.mv)} ${X(i-1)},${Y(a.mv)}" fill="${up?'#dc2626':'#16a34a'}" opacity=".13"/>`;}
       svg+=`<polyline points="${P.map((p,i)=>X(i)+','+Y(p.inv).toFixed(1)).join(' ')}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${P.map((p,i)=>X(i)+','+Y(p.mv).toFixed(1)).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.8"/>`+P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.mv).toFixed(1)}" r="6" fill="transparent"><title>${_b6md(p.d)} 市值 ${_b6m(p.mv)}・投入 ${_b6m(p.inv)}</title></circle>`).join('');
+      window._v46CD.y=P.map(p=>Y(p.mv));
       sum.innerHTML=`市值 <b>${_b6m(last.mv)}</b>　投入 <b>${_b6m(last.inv)}</b>　${gain>=0?'賺':'賠'} <b style="color:${gain>=0?'#dc2626':'#16a34a'}">${gain>=0?'+':'−'}${_b6m(Math.abs(gain))}</b><span class="v15-sub">　${nd?_b6md(nd)+' 淨值':''}</span>`;}
     else{const pc=P.map(p=>p.inv>0?(p.mv/p.inv-1)*100:0);const man=_v45FT.f==='all'?(db.fundPerf||[]).filter(x=>x.date>=start):[];
       let mn=Math.min(0,...pc,...man.map(x=>+x.pct)),mx=Math.max(0,...pc,...man.map(x=>+x.pct));const pad=Math.max(1,(mx-mn)*.12);mn-=pad;mx+=pad;const Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
@@ -22801,6 +22822,7 @@ v15Chart=function(){const ck=document.getElementById('v15-cks'),w=document.getEl
         else{const t=a/(a-b),xm=X(i-1)+(X(i)-X(i-1))*t;svg+=`<line x1="${X(i-1)}" y1="${Y(a)}" x2="${xm}" y2="${Y(0)}" stroke="${a>=0?'#dc2626':'#16a34a'}" stroke-width="2.6"/><line x1="${xm}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(b)}" stroke="${b>=0?'#dc2626':'#16a34a'}" stroke-width="2.6"/>`;}}
       svg+=P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(pc[i]).toFixed(1)}" r="${i===n-1?4.5:6}" fill="${i===n-1?(pc[i]>=0?'#dc2626':'#16a34a'):'transparent'}"><title>${_b6md(p.d)} ${_v18Pct(pc[i])}</title></circle>`).join('');
       const lv=pc[n-1];svg+=`<text x="${X(n-1)-8}" y="${Y(lv)+(lv>=0?-9:16)}" font-size="12" font-weight="800" fill="${lv>=0?'#dc2626':'#16a34a'}" text-anchor="end">${_v18Pct(lv)}</text>`;
+      window._v46CD.y=pc.map(v=>Y(v));
       sum.innerHTML=`${_ae(_v45FT.f==='all'?'全部':nm(sel[0]))} <b style="color:${lv>=0?'#dc2626':'#16a34a'};font-size:16px">${_v18Pct(lv)}</b><span class="v15-sub">　自 ${start.replace(/-/g,'/')}${nd?'・'+_b6md(nd)+' 淨值':''}${man.length?'・灰點＝以前手動填的':''}</span>`;}
     svg+=lab;}
   w.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${svg}</svg>`;};
@@ -22908,6 +22930,38 @@ function v46FundTable(){const box=document.getElementById('v15-fund'),fcs=box&&b
 // 走勢圖：分頁按鈕搬到標題同一行
 (function(){const o=v15Chart;v15Chart=function(){const r=o.apply(this,arguments);try{const ck=document.getElementById('v15-cks'),h=ck&&ck.parentElement.querySelector('.v15-h');const t=ck&&ck.querySelector('.v45-tabs');
   if(h&&t){h.querySelector('.v45-tabs')?.remove();h.querySelector('.v31-tip')?.remove();t.style.marginLeft='auto';h.appendChild(t);}}catch(e){}return r;};})();
+
+// ══ v46b：基金走勢——點（或滑過）某一週／某個月，框框跟著那一點跳出來（樣板 B）══
+function v46Pct(v){return(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';}
+function v46TipHTML(D,i){const W='日一二三四五六',col=v=>v>=0?'#dc2626':'#16a34a',nm=f=>String(f.name||'').replace(/基金$/,'');
+  if(D.t==='inv'){const x=D.it[i];return`<div class="v46-th">📅 ${x.m.slice(0,4)} 年 ${+x.m.slice(5)} 月</div>
+    <div class="v46-tg2"><div><span>這個月投入</span><b>${_b6m(x.tot)}</b></div><div><span>累積投入</span><b>${_b6m(x.cum)}</b></div></div>
+    ${x.per.length>1?`<div class="v46-tf">${x.per.map(p=>`<div><i style="background:${p.c}"></i>${_ae(nm(p.f))}<b>${_b6m(p.a)}</b></div>`).join('')}</div>`:''}`;}
+  const p=D.it[i],g=p.mv-p.inv,pc=p.inv>0?(p.mv/p.inv-1)*100:0,FS=D.sel||[];
+  const per=FS.map(f=>{const v=v45FundVal(f,p.d),S=v45NavS(f),n=S&&v45NavAt(S,p.d);if(!v||v.nav==null)return'';const fp=v.inv>0?(v.mv/v.inv-1)*100:0;
+    return`<div><i style="background:${V15FC[(db.settings.fundDeductions||[]).indexOf(f)%V15FC.length][0]}"></i>${_ae(nm(f))}<span class="v46-tn">淨值 <b>${n?(+n[1]).toFixed(2):'—'}</b></span><b style="color:${col(fp)}">${v46Pct(fp)}</b></div>`;}).join('');
+  return`<div class="v46-th">📅 ${p.d.replace(/-/g,'/')}（${W[_dowOf(p.d)]}）${p.nd&&p.nd!==p.d?`<span>${_b6md(p.nd)} 淨值</span>`:''}</div>
+    <div class="v46-tg2"><div><span>${FS.length>1?'全部報酬率':'報酬率'}</span><b style="color:${col(pc)}">${v46Pct(pc)}</b></div><div><span>市值</span><b>${_b6m(p.mv)}</b></div><div><span>投入</span><b>${_b6m(p.inv)}</b></div><div><span>${g>=0?'賺':'賠'}</span><b style="color:${col(g)}">${g>=0?'+':'−'}${_b6m(Math.abs(g))}</b></div></div>
+    ${FS.length>1&&per?`<div class="v46-tf">${per}</div>`:''}`;}
+function v46TipAt(i){const w=document.getElementById('v15-chw'),D=window._v46CD;if(!w||!D||!D.x.length)return;i=Math.max(0,Math.min(D.x.length-1,i));
+  const svg=w.querySelector('svg');if(!svg)return;const r=svg.getBoundingClientRect(),wr=w.getBoundingClientRect(),sx=r.width/D.W,sy=r.height/D.H;
+  const px=D.x[i]*sx+(r.left-wr.left),py=(D.y[i]!=null?D.y[i]:D.H/2)*sy+(r.top-wr.top);
+  let g=w.querySelector('.v46-gl');if(!g){g=document.createElement('div');g.className='v46-gl';g.innerHTML='<i></i><b></b>';w.appendChild(g);}
+  g.style.display='block';g.firstChild.style.cssText=`left:${px}px;top:${D.pt*sy+(r.top-wr.top)}px;height:${(D.H-D.pt-D.pb)*sy}px`;g.lastChild.style.cssText=`left:${px}px;top:${py}px`;
+  let t=w.querySelector('.v46-tip');if(!t){t=document.createElement('div');t.className='v46-tip';w.appendChild(t);}
+  t.innerHTML=v46TipHTML(D,i);t.style.display='block';const tw=t.offsetWidth,th=t.offsetHeight;
+  let left=px>wr.width/2?px-tw-14:px+14;left=Math.max(2,Math.min(wr.width-tw-2,left));let top=py-th/2;top=Math.max(2,Math.min(wr.height-th-2,top));
+  t.style.left=left+'px';t.style.top=top+'px';w.dataset.sel=i;}
+function v46TipHide(){const w=document.getElementById('v15-chw');if(!w)return;w.querySelectorAll('.v46-tip,.v46-gl').forEach(e=>e.style.display='none');delete w.dataset.sel;}
+function v46TipBind(){const w=document.getElementById('v15-chw');if(!w||w.dataset.v46)return;w.dataset.v46=1;w.style.position='relative';
+  const idx=e=>{const D=window._v46CD,svg=w.querySelector('svg');if(!D||!svg)return -1;const r=svg.getBoundingClientRect(),cx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)*D.W/r.width;
+    let b=0,bd=1e9;D.x.forEach((x,i)=>{const d=Math.abs(x-cx);if(d<bd){bd=d;b=i;}});return b;};
+  w.addEventListener('mousemove',e=>{if(e.target.closest('.v46-tip'))return;const i=idx(e);if(i>=0)v46TipAt(i);});
+  w.addEventListener('mouseleave',v46TipHide);
+  w.addEventListener('click',e=>{if(e.target.closest('.v46-tip'))return;const i=idx(e);if(i>=0)v46TipAt(i);});
+  w.addEventListener('touchstart',e=>{const i=idx(e);if(i>=0)v46TipAt(i);},{passive:true});}
+document.addEventListener('click',e=>{const w=document.getElementById('v15-chw');if(w&&w.dataset.sel!=null&&!w.contains(e.target))v46TipHide();});
+(function(){const o=v15Chart;v15Chart=function(){const r=o.apply(this,arguments);try{const w=document.getElementById('v15-chw');if(w){w.querySelectorAll('title').forEach(t=>t.remove());v46TipBind();}}catch(e){console.warn('v46 tip',e);}return r;};})();
 </script>
 
 </div><!-- /main-content -->
