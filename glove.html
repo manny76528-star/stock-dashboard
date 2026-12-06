@@ -446,6 +446,23 @@ body{
 .g4-pl{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:14px;text-align:right;line-height:1.15}.g4-pl small{display:block;font-size:11px}
 .g-card{position:relative}.g4-rk{position:absolute;left:10px;top:10px;z-index:2;background:#f59e0b;color:#fff;font-weight:900;font-size:13px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .gv-tools .g4-sort{margin:0}.gv-tools .g4-sort button.on{border-color:#2563eb}
+.g4-tb{padding:7px 12px;background:#fff;color:#334155;border:1px solid var(--border,#e5e7eb);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;font-family:inherit}.g4-tb:hover{background:#f1f5f9}
+
+/* ══ v6 手套日記配色 A：白卡＋藍色（拿掉黑底）══ */
+#gpage-dashboard{background:#f6f8fb!important}
+.gv-hi h1,.gv-sec b{color:#0f172a}.gv-hi span,.gv-sec span{color:#64748b}
+.gv-h{height:auto!important;background:#fff!important;border:1px solid #e2e8f0;box-shadow:0 6px 18px rgba(15,23,42,.07)!important;display:flex;flex-direction:column}
+.gv-h img,.gv-h .noimg{height:210px!important;flex-shrink:0}.gv-h .noimg{background:#f1f5f9!important;font-size:64px!important}
+.gv-h .ov{position:static!important;background:none!important;color:#0f172a!important;padding:12px 18px 16px!important}
+.gv-h .b{color:#2563eb!important;font-weight:800;font-size:12px!important}.gv-h .m{color:#0f172a;font-size:22px!important}
+.gv-h .tags span{background:#f1f5f9!important;color:#334155!important}
+.gv-h .badge{background:#f1f5f9!important;color:#475569!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}.gv-h .badge.best{background:#dbeafe!important;color:#1d4ed8!important}
+.gv-mo{color:#2563eb!important}.gv-e{border-color:#e2e8f0!important}.gv-e:hover{border-color:#93c5fd!important;box-shadow:0 8px 20px rgba(37,99,235,.08)!important}.gv-e .br{color:#2563eb!important}.gv-e .t{color:#0f172a}.gv-e .ni{background:#f1f5f9}
+.gv-panel{background:#fff!important;color:#0f172a!important;border:1px solid #e2e8f0;border-top:4px solid #2563eb;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.gv-panel .row{border-bottom-color:#f1f5f9!important}.gv-panel .row span{color:#64748b}
+.gv-chip.ok{background:#dbeafe!important;color:#1d4ed8!important}.gv-chip.ng{background:#fee2e2!important;color:#b91c1c!important}
+#gv-detail .ths img.on{border-color:#2563eb}
+.gv-h .tags .gv-st,.gv-h .tags .gv-st *{color:#f59e0b!important;background:none!important;padding:0!important}.gv-h .tags .gv-st i{color:#cbd5e1!important}#gv-detail .tl div:before{background:#2563eb}
 </style>
 </head>
 <body>
@@ -471,9 +488,6 @@ body{
     <div class="g-nav-item" id="gnav-sold" onclick="gShowPage('sold')">
       <span class="g-nav-icon">🤝</span>已售出紀錄
     </div>
-    <div class="g-nav-item" id="gnav-wish" onclick="gShowPage('wish')">
-      <span class="g-nav-icon">👁</span>觀察中清單
-    </div>
     <div class="g-nav-section">記錄</div>
     <div class="g-nav-item" id="gnav-gallery" onclick="gShowPage('gallery')">
       <span class="g-nav-icon">🖼</span>手套畫廊
@@ -481,9 +495,7 @@ body{
   </nav>
   <div class="g-sidebar-footer">
     <button class="g-sidebar-btn primary" onclick="openAddDrawer()">＋ 新增手套</button>
-    <button class="g-sidebar-btn" onclick="manualSync()">☁️ 雲端同步</button>
-    <a href="index.html" class="g-sidebar-btn" style="text-decoration:none;display:block;text-align:left">🏠 主目錄</a>
-    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v4・2026/12/06</div>
+    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v6・2026/12/06</div>
   </div>
 </div>
 
@@ -494,6 +506,8 @@ body{
     <div class="g-topbar-actions">
       <div id="g-sync-status" style="font-size:12px;color:var(--muted)"></div>
       <button style="padding:7px 14px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer" onclick="openAddDrawer()">＋ 新增手套</button>
+      <button class="g4-tb" onclick="manualSync()" title="跟雲端同步">☁️ 雲端同步</button>
+      <a class="g4-tb" href="index.html" title="回主目錄">🏠 主目錄</a>
     </div>
   </div>
 
@@ -1807,7 +1821,7 @@ function renderGvHome(){
   // 目前持有（放大）
   const hero=hold.length?`<div class="gv-sec"><b>⭐ 目前持有</b><span>${hold.length} 隻・點一下看詳情</span></div><div class="gv-hero">${hold.map(g=>{const img=(g.images||[])[0];
     return`<div class="gv-h" onclick="openGDetail('${g.id}')">${img?`<img src="${gvE(img)}" alt="" loading="lazy">`:'<div class="noimg">🧤</div>'}
-      <span class="badge">${(+g.stars||0)>=5?'★ 本命候選':'持有中'}・已持有 ${gvDays(g.buyDate)} 天</span>
+      <span class="badge${(+g.stars||0)>=5?' best':''}">${(+g.stars||0)>=5?'★ 本命候選':'持有中'}・已持有 ${gvDays(g.buyDate)} 天</span>
       <div class="ov"><div class="b">${gvE((g.brand||'').trim())}</div><div class="m">${gvE(g.model||'未命名')}</div>
       <div class="tags">${g.position?`<span>${gvE(g.position)}</span>`:''}${g.size?`<span>${gvE(g.size)} 吋</span>`:''}${g.stars?`<span>${gvStars(g.stars)}</span>`:''}<span>買入 ${gvM(g.buyPrice)}</span></div></div></div>`;}).join('')}</div>`:'';
   // 日記
@@ -1825,7 +1839,7 @@ function renderGvHome(){
   if(_gvSort==='star'){diary=L.map(entry).join('');}
   else{const byM={};L.forEach(g=>{const k=(g.buyDate||'—').slice(0,7);(byM[k]=byM[k]||[]).push(g);});
     diary=Object.entries(byM).map(([k,l])=>`<div class="gv-mo">${k.length===7?k.slice(0,4)+' 年 '+k.slice(5)+' 月':'沒有日期'}</div>`+l.map(entry).join('')).join('');}
-  const chip=(s,k)=>`<button onclick="_gvShow='${k}';renderGvHome()" style="border:1px solid ${_gvShow===k?'#1c1917':'#e7e5e4'};background:${_gvShow===k?'#1c1917':'#fff'};color:${_gvShow===k?'#fff':'#44403c'};border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">${s}</button>`;
+  const chip=(s,k)=>`<button onclick="_gvShow='${k}';renderGvHome()" style="border:1px solid ${_gvShow===k?'#2563eb':'#e2e8f0'};background:${_gvShow===k?'#2563eb':'#fff'};color:${_gvShow===k?'#fff':'#44403c'};border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit">${s}</button>`;
   const fpos=gvTop(fav,g=>g.position)[0], fsize=gvTop(fav,g=>g.size).slice(0,2);
   const sel=document.activeElement&&document.activeElement.id==='gv-q';
   box.innerHTML=`<div class="gv-hi"><h1>🧤 我的手套日記</h1><span>${first?`從 ${gvYmd(first)} 開始，`:''}經手 ${G.length} 隻，找最適合自己的那一隻</span></div>
@@ -1836,18 +1850,18 @@ function renderGvHome(){
           <input id="gv-q" value="${gvE(_gvQ)}" oninput="_gvQ=this.value;renderGvHome()" placeholder="搜尋品牌、型號、心得…" style="width:170px">
           </div></div><div class="g4-sort">${[['star','⭐ 星級高→低'],['date','📅 買入 新→舊'],['old','📅 買入 舊→新']].map(([k,n])=>`<button class="${_gvSort===k?'on':''}" onclick="gvSetSort('${k}')">${n}</button>`).join('')}</div>
       ${diary||'<div style="padding:30px;text-align:center;color:#78716c">沒有符合的手套</div>'}</div>
-    <div class="gv-panel"><h3>🎯 你的本命條件</h3><div style="font-size:13px;color:#a8a29e;margin:4px 0 8px">${fav.length?`從 4～5 星的 ${fav.length} 隻自動整理`:'評 4～5 星的手套多了之後會自動整理'}</div>
+    <div class="gv-panel"><h3>🎯 你的本命條件</h3><div style="font-size:13px;color:#64748b;margin:4px 0 8px">${fav.length?`從 4～5 星的 ${fav.length} 隻自動整理`:'評 4～5 星的手套多了之後會自動整理'}</div>
       ${fpos?`<div class="row"><span>最常是</span><b>${gvE(fpos[0])}</b></div>`:''}
       ${fsize.length?`<div class="row"><span>尺寸</span><b>${fsize.map(x=>gvE(x[0])+'"').join('、')}</b></div>`:''}
       <div class="row"><span>5 星手套</span><b>${G.filter(g=>+g.stars===5).length} 隻</b></div>
       <div class="row"><span>1 星（踩雷）</span><b>${G.filter(g=>+g.stars===1).length} 隻</b></div>
-      ${K.ok.length?`<div style="margin-top:12px;font-size:13.5px;color:#e7e5e4">常見的好評：</div>${K.ok.map(([k,n])=>`<span class="gv-chip ok">${k}${n>1?' ×'+n:''}</span>`).join('')}`:''}
-      ${K.ng.length?`<div style="margin-top:12px;font-size:13.5px;color:#e7e5e4">常見的踩雷：</div>${K.ng.map(([k,n])=>`<span class="gv-chip ng">${k}${n>1?' ×'+n:''}</span>`).join('')}`:''}
-      <div style="margin-top:16px;padding-top:8px;border-top:1px solid #44403c">
+      ${K.ok.length?`<div style="margin-top:12px;font-size:13.5px;color:#475569">常見的好評：</div>${K.ok.map(([k,n])=>`<span class="gv-chip ok">${k}${n>1?' ×'+n:''}</span>`).join('')}`:''}
+      ${K.ng.length?`<div style="margin-top:12px;font-size:13.5px;color:#475569">常見的踩雷：</div>${K.ng.map(([k,n])=>`<span class="gv-chip ng">${k}${n>1?' ×'+n:''}</span>`).join('')}`:''}
+      <div style="margin-top:16px;padding-top:8px;border-top:1px solid #e2e8f0">
         <div class="row"><span>經手</span><b>${G.length} 隻（賣出 ${sold.length}）</b></div>
-        <div class="row"><span>換手套的成本</span><b style="color:${net>=0?'#f87171':'#4ade80'}">${net>=0?'+':'−'}${gvM(net)}</b></div>
+        <div class="row"><span>換手套的損益</span><b style="color:${net>=0?'#dc2626':'#16a34a'}">${net>=0?'+':'−'}${gvM(net)}</b></div>
         <div class="row" style="border:none"><span>平均每隻用</span><b>${avgD} 天</b></div></div>
-      <button onclick="openAddDrawer()" style="width:100%;margin-top:12px;background:#facc15;color:#1c1917;border:none;border-radius:12px;padding:11px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit">＋ 新增手套</button></div></div>`;
+      <button onclick="openAddDrawer()" style="width:100%;margin-top:12px;background:#2563eb;color:#fff;border:none;border-radius:12px;padding:11px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit">＋ 新增手套</button></div></div>`;
   if(sel){const i=document.getElementById('gv-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}
 }
 (function(){const _r=renderAllPages;renderAllPages=function(){const r=_r.apply(this,arguments);try{renderGvHome();}catch(e){console.warn('手套日記',e);}return r;};})();
