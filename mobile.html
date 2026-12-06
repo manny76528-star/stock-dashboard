@@ -75,6 +75,10 @@ body.priv .pm{filter:blur(7px);color:#94a3b8!important;user-select:none}
 </style>
 </head>
 <body class="priv">
+<script>/* v40 現股／質押自動標（電腦版同步的質押張數） */
+function _m45Tag(h){const t=+h.lots||0,p=Math.min(+h.pl||0,t),c=Math.round((t-p)*1000)/1000;const T=(x,bg,fg)=>`<span style="display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:4px;background:${bg};color:${fg};vertical-align:1px">${x}</span>`;
+  if(!(t>0))return'';if(p<=0)return T('現股','#fee2e2','#b91c1c');if(c<=0)return T('🔒 質押中','#dbeafe','#1d4ed8');return T('🔒 質押 '+p,'#dbeafe','#1d4ed8')+T('現股 '+c,'#fee2e2','#b91c1c');}
+</script>
 <script>
 // ══ 🔐 資料密碼＋資料加密（2026/10）══
 //   1) 呼叫雲端同步服務時自動帶通行碼（X-Sync-Key）；查股價、大盤不用帶
@@ -199,7 +203,7 @@ async function load(){
     try{localStorage.setItem('m_v2_cache',JSON.stringify(M));}catch(e){}
   }catch(e){try{M=JSON.parse(localStorage.getItem('m_v2_cache')||'null');}catch(_){} if(!M){document.getElementById('pg-inv').innerHTML=`<div class="err">⚠️ 讀不到雲端資料（${E(e.message)}）。請確認網路後再按右上重新整理，或先用電腦版。</div>`;document.getElementById('upd').textContent='讀取失敗';return;}}
   if(!M){document.getElementById('pg-inv').innerHTML=`<div class="err">📱 手機版的資料還沒準備好。<br>請先用<b>電腦版</b>打開一次股票系統（有任何同步就會自動產生），之後手機就看得到了。</div><a class="btn" href="dashboard.html?force=pc">💻 開電腦版</a>`;document.getElementById('upd').textContent='尚無手機資料';return;}
-  const t=new Date(M.ts);document.getElementById('upd').textContent=`資料更新於 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}・手機版 v39`;
+  const t=new Date(M.ts);document.getElementById('upd').textContent=`資料更新於 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}・手機版 v40`;
   render();
 }
 function render(){const T=today();
@@ -221,7 +225,7 @@ function render(){const T=today();
     <div class="k" style="background:#eff6ff;border-color:#bfdbfe"><div class="t">📈 基金累積</div><div class="v" style="color:#2563eb">${I.fundPct==null?'<span style="font-size:14px">未設目標</span>':Math.floor(I.fundPct)+'%'}</div><div class="bar" style="background:#dbeafe"><i style="width:${Math.min(100,I.fundPct||0)}%;background:#2563eb"></i></div><div class="s">已扣 ${I.fundN} 次${I.streak?'・'+I.streak+' 週 🔥':''}</div></div></div>
     <div class="card"><h3>💼 我的持股 <span class="muted" style="font-weight:600">${I.holds.length} 檔・${(I.lots||0).toLocaleString()} 張</span></h3>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${I.pledge?`<span class="chip" onclick="go('more')" style="background:${I.pledge.bg};color:${I.pledge.fg}">🔒 質押 ${E(I.pledge.txt)} ›</span>`:''}<span class="chip" onclick="go('ast')" style="background:#f5f3ff;color:#6d28d9">🏦 信貸已還 ${I.loanPct}% ›</span></div>
-      ${I.holds.map(h=>`<div class="row"><div style="flex:1;min-width:0"><b>${E(h.code)}</b><div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(h.name)}</div></div><div style="text-align:right;width:70px"><div class="muted" style="font-size:11.5px">張數</div><b class="mono">${h.lots.toLocaleString()}</b></div><div style="text-align:right;width:96px"><div class="muted" style="font-size:11.5px">每月股息</div><b class="mono" style="color:${h.mo?'#dc2626':'#475569'}">${h.mo?m(h.mo):'不配息'}</b></div></div>`).join('')}
+      ${I.holds.map(h=>`<div class="row"><div style="flex:1;min-width:0"><b>${E(h.code)}</b>${h.pl!=null?_m45Tag(h):''}<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(h.name)}</div></div><div style="text-align:right;width:70px"><div class="muted" style="font-size:11.5px">張數</div><b class="mono">${h.lots.toLocaleString()}</b></div><div style="text-align:right;width:96px"><div class="muted" style="font-size:11.5px">每月股息</div><b class="mono" style="color:${h.mo?'#dc2626':'#475569'}">${h.mo?m(h.mo):'不配息'}</b></div></div>`).join('')}
       <a class="btn" href="dashboard.html?force=pc" style="background:#0f172a;color:#fff;border-color:#0f172a">🔒 看股價與損益（電腦版，輸入 8443）</a></div>${popH}`;
   // ── 資產 ──
   const A=M.assets, R=A.runway;
