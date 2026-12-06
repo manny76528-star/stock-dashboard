@@ -999,7 +999,7 @@ body:not(.v31-plon) .v31-pl{filter:none!important;user-select:auto;pointer-event
 #v45-rcbg{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:9100;display:none;align-items:center;justify-content:center;padding:16px}#v45-rcbg.on{display:flex}
 .v45-rcm{background:#fff;border-radius:16px;padding:20px;width:min(420px,100%);display:flex;flex-direction:column;gap:4px}.v45-rcm input{border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-size:15px;margin-bottom:8px;font-family:inherit}
 .v45-rvh{display:flex;align-items:center;gap:10px;font-size:12px;color:#475569;background:#f8fafc;border-radius:8px;padding:5px 10px;margin-bottom:4px}.v45-rvh .mono{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v45-rvadd{margin-top:4px}
+.v45-rvadd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eff6ff;border:1.5px dashed #93c5fd;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:13px;color:#1e3a8a;font-weight:700}.v45-rvadd button{border:none;background:#2563eb;color:#fff;font-weight:800;border-radius:8px;padding:5px 12px;cursor:pointer;font-family:inherit;font-size:13px}.v45-rvadd span{font-size:12px;color:#64748b;font-weight:500}
 .v43c .v17-jr{grid-template-columns:118px minmax(0,1fr) auto!important;align-items:center}
 .v43c .v17-jd{flex-direction:column;align-items:flex-start!important;gap:1px!important}
 .v43c .v17-jm{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center!important}.v43c .v17-jm>*{grid-column:1}
@@ -21924,7 +21924,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v51';
+const DASH_VER='v52';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22847,7 +22847,9 @@ function v45RvHead(r){const R=rsRep(r);if(!R)return null;const own=(r.rvHead||{}
   const p=s.match(/河流圖月收盤\s*[：:]\s*([^\n]+)/);if(p)h.px=v45RvPx(p[1]);return h;}
 (function(){const o=rsChartPaint;rsChartPaint=function(code){const r=(db.research||{})[code];let H=null;try{H=r&&v45RvHead(r);}catch(e){}
   if(H){document.getElementById('rs-rvbar-'+code)?.remove();try{return v45RvPaint(code,H);}catch(e){console.warn('v45 river',e);}}
-  const res=o.apply(this,arguments);try{const box=document.getElementById('rs-ch-'+code);if(box&&!box.querySelector('.v45-rvadd'))box.insertAdjacentHTML('beforeend',`<div class="rs-mu v45-rvadd">💡 填「河流圖開頭」就能一張圖從報告開頭畫到今天：<a class=rs-a onclick="v45RvEdit('${code}')">✏️ 填河流圖開頭</a></div>`);}catch(e){}return res;};})();
+  // 還沒填開頭：不再接報告原圖（拼接功能拿掉），先畫報告之後的部分，並提醒填開頭
+  const keep=r&&r.rivMode;if(r)r.rivMode='plain';let res;try{res=o.apply(this,arguments);}finally{if(r){if(keep===undefined)delete r.rivMode;else r.rivMode=keep;}}
+  try{document.getElementById('rs-rvbar-'+code)?.remove();const box=document.getElementById('rs-ch-'+code);if(box&&!box.querySelector('.v45-rvadd'))box.insertAdjacentHTML('afterbegin',`<div class="v45-rvadd">📈 這份報告還沒填「河流圖開頭」，所以只畫得出報告之後的部分。<button onclick="v45RvEdit('${code}')">✏️ 填河流圖開頭</button><span>填一次就好，可以一次貼好幾檔</span></div>`);}catch(e){}return res;};})();
 function v45RvPaint(code,H){const box=document.getElementById('rs-ch-'+code);const r=(db.research||{})[code];if(!box||!r)return;const C=rsCalc(r),S=C.S,T=_twToday();
   const L=rsRiverLines(r);if(L.length<2)throw new Error('沒有倍數線');
   const d0=H.ym+'-01',dR=S.date,dE=_dayDiff(T,dR)<30?_addDays(dR,30):T;
