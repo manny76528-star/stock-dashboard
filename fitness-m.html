@@ -221,7 +221,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1118</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1119</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1038,6 +1038,39 @@ let _v18Y=false;
       <div style="display:flex;gap:8px"><button class="btn pri" onclick="v18YCopy('${y}')">📋 複製整年</button><button class="btn gh" onclick="window.open('fitness.html?force=pc&rpy=${y}&print=1','_blank')">📄 整年 PDF</button></div>
       <pre class="rptx" style="margin-top:8px;max-height:240px;overflow:auto">${esc(rpYearText(y))}</pre>`;})():''}</div>`);}catch(e){console.warn('v18 rp',e);}return r;};})();
 async function v18YCopy(y){const ok=await rpClip(rpYearText(y));toast(ok?'✅ 已複製 '+y+' 年度總結':'⚠️ 無法自動複製，長按文字框全選複製');}
+
+// ══ v1119（2026/12/06）每月體重：每月一定要記（像身形照一樣提醒）、可以補／改以前月份、身形照下面的體重跟著用 ══
+function v18WNag(){const m=today().slice(0,7);if(((db.cfg||{}).wts||{})[m])return null;const d=+today().slice(8);return{m,day:d,strong:d>=4};}
+// 身形照下面的體重：那個月有記體重就用記的（比之前那次 InBody 新的話）
+(function(){const o=phIb;phIb=function(m){const x=o.apply(this,arguments);const w=v18Wts().filter(z=>z.d.slice(0,7)<=m).pop();
+  if(w&&(!x||w.d>=x.date))return{...(x||{}),date:w.d,wt:+w.wt,_w:1};return x;};})();
+// 補／改每個月體重（最近 12 個月）
+function v18WMonths(){const out=[],t=today().slice(0,7);let d=new Date(t+'-01T00:00:00Z');for(let i=0;i<12;i++){out.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()-1);}return out;}
+function v18WModal(){const W=(db.cfg||{}).wts||{},T=today(),M=v18WMonths();
+  let bg=document.getElementById('v18-wm');if(!bg){bg=document.createElement('div');bg.id='v18-wm';document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove();};}
+  const rows=M.map(m=>{const w=W[m],ib=(db.inbody||[]).filter(x=>x.date.startsWith(m)&&x.wt).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+    const st=w?`<span style="color:#0f766e">已記 ${md(w.d)}</span>`:ib?`<span style="color:#64748b">InBody ${md(ib.date)} ${(+ib.wt).toFixed(1)}</span>`:`<span style="color:#dc2626;font-weight:800">沒記</span>`;
+    return`<tr><td><b>${m.replace('-','/')}</b>${m===T.slice(0,7)?' <span style="color:#0d9488;font-size:11px">這個月</span>':''}</td><td><input data-m="${m}" data-d="${w?w.d:''}" inputmode="decimal" value="${w?w.wt:''}" placeholder="${ib?(+ib.wt).toFixed(1):'kg'}"></td><td style="font-size:12px">${st}</td></tr>`;}).join('');
+  bg.innerHTML=`<div class="v18-wmc"><div style="display:flex;align-items:center"><b style="font-size:17px">⚖️ 每月體重</b><span style="margin-left:auto;cursor:pointer;color:#94a3b8;font-size:18px" onclick="document.getElementById('v18-wm').remove()">✕</span></div>
+    <div style="font-size:12.5px;color:#64748b;margin:4px 0 10px;line-height:1.6">每個月記一次。漏掉的月份直接補；清空＝刪掉那個月。<br>自重動作、身形照下面的體重，都會用這裡記的。</div>
+    <div style="max-height:55vh;overflow:auto"><table class="v18-wt"><tr><th>月份</th><th>體重 kg</th><th></th></tr>${rows}</table></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="v18-b2" onclick="document.getElementById('v18-wm').remove()">取消</button><button class="v18-b1" onclick="v18WModalSave()">儲存</button></div></div>`;
+  setTimeout(()=>{const i=bg.querySelector('input[data-m="'+T.slice(0,7)+'"]');if(i&&!i.value)i.focus();},60);}
+function v18WModalSave(){const c=db.cfg||{},w={...(c.wts||{})},T=today();let n=0,bad='';
+  document.querySelectorAll('#v18-wm input[data-m]').forEach(i=>{const m=i.dataset.m,v=i.value.trim(),old=w[m];
+    if(v===''){if(old){delete w[m];n++;}return;}const kg=parseFloat(v);if(!(kg>20&&kg<300)){bad=m;return;}
+    const d=i.dataset.d||(m===T.slice(0,7)?T:m+'-01');const nv=Math.round(kg*10)/10;if(!old||+old.wt!==nv){w[m]={d,wt:nv};n++;}});
+  if(bad){v18Toast(bad.replace('-','/')+' 的體重看起來不對');return;}
+  if(n){db.cfg=touch({...c,wts:w});save();}document.getElementById('v18-wm')?.remove();v18Toast(n?`✅ 已更新 ${n} 個月的體重`:'沒有變更');render();}
+(function(){const st=document.createElement('style');st.textContent=`#v18-wm{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99990;display:flex;align-items:center;justify-content:center;padding:14px}
+.v18-wmc{background:#fff;border-radius:16px;padding:16px 18px;width:min(440px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit}
+.v18-wt{width:100%;border-collapse:collapse;font-size:14px}.v18-wt th{font-size:12px;color:#64748b;text-align:left;padding:4px 6px}.v18-wt td{padding:5px 6px;border-top:1px solid #f1f5f9}
+.v18-wt input{width:92px;border:1.5px solid #e2e8f0;border-radius:9px;padding:6px 8px;font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.v18-b1{border:none;background:#0d9488;color:#fff;font-weight:800;border-radius:10px;padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit}.v18-b2{border:1px solid #e2e8f0;background:#fff;color:#334155;font-weight:800;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}`;document.head.appendChild(st);})();
+// 手機首頁：這個月體重還沒記 → 跟身形照一樣的提醒條；小卡多「補以前月份」
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'){const app=$('app'),N=v18WNag();
+  if(N&&app&&!app.querySelector('.v18-wn'))app.insertAdjacentHTML('afterbegin',N.strong?`<div class="phn strong v18-wn" onclick="v18WModal()"><span style="font-size:24px">⚖️</span><div><b><i class="pls"></i>${+N.m.slice(5)} 月體重還沒記</b><div class="sm">已經第 ${N.day} 天了・每個月記一次</div></div><span style="margin-left:auto"><button>記體重</button></span></div>`:`<div class="phn v18-wn" onclick="v18WModal()">⚖️ <b>${+N.m.slice(5)} 月的體重還沒記</b><span style="margin-left:auto"><button>記體重</button></span></div>`);
+  const wc=app&&app.querySelector('.v18-wc');if(wc&&!wc.querySelector('.v18-wpast'))wc.insertAdjacentHTML('beforeend',`<div class="v18-wpast" style="margin-top:6px;text-align:right"><a style="color:#0d9488;font-weight:800;font-size:12.5px" onclick="v18WModal()">📅 補／改以前月份 ›</a></div>`);}}catch(e){console.warn('v1119 home',e);}return r;};})();
 </script>
 </body>
 </html>

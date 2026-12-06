@@ -232,10 +232,11 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 .v18-yp{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.8;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;margin-top:12px}
 .v18-wp{display:inline-flex;align-items:center;gap:6px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:99px;padding:3px 10px;font-size:13px}.v18-wp .x{cursor:pointer;color:#94a3b8;font-weight:900;margin-left:2px}
 @media print{.v18-dt,#rpnag{display:none!important}}
+.wbar.wt{background:#f0fdfa!important;border:1px solid #5eead4!important;color:#0f766e!important}.wbar.wt.strong{background:linear-gradient(135deg,#0d9488,#14b8a6)!important;color:#fff!important;border:none!important}.wbar.wt .sm{color:inherit;opacity:.85}.wbar.wt button{background:#0d9488!important;color:#fff!important}.wbar.wt.strong button{background:#fff!important;color:#0f766e!important}
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1118</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1119</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1153,6 +1154,51 @@ function v18WIb(){const T=today(),m=T.slice(0,7),w=((db.cfg||{}).wts||{})[m],W=v
    <div class="form" style="align-items:flex-end"><div><label class=mu>日期</label><input type="date" id="v18-wd" value="${w?w.d:T}" max="${T}"></div><div><label class=mu>體重 kg</label><input id="v18-wk" inputmode="decimal" placeholder="${L?L.wt.toFixed(1):''}" value="${w?w.wt:''}" style="width:110px"></div>
    <button class="tb pri" onclick="if(v18WtSave($('v18-wd').value,$('v18-wk').value))render()">${w?'更新':'記下'} ${+m.slice(5)} 月體重</button>${!w?`<span style="color:#b45309;font-weight:800;font-size:13px">${+m.slice(5)} 月還沒記</span>`:''}</div>
    ${W.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${W.map(x=>`<span class="v18-wp">${x.d.slice(0,7).replace('-','/')}　<b class=mono>${(+x.wt).toFixed(1)} kg</b> <span class=mu>${md(x.d)}</span><span class="x" title="刪除" onclick="if(confirm('刪除 ${x.d.slice(0,7)} 的體重？'))v18WtDel('${x.d.slice(0,7)}')">×</span></span>`).join('')}</div>`:''}</div>`);}
+
+// ══ v1119（2026/12/06）每月體重：每月一定要記（像身形照一樣提醒）、可以補／改以前月份、身形照下面的體重跟著用 ══
+function v18WNag(){const m=today().slice(0,7);if(((db.cfg||{}).wts||{})[m])return null;const d=+today().slice(8);return{m,day:d,strong:d>=4};}
+// 身形照下面的體重：那個月有記體重就用記的（比之前那次 InBody 新的話）
+(function(){const o=phIb;phIb=function(m){const x=o.apply(this,arguments);const w=v18Wts().filter(z=>z.d.slice(0,7)<=m).pop();
+  if(w&&(!x||w.d>=x.date))return{...(x||{}),date:w.d,wt:+w.wt,_w:1};return x;};})();
+// 補／改每個月體重（最近 12 個月）
+function v18WMonths(){const out=[],t=today().slice(0,7);let d=new Date(t+'-01T00:00:00Z');for(let i=0;i<12;i++){out.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()-1);}return out;}
+function v18WModal(){const W=(db.cfg||{}).wts||{},T=today(),M=v18WMonths();
+  let bg=document.getElementById('v18-wm');if(!bg){bg=document.createElement('div');bg.id='v18-wm';document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove();};}
+  const rows=M.map(m=>{const w=W[m],ib=(db.inbody||[]).filter(x=>x.date.startsWith(m)&&x.wt).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+    const st=w?`<span style="color:#0f766e">已記 ${md(w.d)}</span>`:ib?`<span style="color:#64748b">InBody ${md(ib.date)} ${(+ib.wt).toFixed(1)}</span>`:`<span style="color:#dc2626;font-weight:800">沒記</span>`;
+    return`<tr><td><b>${m.replace('-','/')}</b>${m===T.slice(0,7)?' <span style="color:#0d9488;font-size:11px">這個月</span>':''}</td><td><input data-m="${m}" data-d="${w?w.d:''}" inputmode="decimal" value="${w?w.wt:''}" placeholder="${ib?(+ib.wt).toFixed(1):'kg'}"></td><td style="font-size:12px">${st}</td></tr>`;}).join('');
+  bg.innerHTML=`<div class="v18-wmc"><div style="display:flex;align-items:center"><b style="font-size:17px">⚖️ 每月體重</b><span style="margin-left:auto;cursor:pointer;color:#94a3b8;font-size:18px" onclick="document.getElementById('v18-wm').remove()">✕</span></div>
+    <div style="font-size:12.5px;color:#64748b;margin:4px 0 10px;line-height:1.6">每個月記一次。漏掉的月份直接補；清空＝刪掉那個月。<br>自重動作、身形照下面的體重，都會用這裡記的。</div>
+    <div style="max-height:55vh;overflow:auto"><table class="v18-wt"><tr><th>月份</th><th>體重 kg</th><th></th></tr>${rows}</table></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="v18-b2" onclick="document.getElementById('v18-wm').remove()">取消</button><button class="v18-b1" onclick="v18WModalSave()">儲存</button></div></div>`;
+  setTimeout(()=>{const i=bg.querySelector('input[data-m="'+T.slice(0,7)+'"]');if(i&&!i.value)i.focus();},60);}
+function v18WModalSave(){const c=db.cfg||{},w={...(c.wts||{})},T=today();let n=0,bad='';
+  document.querySelectorAll('#v18-wm input[data-m]').forEach(i=>{const m=i.dataset.m,v=i.value.trim(),old=w[m];
+    if(v===''){if(old){delete w[m];n++;}return;}const kg=parseFloat(v);if(!(kg>20&&kg<300)){bad=m;return;}
+    const d=i.dataset.d||(m===T.slice(0,7)?T:m+'-01');const nv=Math.round(kg*10)/10;if(!old||+old.wt!==nv){w[m]={d,wt:nv};n++;}});
+  if(bad){v18Toast(bad.replace('-','/')+' 的體重看起來不對');return;}
+  if(n){db.cfg=touch({...c,wts:w});save();}document.getElementById('v18-wm')?.remove();v18Toast(n?`✅ 已更新 ${n} 個月的體重`:'沒有變更');render();}
+(function(){const st=document.createElement('style');st.textContent=`#v18-wm{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99990;display:flex;align-items:center;justify-content:center;padding:14px}
+.v18-wmc{background:#fff;border-radius:16px;padding:16px 18px;width:min(440px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit}
+.v18-wt{width:100%;border-collapse:collapse;font-size:14px}.v18-wt th{font-size:12px;color:#64748b;text-align:left;padding:4px 6px}.v18-wt td{padding:5px 6px;border-top:1px solid #f1f5f9}
+.v18-wt input{width:92px;border:1.5px solid #e2e8f0;border-radius:9px;padding:6px 8px;font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.v18-b1{border:none;background:#0d9488;color:#fff;font-weight:800;border-radius:10px;padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit}.v18-b2{border:1px solid #e2e8f0;background:#fff;color:#334155;font-weight:800;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}`;document.head.appendChild(st);})();
+// 電腦總覽：體重還沒記 → 提醒條（跟身形照一樣）；體重小圖旁「⚖️ 每月體重」可以補／改
+(function(){const o=webHero;webHero=function(){const r=o.apply(this,arguments);try{const app=$('app'),N=v18WNag();if(!app||!N||app.querySelector('.v18-wn'))return r;
+  let wb=app.querySelector('.wbars');if(!wb){app.insertAdjacentHTML('afterbegin','<div class="wbars"></div>');wb=app.querySelector('.wbars');}
+  wb.insertAdjacentHTML('afterbegin',`<div class="wbar wt v18-wn${N.strong?' strong':''}" onclick="v18WModal()"><span style="font-size:22px">⚖️</span><div><b>${N.strong?'<i class="pls"></i>':''}${+N.m.slice(5)} 月體重還沒記</b><div class="sm">${N.strong?'已經第 '+N.day+' 天了・':''}每個月記一次，InBody 半年一次也沒關係</div></div><button>記體重</button></div>`);}catch(e){console.warn('v1119 hero',e);}return r;};})();
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(TAB==='ov'){const cv=document.getElementById('ibtr'),card=cv&&cv.closest('.card'),ct=card&&card.querySelector('.ct');
+  if(ct&&!ct.querySelector('.v18-wbtn'))ct.insertAdjacentHTML('beforeend',`<button class="lk v18-wbtn" style="margin-left:8px" onclick="v18WModal()">⚖️ 每月體重</button>`);}}catch(e){}return r;};})();
+// 體重／體脂小圖：加上每月記的體重
+drawIbTr=function(){const cv=document.getElementById('ibtr');if(!cv||typeof Chart==='undefined')return;const g=+(db.cfg&&db.cfg.fatGoal)||13,num=v=>v===''||v==null?null:+v;
+  const P={};(db.inbody||[]).forEach(x=>{P[x.date]={...(P[x.date]||{}),wt:num(x.wt),fat:num(x.fat)};});v18Wts().forEach(w=>{P[w.d]={...(P[w.d]||{}),wt:+w.wt,mw:1};});
+  const D=Object.keys(P).sort();if(D.length<2)return;
+  CH.ib=new Chart(cv,{type:'line',data:{labels:D.map(d=>md(d)),datasets:[
+    {label:'體重 kg',data:D.map(d=>P[d].wt??null),borderColor:'#2563eb',backgroundColor:D.map(d=>P[d].mw?'#fff':'#2563eb'),pointBorderColor:'#2563eb',pointBorderWidth:2,yAxisID:'y',tension:.3,pointRadius:3.5,spanGaps:true},
+    {label:'體脂 %',data:D.map(d=>P[d].fat??null),borderColor:'#f59e0b',backgroundColor:'#f59e0b',yAxisID:'y2',tension:.3,pointRadius:3,spanGaps:true},
+    {label:`目標 ${g}%`,data:D.map(()=>g),borderColor:'#0891b2',borderDash:[5,4],borderWidth:1.5,pointRadius:0,yAxisID:'y2'}]},
+   options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{afterLabel:c=>c.datasetIndex===0&&P[D[c.dataIndex]].mw?'（每月體重）':''}}},
+    scales:{y:{position:'left',title:{display:true,text:'kg'},grace:'10%'},y2:{position:'right',title:{display:true,text:'%'},grid:{drawOnChartArea:false},suggestedMin:g-1,grace:'10%'}}}});};
 </script>
 </body>
 </html>
