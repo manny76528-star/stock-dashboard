@@ -436,6 +436,16 @@ body{
 #gv-detail .btns button:hover{border-color:#a8a29e}
 #gv-detail .x{position:absolute;right:16px;top:14px;border:none;background:#f5f5f4;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer}
 @media(max-width:900px){.gv-wrap{grid-template-columns:1fr}.gv-panel{position:static}#gv-detail{grid-template-columns:1fr;padding:18px}#gv-detail .spec{grid-template-columns:1fr 1fr}.gv-e{grid-template-columns:84px minmax(0,1fr)}.gv-e img,.gv-e .ni{width:84px;height:72px}.gv-e .side{grid-column:2;text-align:left}.gv-h{height:260px}}
+.g4-sort{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.g4-sort b{font-size:12.5px;color:#64748b;margin-right:2px}
+.g4-sort button{border:1.5px solid #e2e8f0;background:#fff;border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:800;color:#475569;cursor:pointer;font-family:inherit}
+.g4-sort button.on{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+.g4-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 0 14px}
+.g4-kpi>div{background:#fff;border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.g4-kpi span{font-size:12px;color:#64748b;font-weight:700}.g4-kpi b{font-size:22px;font-weight:900}.g4-kpi b.g4-n{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g4-kpi small{font-size:12px;color:#64748b}
+.g4-m{font-family:'JetBrains Mono',monospace}
+.g4-pl{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:14px;text-align:right;line-height:1.15}.g4-pl small{display:block;font-size:11px}
+.g-card{position:relative}.g4-rk{position:absolute;left:10px;top:10px;z-index:2;background:#f59e0b;color:#fff;font-weight:900;font-size:13px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.gv-tools .g4-sort{margin:0}.gv-tools .g4-sort button.on{border-color:#2563eb}
 </style>
 </head>
 <body>
@@ -473,7 +483,7 @@ body{
     <button class="g-sidebar-btn primary" onclick="openAddDrawer()">＋ 新增手套</button>
     <button class="g-sidebar-btn" onclick="manualSync()">☁️ 雲端同步</button>
     <a href="index.html" class="g-sidebar-btn" style="text-decoration:none;display:block;text-align:left">🏠 主目錄</a>
-    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v3・2026/12/06</div>
+    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v4・2026/12/06</div>
   </div>
 </div>
 
@@ -783,7 +793,7 @@ function renderKpi(){
   set('kpi-invested','$'+invested.toLocaleString());
   set('kpi-invested-sub','均價 $'+Math.round(invested/Math.max(all.length,1)).toLocaleString());
   const pnlEl=document.getElementById('kpi-pnl');
-  if(pnlEl){pnlEl.textContent=(pnl>=0?'+':'')+'$'+Math.abs(pnl).toLocaleString();pnlEl.style.color=pnl>=0?'#dc2626':'#16a34a';}
+  if(pnlEl){pnlEl.textContent=(pnl>=0?'+':'−')+'$'+Math.abs(pnl).toLocaleString();pnlEl.style.color=pnl>=0?'#dc2626':'#16a34a';}
   set('kpi-pnl-sub','已售損益');
 }
 
@@ -868,7 +878,7 @@ function renderGalleryPage(containerId, list){
         <div class="g-card-meta">${g.position||''} ${g.size?'· '+g.size:''} ${g.buyDate?'· '+g.buyDate:''}</div>
         <div class="g-card-price">
           <div style="font-size:12px;color:#9ca3af">買入 <span style="font-weight:700;color:#374151;font-family:'JetBrains Mono',monospace">$${(+g.buyPrice||0).toLocaleString()}</span></div>
-          ${pnl!=null?`<div class="g-card-pnl" style="color:${pnl>=0?'#dc2626':'#16a34a'}">${pnl>=0?'+':''} $${Math.abs(pnl).toLocaleString()}</div>`:''}
+          ${pnl!=null?`<div class="g-card-pnl" style="color:${pnl>=0?'#dc2626':'#16a34a'}">${pnl>=0?'+':'−'}$${Math.abs(pnl).toLocaleString()}</div>`:''}
         </div>
         ${stars?`<div class="g-card-stars" style="color:#f59e0b;margin-top:4px">${stars}</div>`:''}
       </div>
@@ -998,7 +1008,7 @@ function openGDetail(id){
       </div>
       <div style="text-align:center">
         <div style="font-size:10px;color:#9ca3af;margin-bottom:4px">損益</div>
-        <div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono',monospace;color:${pnl>=0?'#dc2626':'#16a34a'}">${pnl>=0?'+':''} $${Math.abs(pnl).toLocaleString()}</div>
+        <div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono',monospace;color:${pnl>=0?'#dc2626':'#16a34a'}">${pnl>=0?'+':'−'}$${Math.abs(pnl).toLocaleString()}</div>
       </div>`:''}
     </div>
     ${stars?`<div style="margin-bottom:14px;font-size:18px;color:#f59e0b">${stars}</div>`:''}
@@ -1771,7 +1781,8 @@ const gvDays=(a,b)=>Math.max(0,Math.round((new Date((b||gvToday())+'T00:00:00')-
 const gvSold=g=>!!(g.sellDate&&g.sellPrice);
 const gvStars=n=>{n=+n||0;return`<span class="gv-st">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;};
 const gvLine=g=>String(g.note||g.cons||g.pros||'').split('\n').map(x=>x.trim()).filter(Boolean)[0]||'';
-let _gvSort='date',_gvQ='',_gvShow='all';
+let _gvSort=(()=>{try{return localStorage.getItem('gv_sort')||'date';}catch(e){return'date';}})(),_gvQ='',_gvShow='all';
+function gvSetSort(k){_gvSort=k;try{localStorage.setItem('gv_sort',k);}catch(e){}renderGvHome();}
 // 好評／踩雷關鍵字（從你寫的優點、缺點、備註裡找）
 const GV_OK=[['尺寸完美',/尺寸(非常)?(完美|滿意|合手|很合手|適合)|完美尺寸/],['接球聲音響亮',/聲音(響亮|不錯|清脆)/],['手感好',/手感(不錯|很好|好)|很合手|和手|合手/],['輕',/輕(量|巧)?|很輕/],['日本製',/日本製|日製/],['刀模喜歡',/喜歡的刀[膜模]|刀[膜模](很)?(滿意|喜歡)/],['全新／盒裝',/全新|盒裝|盒子/]];
 const GV_NG=[['皮革軟爛',/軟爛|軟塌/],['笨重',/笨重|偏重|重量重/],['太硬',/死硬|僵硬|偏硬|太硬/],['刀模不合',/刀[膜模](不適合|糟糕|不合)|不適合自己/],['塑膠感',/塑膠感/],['皮太薄',/皮太薄/],['容易掉球',/掉球/],['尺寸不合',/尺寸.*(偏大|偏小|不合)/]];
@@ -1804,6 +1815,7 @@ function renderGvHome(){
   let L=G.filter(g=>_gvShow==='all'||(_gvShow==='hold'?!gvSold(g):gvSold(g)));
   if(q)L=L.filter(g=>[g.brand,g.model,g.position,g.size,g.pros,g.cons,g.note].some(x=>String(x||'').toLowerCase().includes(q)));
   if(_gvSort==='star')L.sort((a,b)=>(+b.stars||0)-(+a.stars||0)||(b.buyDate||'').localeCompare(a.buyDate||''));
+  else if(_gvSort==='old')L.sort((a,b)=>(a.buyDate||'9').localeCompare(b.buyDate||'9'));
   else L.sort((a,b)=>(b.buyDate||'').localeCompare(a.buyDate||''));
   const entry=g=>{const img=(g.images||[])[0];const s=gvSold(g);const p=s?(+g.sellPrice)-(+g.buyPrice):null;const line=gvLine(g);
     return`<div class="gv-e" onclick="openGDetail('${g.id}')">${img?`<img src="${gvE(img)}" alt="" loading="lazy">`:'<div class="ni">🧤</div>'}
@@ -1822,7 +1834,7 @@ function renderGvHome(){
       <div class="gv-sec" style="flex-wrap:wrap"><b>📔 日記</b><span>${L.length} 隻</span>
         <div class="gv-tools">${chip('全部','all')}${chip('持有中','hold')}${chip('已賣出','sold')}
           <input id="gv-q" value="${gvE(_gvQ)}" oninput="_gvQ=this.value;renderGvHome()" placeholder="搜尋品牌、型號、心得…" style="width:170px">
-          <select onchange="_gvSort=this.value;renderGvHome()"><option value="date" ${_gvSort==='date'?'selected':''}>依時間</option><option value="star" ${_gvSort==='star'?'selected':''}>依評分</option></select></div></div>
+          </div></div><div class="g4-sort">${[['star','⭐ 星級高→低'],['date','📅 買入 新→舊'],['old','📅 買入 舊→新']].map(([k,n])=>`<button class="${_gvSort===k?'on':''}" onclick="gvSetSort('${k}')">${n}</button>`).join('')}</div>
       ${diary||'<div style="padding:30px;text-align:center;color:#78716c">沒有符合的手套</div>'}</div>
     <div class="gv-panel"><h3>🎯 你的本命條件</h3><div style="font-size:13px;color:#a8a29e;margin:4px 0 8px">${fav.length?`從 4～5 星的 ${fav.length} 隻自動整理`:'評 4～5 星的手套多了之後會自動整理'}</div>
       ${fpos?`<div class="row"><span>最常是</span><b>${gvE(fpos[0])}</b></div>`:''}
@@ -1927,6 +1939,46 @@ renderGvHome();
     return o.apply(this,arguments);
   };})(ghPush);
 })();
+
+// ══ Glove Vault v4（2026/12/06）：已售出「買賣損益」＋持有中／已售出／日記可排序（星級、買入新→舊、舊→新、損益）══
+let _g4S=(()=>{try{return Object.assign({hold:'star',sold:'new'},JSON.parse(localStorage.getItem('g4_sort')||'{}'));}catch(e){return{hold:'star',sold:'new'};}})();
+function g4SetSort(pg,k){_g4S[pg]=k;try{localStorage.setItem('g4_sort',JSON.stringify(_g4S));}catch(e){}renderAllPages();}
+const g4Sold=g=>!!(g.sellDate&&g.sellPrice);
+const g4M=v=>'$'+Math.round(Math.abs(v||0)).toLocaleString();
+const g4Days=(a,b)=>{if(!a)return null;const d=Math.round((new Date((b||new Date().toISOString().slice(0,10))+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);return d>=0?d:null;};
+const g4Pnl=g=>(+g.sellPrice||0)-(+g.buyPrice||0);
+const g4Pct=g=>(+g.buyPrice)>0?g4Pnl(g)/(+g.buyPrice)*100:null;
+function g4Sort(list,k){const L=list.slice();const nw=(a,b)=>(b.buyDate||'').localeCompare(a.buyDate||'');
+  if(k==='star')return L.sort((a,b)=>(+b.stars||0)-(+a.stars||0)||nw(a,b));
+  if(k==='old')return L.sort((a,b)=>(a.buyDate||'9').localeCompare(b.buyDate||'9'));
+  if(k==='pnl')return L.sort((a,b)=>g4Pnl(b)-g4Pnl(a)||nw(a,b));
+  return L.sort(nw);}
+function g4Bar(pg){const O=[['star','⭐ 星級高→低'],['new','📅 買入 新→舊'],['old','📅 買入 舊→新']].concat(pg==='sold'?[['pnl','💰 損益高→低']]:[]);
+  return`<div class="g4-sort"><b>排序</b>${O.map(([k,n])=>`<button class="${_g4S[pg]===k?'on':''}" onclick="g4SetSort('${pg}','${k}')">${n}</button>`).join('')}</div>`;}
+function g4Card(g,rank){const sold=g4Sold(g),img=g.images?.[0],st=+g.stars||0,p=sold?g4Pnl(g):null,pc=sold?g4Pct(g):null,days=g4Days(g.buyDate,sold?g.sellDate:null);
+  const col=v=>v>=0?'#dc2626':'#16a34a',sg=v=>v>=0?'+':'−';
+  return`<div class="g-card" onclick="openGDetail('${g.id}')">${rank?`<span class="g4-rk">${rank}</span>`:''}
+    ${img?`<div class="g-card-img"><img src="${img}" alt="${g.brand||''}"></div>`:`<div class="g-card-placeholder"><span style="font-size:36px">🧤</span><span style="font-size:11px;margin-top:4px">NO PHOTO</span></div>`}
+    <div class="g-card-body"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div class="g-card-brand">${g.brand||'—'}</div><span class="g-badge ${sold?'g-badge-sold':'g-badge-hold'}">${sold?'已售出':'持有中'}</span></div>
+      <div class="g-card-name">${g.model||'未命名'}</div>
+      <div class="g-card-meta">${[g.position,g.size].filter(Boolean).join(' · ')}${g.buyDate?` · ${g.buyDate.replace(/-/g,'/')} 買`:''}${sold&&g.sellDate?`・${g.sellDate.replace(/-/g,'/')} 賣`:''}${days!=null?`・${sold?'用':'已持有'} ${days.toLocaleString()} 天`:''}</div>
+      <div class="g-card-price">${sold?`<div style="font-size:12px;color:#6b7280">買 <b class="g4-m">${g4M(g.buyPrice)}</b> → 賣 <b class="g4-m">${g4M(g.sellPrice)}</b></div><div class="g4-pl" style="color:${col(p)}">${sg(p)}${g4M(p)}${pc!=null?`<small>${sg(pc)}${Math.abs(pc).toFixed(1)}%</small>`:''}</div>`
+        :`<div style="font-size:12px;color:#9ca3af">買入 <b class="g4-m" style="color:#374151">${g4M(g.buyPrice)}</b></div>`}</div>
+      ${st?`<div class="g-card-stars" style="color:#f59e0b;margin-top:4px">${'★'.repeat(st)}${'☆'.repeat(5-st)}</div>`:''}</div></div>`;}
+function g4Page(pg){const box=document.getElementById(pg+'-gallery');if(!box)return;const page=box.closest('.g-page');
+  const L=g4Sort((db.gloves||[]).filter(g=>pg==='sold'?g4Sold(g):!g4Sold(g)),_g4S[pg]);
+  page.querySelectorAll('.g4-sort,.g4-kpi').forEach(e=>e.remove());
+  box.insertAdjacentHTML('beforebegin',(pg==='sold'?g4Kpi():'')+g4Bar(pg));
+  box.innerHTML=L.length?L.map((g,i)=>g4Card(g,_g4S[pg]==='star'?i+1:0)).join(''):'<div style="color:#9ca3af;text-align:center;padding:40px;grid-column:1/-1;font-size:13px">尚無收藏</div>';}
+function g4Kpi(){const S=(db.gloves||[]).filter(g4Sold);if(!S.length)return'';const buy=S.reduce((s,g)=>s+(+g.buyPrice||0),0),sell=S.reduce((s,g)=>s+(+g.sellPrice||0),0),p=sell-buy,pc=buy?p/buy*100:0;
+  const by=S.slice().sort((a,b)=>g4Pnl(b)-g4Pnl(a)),best=by[0],worst=by[by.length-1],col=v=>v>=0?'#dc2626':'#16a34a',sg=v=>v>=0?'+':'−';
+  const nm=g=>`${g.brand||''} ${g.model||''}`.trim();
+  const ex=g=>`${sg(g4Pnl(g))}${g4M(g4Pnl(g))}${g4Pct(g)!=null?`（${sg(g4Pct(g))}${Math.abs(g4Pct(g)).toFixed(1)}%）`:''}`;
+  return`<div class="g4-kpi"><div><span>💰 買賣損益</span><b class="g4-m" style="color:${col(p)}">${sg(p)}${g4M(p)}</b><small>賣出 ${g4M(sell)} − 買入 ${g4M(buy)}</small></div>
+    <div><span>📈 報酬率</span><b class="g4-m" style="color:${col(p)}">${sg(pc)}${Math.abs(pc).toFixed(1)}%</b><small>賣了 ${S.length} 隻・賺 ${S.filter(g=>g4Pnl(g)>0).length}、賠 ${S.filter(g=>g4Pnl(g)<0).length}</small></div>
+    <div><span>🏆 賺最多</span><b class="g4-n">${nm(best)}</b><small style="color:${col(g4Pnl(best))}">${ex(best)}</small></div>
+    ${S.length>1?`<div><span>💸 ${g4Pnl(worst)<0?'賠最多':'賺最少'}</span><b class="g4-n">${nm(worst)}</b><small style="color:${col(g4Pnl(worst))}">${ex(worst)}</small></div>`:''}</div>`;}
+(function(){const o=renderAllPages;renderAllPages=function(){const r=o.apply(this,arguments);try{g4Page('hold');g4Page('sold');}catch(e){console.warn('g4',e);}return r;};})();
 </script>
 </body>
 </html>
