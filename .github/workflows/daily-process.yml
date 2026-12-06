@@ -47,20 +47,43 @@ jobs:
           }
           const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-          // ① 歷史淨值（一次抓一整段，第一次跑就能回推到開始日）
-          async function history(dj) {
-            const out = {};
-            const end = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
-            const r = await get(`https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}&B=${START}&C=${end}`);
-            if (r.status !== 200) throw new Error('history HTTP ' + r.status);
-            const parts = r.text.trim().split(/\s+/);
-            // 格式：日期1,日期2,…  淨值1,淨值2,…
-            const di = parts.findIndex(p => /^\d{4}\/\d{1,2}\/\d{1,2}(,|$)/.test(p));
+          // ① 歷史淨值（一次抓一整段，第一次跑就能回推到開始日）；試幾種網址，抓到的開頭記在 debug 方便除錯
+          const DBG = {};
+          function parseHist(text) {
+            const out = {}, t = text.trim();
+            // 格式 A：日期1,日期2,…（空白）淨值1,淨值2,…
+            const parts = t.split(/\s+/);
+            const di = parts.findIndex(p => /^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}(,|$)/.test(p));
             if (di >= 0 && parts[di + 1]) {
               const ds = parts[di].split(','), vs = parts[di + 1].split(',');
-              ds.forEach((d, i) => { const m = d.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/), v = parseFloat(vs[i]); if (m && v > 0) out[iso(m[1], m[2], m[3])] = v; });
+              if (ds.length > 1 && ds.length === vs.length) ds.forEach((d, i) => { const m = d.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/), v = parseFloat(vs[i]); if (m && v > 0) out[iso(m[1], m[2], m[3])] = v; });
+            }
+            // 格式 B：一列一筆「日期 … 淨值」
+            if (!Object.keys(out).length) {
+              const re = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})[^\d\n]{1,12}?(\d{1,5}\.\d{1,4})/g; let m;
+              while ((m = re.exec(t))) out[iso(m[1], m[2], +m[3])] = parseFloat(m[4]);
             }
             return out;
+          }
+          async function history(dj) {
+            const end = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+            const U = [
+              `https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}&B=${START}&C=${end}`,
+              `https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}&B=${START.replace(/-/g, '/')}&C=${end.replace(/-/g, '/')}`,
+              `https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}`,
+              `https://www.moneydj.com/funddj/yp/yp011000.djhtm?a=${dj}`,
+            ];
+            DBG[dj] = [];
+            for (const u of U) {
+              try {
+                const r = await get(u);
+                const o = r.status === 200 ? parseHist(r.text) : {};
+                const n = Object.keys(o).filter(d => d >= START).length;
+                DBG[dj].push({ u: u.replace('https://www.moneydj.com', ''), st: r.status, n, head: r.text.replace(/\s+/g, ' ').slice(0, 160) });
+                if (n > 40) return o;
+              } catch (e) { DBG[dj].push({ u, err: e.message }); }
+            }
+            return {};
           }
           // ② 最近 30 天淨值表（備用）
           async function recent(dj) {
@@ -93,7 +116,8 @@ jobs:
               res.funds[f.key] = { name: f.name, code: f.dj, nav: sorted, last: Object.keys(sorted).pop() || null };
             }
             if (errs.length) res.errors = errs;
-            const changed = JSON.stringify(Object.values(res.funds).map(x => x.nav)) !== JSON.stringify(Object.values(old.funds || {}).map(x => x.nav));
+            res.debug = DBG;
+            const changed = JSON.stringify(Object.values(res.funds).map(x => x.nav)) !== JSON.stringify(Object.values(old.funds || {}).map(x => x.nav)) || JSON.stringify(old.debug || {}) !== JSON.stringify(DBG);
             if (!changed) { console.log('淨值沒有新資料'); return; }
             const body = { message: `fund-nav: +${added} 筆`, content: Buffer.from(JSON.stringify(res)).toString('base64') };
             if (sha) body.sha = sha;
