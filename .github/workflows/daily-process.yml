@@ -9,6 +9,102 @@ jobs:
   daily-process:
     runs-on: ubuntu-latest
     steps:
+      - name: Fetch Fund NAV（基金淨值，只存公開淨值）
+        continue-on-error: true
+        run: |
+          node << 'NODEJS'
+          const https = require('https');
+          const OWNER = 'manny76528-star', REPO = 'stock-dashboard', FILE = 'fund_nav.json';
+          const TOKEN = process.env.GH_TOKEN;
+          // 基金：名稱關鍵字 → MoneyDJ 代碼（LINE Bank 申購手續費 0%）
+          const FUNDS = [
+            { key: '統一奔騰',     name: '統一奔騰基金',     dj: 'ACPS10' },
+            { key: '安聯台灣科技', name: '安聯台灣科技基金', dj: 'ACDD04' },
+          ];
+          const START = '2026-05-01';   // 回推到開始扣款以前
+
+          function get(url, n = 0) {
+            return new Promise((resolve, reject) => {
+              const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (fund-nav)', 'Accept': '*/*' } }, res => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 3) {
+                  res.resume(); return get(new URL(res.headers.location, url).href, n + 1).then(resolve, reject);
+                }
+                const b = []; res.on('data', c => b.push(c)); res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(b).toString('latin1') }));
+              });
+              req.on('error', reject); req.setTimeout(25000, () => req.destroy(new Error('timeout')));
+            });
+          }
+          function gh(method, path, body) {
+            return new Promise((resolve, reject) => {
+              const data = body ? JSON.stringify(body) : null;
+              const req = https.request({ hostname: 'api.github.com', path, method, headers: {
+                'Authorization': `token ${TOKEN}`, 'Accept': 'application/vnd.github.v3+json', 'User-Agent': 'fund-nav',
+                'Content-Type': 'application/json', ...(data ? { 'Content-Length': Buffer.byteLength(data) } : {}) } }, res => {
+                let t = ''; res.on('data', c => t += c); res.on('end', () => { let j = null; try { j = JSON.parse(t); } catch (e) {} resolve({ status: res.statusCode, data: j }); });
+              });
+              req.on('error', reject); if (data) req.write(data); req.end();
+            });
+          }
+          const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+          // ① 歷史淨值（一次抓一整段，第一次跑就能回推到開始日）
+          async function history(dj) {
+            const out = {};
+            const end = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+            const r = await get(`https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}&B=${START}&C=${end}`);
+            if (r.status !== 200) throw new Error('history HTTP ' + r.status);
+            const parts = r.text.trim().split(/\s+/);
+            // 格式：日期1,日期2,…  淨值1,淨值2,…
+            const di = parts.findIndex(p => /^\d{4}\/\d{1,2}\/\d{1,2}(,|$)/.test(p));
+            if (di >= 0 && parts[di + 1]) {
+              const ds = parts[di].split(','), vs = parts[di + 1].split(',');
+              ds.forEach((d, i) => { const m = d.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/), v = parseFloat(vs[i]); if (m && v > 0) out[iso(m[1], m[2], m[3])] = v; });
+            }
+            return out;
+          }
+          // ② 最近 30 天淨值表（備用）
+          async function recent(dj) {
+            const out = {};
+            const r = await get(`https://www.moneydj.com/funddj/ya/yp010000.djhtm?a=${dj}`);
+            if (r.status !== 200) throw new Error('recent HTTP ' + r.status);
+            const t = r.text.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+            const top = t.match(/(\d{4})\/(\d{2})\/(\d{2})/); if (!top) return out;
+            const Y = +top[1], M = +top[2];
+            const re = /(?:^|\s)(\d{2})\/(\d{2})\s+([\d,]+\.\d+)\s+-?[\d.]+%/g; let m;
+            while ((m = re.exec(t))) { const mm = +m[1], y = mm > M ? Y - 1 : Y; out[iso(y, mm, +m[2])] = parseFloat(m[3].replace(/,/g, '')); }
+            return out;
+          }
+
+          async function main() {
+            let old = { funds: {} }, sha;
+            const cur = await gh('GET', `/repos/${OWNER}/${REPO}/contents/${FILE}`);
+            if (cur.status === 200) { sha = cur.data.sha; try { old = JSON.parse(Buffer.from(cur.data.content, 'base64').toString('utf8')); } catch (e) {} }
+            const res = { updated: new Date().toISOString(), source: 'MoneyDJ', funds: {} }, errs = [];
+            let added = 0;
+            for (const f of FUNDS) {
+              const nav = Object.assign({}, (old.funds && old.funds[f.key] && old.funds[f.key].nav) || {});
+              const before = Object.keys(nav).length;
+              for (const fn of [history, recent]) {
+                try { const o = await fn(f.dj); Object.keys(o).forEach(d => { if (d >= START) nav[d] = o[d]; }); console.log(f.key, fn.name, Object.keys(o).length, '筆'); }
+                catch (e) { console.warn(f.key, fn.name, '失敗', e.message); errs.push(`${f.key} ${fn.name}: ${e.message}`); }
+              }
+              const sorted = {}; Object.keys(nav).sort().forEach(d => sorted[d] = nav[d]);
+              added += Object.keys(sorted).length - before;
+              res.funds[f.key] = { name: f.name, code: f.dj, nav: sorted, last: Object.keys(sorted).pop() || null };
+            }
+            if (errs.length) res.errors = errs;
+            const changed = JSON.stringify(Object.values(res.funds).map(x => x.nav)) !== JSON.stringify(Object.values(old.funds || {}).map(x => x.nav));
+            if (!changed) { console.log('淨值沒有新資料'); return; }
+            const body = { message: `fund-nav: +${added} 筆`, content: Buffer.from(JSON.stringify(res)).toString('base64') };
+            if (sha) body.sha = sha;
+            const put = await gh('PUT', `/repos/${OWNER}/${REPO}/contents/${FILE}`, body);
+            console.log(put.status === 200 || put.status === 201 ? '✅ fund_nav.json 已更新' : '❌ 更新失敗 ' + put.status);
+          }
+          main().catch(e => { console.error(e); });
+          NODEJS
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+
       - name: Run Daily Process
         run: |
           node << 'NODEJS'
