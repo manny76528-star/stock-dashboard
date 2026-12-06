@@ -473,6 +473,7 @@ body{
     <button class="g-sidebar-btn primary" onclick="openAddDrawer()">＋ 新增手套</button>
     <button class="g-sidebar-btn" onclick="manualSync()">☁️ 雲端同步</button>
     <a href="index.html" class="g-sidebar-btn" style="text-decoration:none;display:block;text-align:left">🏠 主目錄</a>
+    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v2・2026/12/06</div>
   </div>
 </div>
 
@@ -1372,14 +1373,11 @@ function saveGlove(){
     g.createdAt=new Date().toISOString();
     db.gloves.push(g);
   }
-  try{
-    save();
-    closeGDrawer();
-    renderAllPages();
-    toast(editId?'✅ 已更新！':'✅ 已新增！');
-  }catch(e){
-    if(!editId)db.gloves.pop();
-  }
+  // 只有「存檔失敗」才撤回；畫面更新或提示出錯不能把剛新增的手套刪掉
+  try{save();}catch(e){if(!editId)db.gloves.pop();return;}
+  closeGDrawer();
+  try{renderAllPages();}catch(e){console.warn('render',e);}
+  toast(editId?'✅ 已更新！':'✅ 已新增！');
 }
 
 function deleteGlove(){
@@ -1703,7 +1701,8 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function fmtDate(d){if(!d)return'—';const p=d.split('-');return p.length===3?p[0]+'/'+p[1]+'/'+p[2]:d;}
 let _tt=null;
 function toast(msg){
-  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  // 修正（2026/12/06）：頁面上沒有 #toast，原本這裡會出錯，讓「新增手套」被撤回、所有提示都不出現；改用 #g-toast
+  const t=document.getElementById('toast')||document.getElementById('g-toast');if(!t)return;t.textContent=msg;t.classList.add('show');
   clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2800);
 }
 
