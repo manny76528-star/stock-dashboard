@@ -239,6 +239,14 @@ body{background:var(--bg);font-family:'Noto Sans TC',sans-serif;color:#1e293b;mi
   .v7-health{grid-template-columns:1fr 1fr}
   #v7-drawer{padding:16px 14px 40px}
 }
+.v7-off{background:#f1f5f9;color:#64748b}
+.v15-sw{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#64748b;cursor:pointer;white-space:nowrap;user-select:none}
+.v15-sw i{width:38px;height:22px;border-radius:99px;background:#cbd5e1;position:relative;display:inline-block;transition:.15s}.v15-sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.v15-sw.on{color:#b91c1c}.v15-sw.on i{background:#ef4444}.v15-sw.on i:after{left:19px}
+.v15-offbar{background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13px}
+.v15-offrow td{background:#f8fafc;color:#64748b;font-weight:700;cursor:pointer}.v15-offrow:hover td{background:#eef2f7}
+#v15-cf{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px}
+.v15-cfm{background:#fff;border-radius:16px;padding:18px 20px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
 </style>
 <script>
 // ══ 🔐 資料密碼＋資料加密（2026/10）══
@@ -428,7 +436,7 @@ body{background:var(--bg);font-family:'Noto Sans TC',sans-serif;color:#1e293b;mi
 <div class="hdr">
   <div class="hdr-left">
     <span class="hdr-logo">🗂️</span>
-    <span class="hdr-title">進銷存系統</span>
+    <span class="hdr-title">進銷存系統 <span style="font-size:11px;font-weight:600;opacity:.6">v15・2026/12/06</span></span>
   </div>
   <div class="hdr-actions">
     <a href="index.html" class="hdr-btn">🏠 主目錄</a>
@@ -1447,6 +1455,7 @@ function renderOverview(){
     const custBlocks=[];
 
     Object.entries(TRACK_CONFIG).forEach(([custName,cfg])=>{
+      if(typeof v15OffName==='function'&&v15OffName(custName))return; // v15 不追蹤的客戶不提醒
       const itemResults=[];
       cfg.items.forEach(({name,priceFilter})=>{
         const dates=[];
@@ -4340,6 +4349,33 @@ let _v14In=false;
   const parts=ks.map(k=>(_h({paper:rh.paperBy[k]})||'').replace(lab,`${lab} (${v7E(k)})`)).concat(rh.ribbon?[_h({ribbon:rh.ribbon})||'']:[]).filter(Boolean);
   // 每段都會帶一次「📦 叫貨節奏」標題，只留第一段的
   return parts.map((h,i)=>i?h.replace(/^<div class="v7-ht"[\s\S]*?<\/div>/,''):h).join('');};})();
+
+// ══ v15（2026/12/06）：每位客戶可以開／關「追蹤提醒」（db.crm[key].off）══
+//   關掉：今天待辦、該聯絡／久未交易、回購預測提醒都不出現這家；訂單、報表照常保留
+V7S.off=['🔕 不追蹤','v7-off'];V7RANK.off=6;
+function v15OffName(name){try{const cu=(db.customers||[]).find(c=>c.name===name);const k=cu?cu.id:'n:'+name;return !!((db.crm||{})[k]||{}).off;}catch(e){return false;}}
+(function(){const o=v7Analyze;v7Analyze=function(){const out=o.apply(this,arguments);out.forEach(c=>{if(c.crm&&c.crm.off){c.s0=c.s;c.s='off';c.snoozed=false;}});return out;};})();
+(function(){const o=v7FMatch;v7FMatch=function(c,f){if(f==='off')return c.s==='off';if(c.s==='off')return false;return o.apply(this,arguments);};})();
+(function(){const o=v7Pill;v7Pill=function(c){if(c.s==='off')return`<span class="v7-pill v7-off">🔕 不追蹤</span>`;return o.apply(this,arguments);};})();
+// 客戶列表：不追蹤的收在最下面
+(function(){const o=v7RenderCust;v7RenderCust=function(){const r=o.apply(this,arguments);try{const box=document.getElementById('v7-cust');const n=_v7C.filter(c=>c.s==='off').length;if(!box||!n)return r;
+  const chips=box.querySelectorAll('.v7-chip');const last=chips[chips.length-1];if(last&&!box.querySelector('.v15-offchip'))last.insertAdjacentHTML('afterend',`<button class="v7-chip v15-offchip ${_v7F==='off'?'on':''}" onclick="v7SetF('off')">🔕 不追蹤 ${n}</button>`);
+  if(_v7F==='all'){const tb=box.querySelector('.v7-tbl');if(tb)tb.insertAdjacentHTML('beforeend',`<tr class="v15-offrow" onclick="v7SetF('off')"><td colspan="8">▸ 🔕 不追蹤 ${n} 家（點開看）</td></tr>`);}}catch(e){console.warn('v15 cust',e);}return r;};})();
+// 客戶抽屜：右上角「🔔 追蹤提醒」開關
+(function(){const o=v7Open;v7Open=function(i){const r=o.apply(this,arguments);try{const c=_v7C[i],dr=document.getElementById('v7-drawer');if(!c||!dr)return r;
+  const off=c.s==='off',hd=dr.querySelector('span[style*="margin-left:auto"]');
+  if(hd&&!hd.querySelector('.v15-sw'))hd.insertAdjacentHTML('afterbegin',`<span class="v15-sw ${off?'':'on'}" onclick="v15TrackTog(${i})" title="${off?'目前不追蹤，點一下重新追蹤':'點一下關掉這家的追蹤提醒'}">🔔 追蹤提醒<i></i></span>`);
+  if(off){const cm=c.crm||{};hd.parentElement.insertAdjacentHTML('afterend',`<div class="v15-offbar">🔕 這家目前<b>不追蹤</b>${cm.offReason?'・原因：'+v7E(cm.offReason):''}${cm.offDate?'・'+v7Ymd(cm.offDate)+' 關閉':''}。訂單、報表照常保留，想追蹤再把右上角打開。</div>`);}}catch(e){console.warn('v15 drawer',e);}return r;};})();
+function v15TrackTog(i){const c=_v7C[i];if(!c)return;const m=v7Crm(c.key);
+  if(m.off){delete m.off;delete m.offReason;delete m.offDate;save();toast('🔔 已重新追蹤「'+c.name+'」');v7Refresh();return;}
+  let bg=document.getElementById('v15-cf');if(!bg){bg=document.createElement('div');bg.id='v15-cf';document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove();};}
+  window._v15R='';bg.innerHTML=`<div class="v15-cfm"><div style="font-size:17px;font-weight:900">不再追蹤「${v7E(c.name)}」？</div>
+    <div class="v7-small" style="margin:8px 0 12px;line-height:1.7">今天待辦、該聯絡、回購預測都不會再提醒這家。<br>訂單、報表照常保留；之後想追蹤再打開就好。</div>
+    <div class="v7-small" style="margin-bottom:6px">原因（選填）：</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${['已倒閉','改跟別家買','只買一次','其他'].map(x=>`<button class="v7-chip" onclick="window._v15R='${x}';this.parentElement.querySelectorAll('.v7-chip').forEach(b=>b.classList.toggle('on',b===this));document.getElementById('v15-cfo').style.display=('${x}'==='其他')?'block':'none'">${x}</button>`).join('')}</div>
+    <input id="v15-cfo" placeholder="寫一下原因" style="display:none;width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:13.5px;margin-bottom:8px">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="v7-btn" onclick="document.getElementById('v15-cf').remove()">取消</button><button class="v7-btn" style="background:#475569;color:#fff;border-color:#475569" onclick="v15TrackOff(${i})">確定不追蹤</button></div></div>`;}
+function v15TrackOff(i){const c=_v7C[i];if(!c)return;const m=v7Crm(c.key);let r=window._v15R||'';if(r==='其他')r=(document.getElementById('v15-cfo')?.value||'').trim()||'其他';
+  m.off=true;m.offReason=r;m.offDate=v7Today();save();document.getElementById('v15-cf')?.remove();toast('🔕 已不追蹤「'+c.name+'」');v7Refresh();try{v7Badges();}catch(e){}}
 </script>
 </div><!-- /main-content -->
 

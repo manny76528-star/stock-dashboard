@@ -227,10 +227,15 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 .deex{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}.deh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.deh b{font-size:15px}
 .desr{display:grid;grid-template-columns:24px 150px 120px 30px;gap:8px;align-items:center;margin:5px 0}.dew{display:flex;align-items:center;border:1.5px solid #cbd5e1;border-radius:9px;overflow:hidden;height:36px}.dew input{border:0;width:100%;text-align:center;font-family:var(--mono);font-weight:800;font-size:14px;outline:none}.dew i{font-style:normal;font-size:12px;color:var(--mu);padding:0 8px;white-space:nowrap}
 .dew.bwv{justify-content:center;background:#f0fdfa;border-color:#99f6e4;color:#0f766e;font-weight:900}.desw{display:inline-flex;gap:3px;margin-left:auto}.desw span{border:1.5px solid #cbd5e1;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:900;cursor:pointer}.desw span.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.v18-dt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px;font-size:13.5px;color:#475569}.v18-dt .sp{flex:1}
+.v18-ck{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;color:#334155;cursor:pointer}.v18-ck input{width:17px;height:17px;accent-color:#0d9488}
+.v18-yp{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.8;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 18px;margin-top:12px}
+.v18-wp{display:inline-flex;align-items:center;gap:6px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:99px;padding:3px 10px;font-size:13px}.v18-wp .x{cursor:pointer;color:#94a3b8;font-weight:900;margin-left:2px}
+@media print{.v18-dt,#rpnag{display:none!important}}
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1117b</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1118</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -442,7 +447,7 @@ function exAddDlg(g){document.getElementById('exadd')?.remove();const d=document
 
 // ══ 📄 教練報告：計算＋文字清單（網頁、手機共用）══
 const RP_NAME='阿豪訓練計劃';
-let RPM=(()=>{const t=today();if(+t.slice(8)<=5){const d=new Date(t.slice(0,8)+'01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7);}return t.slice(0,7);})();
+let RPM=today().slice(0,7); // v1118 預設這個月
 
 function rpPrevMonth(m,n=-1){const d=new Date(m+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7);}
 function rpRange(m){const[a,b]=range('m',m+'-01');const e=b<today()?b:today();return{a,b,e,days:Math.max(1,dayDiff(e,a)+1)};}
@@ -509,10 +514,11 @@ function rpSetsTxt(x,bw){const r=x.r+'下';if(x.w===''||x.w==null)return bw?'自
   if(bw)return w?`自重+${w}${u}×${r}`:'自重×'+r;return `${w}${u}×${r}`;}
 function rpText(m){const{a,e}=rpRange(m),L=db.sessions.filter(s=>s.date>=a&&s.date<=e).sort((p,q)=>(p.date+(p.start||'')).localeCompare(q.date+(q.start||'')));
   const D={};L.forEach(s=>{(D[s.date]=D[s.date]||[]).push(s);});const A=agg(a,e),AB=new Set(absDates().filter(d=>d>=a&&d<=e));AB.forEach(d=>{D[d]=D[d]||[];});
-  let t=`🏋️ ${RP_NAME}｜${m.replace('-','/')} 訓練清單\n共 ${A.cnt} 次重訓・${A.sets} 組${A.min?`・有氧 ${A.min} 分`:''}${AB.size?`・腹肌 ${AB.size} 次`:''}\n`;
+  let t=`🏋️ ${rpName()?rpName()+'｜':''}${m.replace('-','/')} 訓練清單\n共 ${A.cnt} 次重訓・${A.sets} 組${A.min?`・有氧 ${A.min} 分`:''}${AB.size?`・腹肌 ${AB.size} 次`:''}\n`;
   Object.keys(D).sort().forEach(d=>{const by={},car=[];D[d].forEach(s=>{(s.items||[]).forEach(it=>{const ex=db.ex[it.ex];if(!ex)return;const st=(it.sets||[]).filter(x=>+x.r);if(!st.length)return;(by[ex.g]=by[ex.g]||[]).push([ex,st]);});car.push(...(s.cardio||[]));});
     const gs=GROUPS.map(g=>g[0]).filter(k=>by[k]),ab=AB.has(d);if(!gs.length&&!car.length&&!ab)return;
     t+=`\n${d.replace(/-/g,'/')}（${[...gs.map(k=>GN[k]),...(car.length?['有氧']:[]),...(ab?['腹肌']:[])].join('＋')}）週${WK[dow(d)]}\n`;
+    {const nt=(D[d]||[]).map(x=>String(x.note||'').trim()).filter(Boolean);if(nt.length)t+=`💬 狀況：${nt.join('；')}\n`;}
     gs.forEach(k=>{t+=`【${GN[k]}】\n`;by[k].forEach(([ex,st])=>{t+=`${ex.n}${ex.bw&&bwAt(d)?`（自重・體重 ${(+bwAt(d)).toFixed(1)}KG）`:''}：${st.map(x=>rpSetsTxt(x,ex.bw)).join('、')}\n`;});});
     if(car.length){t+='【有氧】\n';car.forEach(c=>{t+=`${c.type}：${[c.min!==''&&c.min!=null?c.min+'分':'',c.km!==''&&c.km!=null?c.km+'公里':'',c.kcal!==''&&c.kcal!=null?c.kcal+'kcal':''].filter(Boolean).join('、')}\n`;});}
     if(by.abs){t+='【腹肌】\n';by.abs.forEach(([ex,st])=>{t+=`${ex.n}：${st.map(x=>rpSetsTxt(x,ex.bw)).join('、')}\n`;});}
@@ -1000,7 +1006,7 @@ function vRp(){const S=rpStats(RPM),F=rpFlags(S),{A,P,R}=S,T=today();
     <button class="tb" onclick="rpCopy()">📋 一鍵複製本月訓練清單</button><button class="lk" onclick="RPTXT=!RPTXT;vRp()">${RPTXT?'收起文字':'看文字'}</button><button class="tb pri" onclick="rpPrint()">🖨️ 下載 PDF／列印</button></div>
    ${RPTXT?`<div class="card rptx"><div class="ct">📋 本月訓練清單（文字）<span class=mu>按日期 → 肌群；這段文字也可以直接貼回「貼上匯入」</span></div><textarea readonly onclick="this.select()">${esc(txt)}</textarea></div>`:''}
    <div class="rp">
-    <div class="rhd"><div><h1>🏋️ ${RP_NAME}</h1><div class=mu style="font-size:13px;margin-top:4px">${RPM.slice(0,4)} 年 ${+RPM.slice(5)} 月 月報・${md(R.a)}～${md(R.e)}（${R.days} 天）・給教練</div></div><div class=mu style="margin-left:auto;text-align:right">產出 ${T.replace(/-/g,'/')}<br>和上個月同期比較</div></div>
+    <div class="rhd"><div><h1>🏋️ ${rpName()?esc(rpName()):'訓練月報'}</h1><div class=mu style="font-size:13px;margin-top:4px">${RPM.slice(0,4)} 年 ${+RPM.slice(5)} 月 月報・${md(R.a)}～${md(R.e)}（${R.days} 天）・給教練</div></div><div class=mu style="margin-left:auto;text-align:right">產出 ${T.replace(/-/g,'/')}<br>和上個月同期比較</div></div>
     ${A.cnt||A.min||absMonth(RPM).length?`<div class="rk"><div><span class=mu>重訓次數</span><b>${A.cnt} 次</b><span class=mu>每週 ${(A.cnt/S.wk).toFixed(1)} 次 ${dl(A.cnt,P.cnt,' 次')}</span></div><div><span class=mu>總組數</span><b>${A.sets} 組</b><span class=mu>每次 ${A.cnt?(A.sets/A.cnt).toFixed(1):0} 組 ${dl(A.sets,P.sets,' 組')}</span></div>
      <div><span class=mu>訓練量</span><b>${fmt(A.vol)} kg</b><span class=mu>${S.noWsets?`${S.noWsets} 組沒填重量未計`:dl(A.vol,P.vol,' kg')}</span></div><div><span class=mu>有氧</span><b>${A.min} 分</b><span class=mu>${fmt(A.km,1)} km・${fmt(A.kcal)} 卡</span></div>
      <div><span class=mu>InBody${ib?' '+md(ib.date):''}</span><b>${ib&&ib.wt?ib.wt+' kg':'—'}</b><span class=mu>${ib?`肌肉 ${ib.mm||'—'}${ibd('mm','',1)}・體脂 ${ib.fat||'—'}%${ibd('fat','',1)}`:'這個月沒量'}</span></div></div>
@@ -1084,6 +1090,69 @@ function drawIbTr(){const cv=document.getElementById('ibtr');if(!cv||typeof Char
     scales:{y:{position:'left',title:{display:true,text:'kg'},grace:'10%'},y2:{position:'right',title:{display:true,text:'%'},grid:{drawOnChartArea:false},suggestedMin:g-1,grace:'10%'}}}});}
 
 (async function(){render();if(await pull())render();setInterval(async()=>{if(document.visibilityState==='visible'&&$('emb').style.display!=='flex'){if(await pull())render();}},60000);})();
+
+const v18Toast=m=>{try{if(typeof toast==='function')toast(m);else if(typeof rpToast==='function')rpToast(m);}catch(e){}};
+// ══ v1118（2026/12/06）共用：①組間休息（每組都寫進給教練）②報告標題可改 ③每月體重 ④每天狀況寫進給教練 ⑥年度匯出 ══
+// ② 報告標題：存在 db.cfg.rpTitle（清空＝不顯示）
+const RP_DEF='阿豪訓練計劃';
+function rpName(){const c=db.cfg||{};return c.rpTitle==null?RP_DEF:String(c.rpTitle);}
+function rpTitleEdit(){const v=prompt('報告標題（清空＝不顯示標題）',rpName());if(v===null)return;db.cfg=touch({...(db.cfg||{}),rpTitle:v.trim()});save();render();}
+// ① 組間休息：每組做完（填了次數）記下時間 t；下一組做完時算出休息秒數 rs，給教練的文字每組都寫
+const v18Rs=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+(function(){const o=rpSetsTxt;rpSetsTxt=function(x,bw){const t=o.apply(this,arguments);return x&&+x.rs>0?t+`（休 ${v18Rs(x.rs)}）`:t;};})();
+// ③ 每月體重：db.cfg.wts = {'2026-12':{d:'2026-12-06',wt:75.8}}；自重動作用「那天以前最近的一筆」，InBody 或這裡記的都算
+function v18Wts(){const w=(db.cfg||{}).wts||{};return Object.values(w).filter(x=>x&&x.d&&+x.wt>0).sort((a,b)=>a.d.localeCompare(b.d));}
+(function(){const o=bwAt;bwAt=function(d){const W=v18Wts().filter(x=>x.d<=d).pop();const I=(db.inbody||[]).filter(x=>x.date<=d&&x.wt).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  if(W&&(!I||W.d>=I.date))return +W.wt;return o.apply(this,arguments);};})();
+function v18WtSave(d,kg){kg=parseFloat(kg);if(!d||!(kg>20&&kg<300)){v18Toast('請填正確的體重（公斤）');return false;}
+  const c=db.cfg||{},w={...(c.wts||{})};w[d.slice(0,7)]={d,wt:Math.round(kg*10)/10};db.cfg=touch({...c,wts:w});save();v18Toast('✅ 已記 '+md(d)+' 體重 '+(Math.round(kg*10)/10)+' kg');return true;}
+function v18WtDel(m){const c=db.cfg||{},w={...(c.wts||{})};delete w[m];db.cfg=touch({...c,wts:w});save();render();}
+function v18WtLast(){const W=v18Wts().pop(),I=(db.inbody||[]).filter(x=>x.wt).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  if(W&&(!I||W.d>=I.date))return{d:W.d,wt:+W.wt,src:'wt'};return I?{d:I.date,wt:+I.wt,src:'ib'}:null;}
+// ⑥ 年度匯出（文字）
+function v18E1(x){return wKg(x)*(1+(+x.r||0)/30);}
+function rpYearText(y){const T=today(),ms=[];for(let i=1;i<=12;i++){const m=`${y}-${String(i).padStart(2,'0')}`;if(m<=T.slice(0,7))ms.push(m);}
+  const a0=`${y}-01-01`,e0=`${y}-12-31`<T?`${y}-12-31`:T,A=agg(a0,e0),ABy=absDates().filter(d=>d>=a0&&d<=e0).length,nm=rpName();
+  let t=`🏋️ ${nm?nm+'｜':''}${y} 年度訓練總結\n共 ${A.cnt} 次重訓・${A.sets} 組${A.min?`・有氧 ${A.min} 分`:''}${ABy?`・腹肌 ${ABy} 次`:''}\n`;
+  t+='\n【每月】\n';
+  ms.forEach(m=>{const{a,e}=rpRange(m),B=agg(a,e),ab=absMonth(m).length;if(!B.cnt&&!B.min&&!ab)return;
+    const gs=GROUPS.map(([k,n])=>B.byG[k]&&B.byG[k].sets?`${n} ${B.byG[k].sets}`:'').filter(Boolean).join('・');
+    const w=((db.cfg||{}).wts||{})[m],ib=(db.inbody||[]).filter(x=>x.date.startsWith(m)&&x.wt).sort((p,q)=>p.date.localeCompare(q.date)).pop();
+    const wt=w&&(!ib||w.d>=ib.date)?w.wt:ib?ib.wt:null;
+    t+=`${m.replace('-','/')}：重訓 ${B.cnt} 次・${B.sets} 組${gs?`（${gs}）`:''}${B.min?`・有氧 ${B.min} 分`:''}${ab?`・腹肌 ${ab} 次`:''}${wt?`・體重 ${(+wt).toFixed(1)}kg`:''}\n`;});
+  // 全年各動作進步：第一次和最後一次的最佳一組
+  const P={};db.sessions.filter(s=>s.date>=a0&&s.date<=e0).sort((p,q)=>p.date.localeCompare(q.date)).forEach(s=>(s.items||[]).forEach(it=>{const ex=db.ex[it.ex];if(!ex||ex.g==='abs')return;
+    const st=(it.sets||[]).filter(x=>+x.r);if(!st.length)return;const plain=ex.bw&&!st.some(x=>+x.w>0);
+    const best=st.reduce((b,x)=>{const v=plain?+x.r:v18E1(x);return !b||v>b.v?{x,v}:b;},null);const p=P[it.ex]=P[it.ex]||{ex,plain,first:null,last:null,n:0};p.n++;if(!p.first)p.first={...best,d:s.date};p.last={...best,d:s.date};}));
+  const rows=Object.values(P).filter(p=>p.n>=2&&p.first.d!==p.last.d).sort((p,q)=>GROUPS.findIndex(g=>g[0]===p.ex.g)-GROUPS.findIndex(g=>g[0]===q.ex.g));
+  if(rows.length){t+='\n【全年各動作進步】（第一次 → 最後一次的最佳一組）\n';
+    rows.forEach(p=>{const f=p.first,l=p.last;if(p.plain){t+=`${p.ex.n}（自重）：最多 ${f.v} 下 → ${l.v} 下\n`;return;}
+      const ch=f.v?Math.round((l.v/f.v-1)*100):0;t+=`${p.ex.n}：${rpSetsTxt({...f.x,rs:0},p.ex.bw)} → ${rpSetsTxt({...l.x,rs:0},p.ex.bw)}（估計最大重量 ${f.v.toFixed(1)} → ${l.v.toFixed(1)}kg，${ch>=0?'+':''}${ch}%）\n`;});}
+  const W=[...v18Wts().map(x=>({d:x.d,wt:+x.wt})),...(db.inbody||[]).filter(x=>x.wt).map(x=>({d:x.date,wt:+x.wt}))].filter(x=>x.d>=a0&&x.d<=e0).sort((p,q)=>p.d.localeCompare(q.d));
+  if(W.length>=2){const d=W[W.length-1].wt-W[0].wt;t+=`\n【體重】${md(W[0].d)} ${W[0].wt.toFixed(1)}kg → ${md(W[W.length-1].d)} ${W[W.length-1].wt.toFixed(1)}kg（${d>=0?'+':''}${d.toFixed(1)}）\n`;}
+  return t.trim()+'\n';}
+
+// ══ v1118 電腦：給教練（標題可改、上個月提醒、每天狀況、年度匯出／整年 PDF）、InBody 頁每月體重 ══
+let _v18Y=false,RPY=null;
+(function(){const o=vRp;vRp=function(){if(RPY){v18YPage(RPY);return;}const r=o.apply(this,arguments);try{const app=$('app'),bar=app.querySelector('.rpbar'),pm=rpNagMonth(),y=RPM.slice(0,4),T=today();
+  if(bar){bar.insertAdjacentHTML('afterend',`<div class="v18-dt">報告標題：<b>${rpName()?esc(rpName()):'<span class=mu>（不顯示）</span>'}</b><button class="lk" onclick="rpTitleEdit()">✏️ 改</button>
+      <span class="sp"></span><label class="v18-ck"><input type="checkbox" ${_v18Y?'checked':''} onchange="_v18Y=this.checked;vRp()"> 匯出整年（${y} 年）</label>
+      ${_v18Y?`<button class="tb" onclick="v18YCopy('${y}')">📋 複製整年</button><button class="tb pri" onclick="RPY='${y}';render();setTimeout(()=>{window.print();},300)">🖨️ 整年 PDF</button>`:''}</div>`);
+    if(pm&&pm!==RPM)bar.insertAdjacentHTML('beforebegin',`<div id="rpnag" onclick="RPM='${pm}';vRp()">📄 <b>${+pm.slice(5)} 月的教練報告</b>還沒給教練<span style="margin-left:auto;font-weight:900">打開 ${+pm.slice(5)} 月 ›</span></div>`);}
+  // ④ 每天狀況（訓練頁的備註）
+  const{a,e}=rpRange(RPM),N=db.sessions.filter(s=>s.date>=a&&s.date<=e&&String(s.note||'').trim()).sort((p,q)=>p.date.localeCompare(q.date));
+  const rp=app.querySelector('.rp');if(rp&&N.length)rp.insertAdjacentHTML('beforeend',`<h2>💬 每天狀況<span>訓練時填的備註</span></h2><table class="rt"><tr><th style="width:110px">日期</th><th>狀況</th></tr>${N.map(s=>`<tr><td class=mono><b>${mdd(s.date)}</b> ${wd(s.date)}</td><td>${esc(s.note)}</td></tr>`).join('')}</table>`);}catch(e){console.warn('v18 rp',e);}return r;};})();
+async function v18YCopy(y){const ok=await rpClip(rpYearText(y));rpToast(ok?'✅ 已複製 '+y+' 年度總結，可以直接貼到 LINE':'⚠️ 無法自動複製');}
+function v18YPage(y){const nm=rpName();$('app').innerHTML=`<div class="rpbar np"><button class="tb" onclick="RPY=null;render()">← 回月報</button><span class="sp"></span><button class="tb pri" onclick="window.print()">🖨️ 列印／存 PDF</button></div>
+  <div class="rp"><div class="rhd"><div><h1>🏋️ ${nm?esc(nm)+'｜':''}${y} 年度訓練總結</h1><div class=mu style="font-size:13px;margin-top:4px">產出 ${today().replace(/-/g,'/')}・給教練</div></div></div><pre class="v18-yp">${esc(rpYearText(y).split('\n').slice(1).join('\n').trim())}</pre></div>`;}
+(()=>{const q=new URLSearchParams(location.search),y=q.get('rpy');if(y&&/^\d{4}$/.test(y)){RPY=y;TAB='rp';if(q.get('print'))addEventListener('load',()=>setTimeout(()=>{render();window.print();},900));}})();
+// ③ InBody 頁：每月體重
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(TAB==='ib'&&!$('v18-wd'))v18WIb();}catch(e){console.warn('v18 ib',e);}return r;};})();
+function v18WIb(){const T=today(),m=T.slice(0,7),w=((db.cfg||{}).wts||{})[m],W=v18Wts().slice().reverse(),L=v18WtLast();
+  $('app').insertAdjacentHTML('afterbegin',`<div class="card"><div class="ct">⚖️ 每月體重<span class=mu>InBody 半年一次也沒關係；自重動作會用那天以前最近的一筆體重</span></div>
+   <div class="form" style="align-items:flex-end"><div><label class=mu>日期</label><input type="date" id="v18-wd" value="${w?w.d:T}" max="${T}"></div><div><label class=mu>體重 kg</label><input id="v18-wk" inputmode="decimal" placeholder="${L?L.wt.toFixed(1):''}" value="${w?w.wt:''}" style="width:110px"></div>
+   <button class="tb pri" onclick="if(v18WtSave($('v18-wd').value,$('v18-wk').value))render()">${w?'更新':'記下'} ${+m.slice(5)} 月體重</button>${!w?`<span style="color:#b45309;font-weight:800;font-size:13px">${+m.slice(5)} 月還沒記</span>`:''}</div>
+   ${W.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${W.map(x=>`<span class="v18-wp">${x.d.slice(0,7).replace('-','/')}　<b class=mono>${(+x.wt).toFixed(1)} kg</b> <span class=mu>${md(x.d)}</span><span class="x" title="刪除" onclick="if(confirm('刪除 ${x.d.slice(0,7)} 的體重？'))v18WtDel('${x.d.slice(0,7)}')">×</span></span>`).join('')}</div>`:''}</div>`);}
 </script>
 </body>
 </html>

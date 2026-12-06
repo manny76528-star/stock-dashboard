@@ -473,7 +473,7 @@ body{
     <button class="g-sidebar-btn primary" onclick="openAddDrawer()">＋ 新增手套</button>
     <button class="g-sidebar-btn" onclick="manualSync()">☁️ 雲端同步</button>
     <a href="index.html" class="g-sidebar-btn" style="text-decoration:none;display:block;text-align:left">🏠 主目錄</a>
-    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v2・2026/12/06</div>
+    <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:6px">Glove Vault v3・2026/12/06</div>
   </div>
 </div>
 
@@ -1096,6 +1096,8 @@ function toggleStarSort(){
 
 function setModalStar(n){
   _modalStars=n;
+  // 修正（2026/12/06）：編輯抽屜的星星要當下就亮（原本只更新舊視窗的星星，存檔後才看得到）
+  document.querySelectorAll('#g-stars-row .g-star').forEach((s,i)=>s.classList.toggle('on',i<n));
   const labels=['尚未評分','⭐ 1星','⭐⭐ 2星','⭐⭐⭐ 3星','⭐⭐⭐⭐ 4星','⭐⭐⭐⭐⭐ 5星'];
   const lbl=document.getElementById('g-stars-label');
   if(lbl)lbl.textContent=labels[n]||'尚未評分';
