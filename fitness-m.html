@@ -218,10 +218,13 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 .v18-wf{display:flex;gap:8px;align-items:center;margin-top:10px}.v18-wf input{border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px;font-family:inherit;min-width:0}.v18-wf input#v18-wk{width:90px;font-family:'JetBrains Mono',monospace;font-weight:800}
 .v18-tt{text-align:center;font-size:13px;color:#475569;margin:-4px 0 10px}.v18-tt span{color:#0d9488;font-weight:800;margin-left:8px;cursor:pointer}
 .v18-yr{margin-top:12px}.v18-ck{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#334155}.v18-ck input{width:18px;height:18px;accent-color:#0d9488}
+.v20-go{display:block;width:100%;border:none;background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;font-weight:900;font-size:16px;border-radius:12px;padding:11px 12px;margin:6px 0 8px;font-family:inherit;text-align:center}
+.v20-go small{display:block;font-size:11.5px;font-weight:600;opacity:.9;margin-top:2px}
+.v20-go.on{background:#f0fdfa;color:#0f766e;border:1.5px solid #5eead4;font-size:14px;padding:8px 12px}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1119</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1120</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1000,15 +1003,19 @@ function rpYearText(y){const T=today(),ms=[];for(let i=1;i<=12;i++){const m=`${y
 // ══ v1118 手機：組間休息計時、本月體重卡、給教練（標題、預設這個月、上個月提醒、年度匯出）══
 // ① 填次數＝這組做完：記時間；下一組做完時記「休息幾秒」
 (function(){const o=setR;setR=function(i,v){const r=o.apply(this,arguments);try{const[s,it]=curIt();const x=it.sets[i];
-  if(+x.r){if(!x.t){x.t=Date.now();const p=it.sets[i-1];if(i>0&&p&&p.t&&!x.rs){const g=(x.t-p.t)/1000;if(g>5&&g<=1200)x.rs=Math.round(g);}touch(s);save();}}
+  if(+x.r){if(!x.t&&it.go){x.t=Date.now();const p=it.sets[i-1];if(i>0&&p&&p.t&&!x.rs){const g=(x.t-p.t)/1000;if(g>5&&g<=1200)x.rs=Math.round(g);}touch(s);save();}}
   else if(x.t){delete x.t;delete x.rs;touch(s);save();}
   v18RestPaint();}catch(e){console.warn('v18 rest',e);}return r;};})();
+function v20Go(){event&&event.stopPropagation();const[s,it]=curIt();if(!it)return;it.go=Date.now();touch(s);save();v18RestPaint();setTimeout(()=>{const r=[...document.querySelectorAll('.ed .r-in')].find(x=>!x.value);if(r)r.focus();},50);}
 function v18RestReset(){event&&event.stopPropagation();const[s,it]=curIt();const L=(it.sets||[]).filter(x=>+x.r&&x.t).pop();if(!L)return;L.t=Date.now();touch(s);save();v18RestPaint();}
 function v18RestPaint(){const ed=document.querySelector('.ed');if(!ed)return;ed.querySelectorAll('.v18-rl,.v18-rb').forEach(e=>e.remove());
   let s,it;try{[s,it]=curIt();}catch(e){return;}if(!s||!it)return;const rows=[...ed.querySelectorAll('.st')];
   (it.sets||[]).forEach((x,i)=>{if(i>0&&+x.rs>0&&rows[i])rows[i].insertAdjacentHTML('beforebegin',`<div class="v18-rl">⏱ 休息 ${v18Rs(x.rs)}</div>`);});
   // 上一組做完到現在（只有今天的訓練、下一組還沒填才顯示；超過 30 分鐘就不顯示）
-  if(s.date!==today())return;let li=-1;(it.sets||[]).forEach((x,i)=>{if(+x.r&&x.t)li=i;});if(li<0)return;
+  ed.querySelectorAll('.v20-go').forEach(e=>e.remove());if(s.date!==today())return;
+  if(!it.go){const f=rows[0];if(f)f.insertAdjacentHTML('beforebegin',`<button class="v20-go" onclick="v20Go()">▶ 開始訓練<small>按了之後，每組填完次數就開始算組間休息</small></button>`);return;}
+  {const f=rows[0],done=(it.sets||[]).some(x=>+x.r&&x.t);if(f&&!done)f.insertAdjacentHTML('beforebegin',`<div class="v20-go on">⏱ 訓練中・${new Date(it.go).toTimeString().slice(0,5)} 開始<small>做完第 1 組、填好次數，就開始算休息</small></div>`);}
+  let li=-1;(it.sets||[]).forEach((x,i)=>{if(+x.r&&x.t)li=i;});if(li<0)return;
   const nx=it.sets[li+1];if(nx&&+nx.r)return;const el=Date.now()-it.sets[li].t;if(el>30*60000)return;
   const at=rows[li+1]||rows[li];const pos=rows[li+1]?'beforebegin':'afterend';
   at.insertAdjacentHTML(pos,`<div class="v18-rb" data-t="${it.sets[li].t}"><span class="ic">⏱</span><div><b class="mono">0:00</b><small>第 ${li+1} 組做完到現在・建議 1:30～2:00</small></div><button onclick="v18RestReset()">重新計時</button></div>`);v18RestTick();}
