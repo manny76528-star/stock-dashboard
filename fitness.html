@@ -236,7 +236,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1121</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1122</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -520,9 +520,9 @@ function rpText(m){const{a,e}=rpRange(m),L=db.sessions.filter(s=>s.date>=a&&s.da
     const gs=GROUPS.map(g=>g[0]).filter(k=>by[k]),ab=AB.has(d);if(!gs.length&&!car.length&&!ab)return;
     t+=`\n${d.replace(/-/g,'/')}（${[...gs.map(k=>GN[k]),...(car.length?['有氧']:[]),...(ab?['腹肌']:[])].join('＋')}）週${WK[dow(d)]}\n`;
     {const nt=(D[d]||[]).map(x=>String(x.note||'').trim()).filter(Boolean);if(nt.length)t+=`💬 狀況：${nt.join('；')}\n`;}
-    gs.forEach(k=>{t+=`【${GN[k]}】\n`;by[k].forEach(([ex,st])=>{t+=`${ex.n}${ex.bw&&bwAt(d)?`（自重・體重 ${(+bwAt(d)).toFixed(1)}KG）`:''}：${st.map(x=>rpSetsTxt(x,ex.bw)).join('、')}\n`;});});
+    gs.forEach(k=>{t+=`【${GN[k]}】\n`;by[k].forEach(([ex,st])=>{t+=`${ex.n}${ex.bw&&bwAt(d)?`（自重・體重 ${(+bwAt(d)).toFixed(1)}KG）`:''}：${v21Sets(st,ex.bw)}\n`;});});
     if(car.length){t+='【有氧】\n';car.forEach(c=>{t+=`${c.type}：${[c.min!==''&&c.min!=null?c.min+'分':'',c.km!==''&&c.km!=null?c.km+'公里':'',c.kcal!==''&&c.kcal!=null?c.kcal+'kcal':''].filter(Boolean).join('、')}\n`;});}
-    if(by.abs){t+='【腹肌】\n';by.abs.forEach(([ex,st])=>{t+=`${ex.n}：${st.map(x=>rpSetsTxt(x,ex.bw)).join('、')}\n`;});}
+    if(by.abs){t+='【腹肌】\n';by.abs.forEach(([ex,st])=>{t+=`${ex.n}：${v21Sets(st,ex.bw)}\n`;});}
     else if(ab)t+=`【腹肌】\n${absPlan()}\n`;});
   return t.trim()+'\n';}
 const rpDone=m=>((db.cfg||{}).rpDoneL||[]).includes(m);
@@ -998,7 +998,7 @@ function vRp(){const S=rpStats(RPM),F=rpFlags(S),{A,P,R}=S,T=today();
   const gd=GROUPS.map(([k,n,c])=>{const g=S.G[k];if(!g.rows.length)return'';
     return`<div class="rgb"><div class="rgh" style="background:color-mix(in srgb,${c} 9%,#fff)"><b style="color:${c}">${n}</b><span class=mu>本月 ${g.dates.length} 次・${g.sets} 組${g.avgGap!=null?`・平均間隔 ${g.avgGap.toFixed(1)} 天`:''}</span></div>
      <table class="rt"><tr><th style="width:84px">日期</th><th style="width:58px">間隔</th><th>動作（重量 × 次數）</th><th style="width:44px">組數</th></tr>${g.rows.map(r=>`<tr><td class=mono><b>${mdd(r.date)}</b> ${wd(r.date)}</td><td class="mono${r.gap>7?' rr':''}" style="font-weight:800">${r.gap==null?'—':r.gap===0?'同天':r.gap+' 天'}</td>
-      <td>${r.items.map(i=>`<b>${esc(i.e.n)}</b>${i.e.bw&&i.e.g!=='abs'&&bwAt(r.date)?`<span class=mu>（自重・體重 ${(+bwAt(r.date)).toFixed(1)}KG）</span>`:''} ${i.sets.map(x=>x.w===''||x.w==null?`<span style="color:#94a3b8">?</span>×${x.r}下`:rpSetsTxt(x,i.e.bw)).join('・')}${!i.e.bw&&i.sets.some(x=>x.w===''||x.w==null)?' <span class="rtag" style="background:#fffbeb;color:#b45309">沒填重量</span>':''}`).join('<br>')}</td><td class=mono>${r.items.reduce((n,i)=>n+i.sets.length,0)}</td></tr>`).join('')}</table></div>`;}).join('');
+      <td>${r.items.map(i=>`<b>${esc(i.e.n)}</b>${i.e.bw&&i.e.g!=='abs'&&bwAt(r.date)?`<span class=mu>（自重・體重 ${(+bwAt(r.date)).toFixed(1)}KG）</span>`:''} ${i.sets.map((x,k)=>{const t=x.w===''||x.w==null?`<span style="color:#94a3b8">?</span>×${x.r}下`:rpSetsTxt(x,i.e.bw),nx=i.sets[k+1];return nx&&+nx.rs>0?t+`<span class=mu>（休 ${v18Rs(nx.rs)}）</span>`:t;}).join(i.sets.some(x=>+x.rs>0)?' → ':'・')}${!i.e.bw&&i.sets.some(x=>x.w===''||x.w==null)?' <span class="rtag" style="background:#fffbeb;color:#b45309">沒填重量</span>':''}`).join('<br>')}</td><td class=mono>${r.items.reduce((n,i)=>n+i.sets.length,0)}</td></tr>`).join('')}</table></div>`;}).join('');
   const car=A.list.filter(s=>(s.cardio||[]).length).flatMap(s=>s.cardio.map(c=>({d:s.date,...c})));
   const ibRows=[...(S.ibBase?[S.ibBase]:[]),...S.ibIn];
   const txt=rpText(RPM);
@@ -1100,7 +1100,7 @@ function rpName(){const c=db.cfg||{};return c.rpTitle==null?RP_DEF:String(c.rpTi
 function rpTitleEdit(){const v=prompt('報告標題（清空＝不顯示標題）',rpName());if(v===null)return;db.cfg=touch({...(db.cfg||{}),rpTitle:v.trim()});save();render();}
 // ① 組間休息：每組做完（填了次數）記下時間 t；下一組做完時算出休息秒數 rs，給教練的文字每組都寫
 const v18Rs=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
-(function(){const o=rpSetsTxt;rpSetsTxt=function(x,bw){const t=o.apply(this,arguments);return x&&+x.rs>0?t+`（休 ${v18Rs(x.rs)}）`:t;};})();
+// v1122：休息改由 v21Sets 寫在那一組後面
 // ③ 每月體重：db.cfg.wts = {'2026-12':{d:'2026-12-06',wt:75.8}}；自重動作用「那天以前最近的一筆」，InBody 或這裡記的都算
 function v18Wts(){const w=(db.cfg||{}).wts||{};return Object.values(w).filter(x=>x&&x.d&&+x.wt>0).sort((a,b)=>a.d.localeCompare(b.d));}
 (function(){const o=bwAt;bwAt=function(d){const W=v18Wts().filter(x=>x.d<=d).pop();const I=(db.inbody||[]).filter(x=>x.date<=d&&x.wt).sort((a,b)=>a.date.localeCompare(b.date)).pop();
@@ -1199,6 +1199,11 @@ drawIbTr=function(){const cv=document.getElementById('ibtr');if(!cv||typeof Char
     {label:`目標 ${g}%`,data:D.map(()=>g),borderColor:'#0891b2',borderDash:[5,4],borderWidth:1.5,pointRadius:0,yAxisID:'y2'}]},
    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{afterLabel:c=>c.datasetIndex===0&&P[D[c.dataIndex]].mw?'（每月體重）':''}}},
     scales:{y:{position:'left',title:{display:true,text:'kg'},grace:'10%'},y2:{position:'right',title:{display:true,text:'%'},grid:{drawOnChartArea:false},suggestedMin:g-1,grace:'10%'}}}});};
+
+// ══ v1122（2026/12/07）組間休息：寫法改「60KG×8下（休 2:00）→ 60KG×8下」＋防呆 5 項 ══
+// 給教練的文字：休息接在「那一組」後面，組和組之間用 →
+function v21Sets(st,bw){if(!st.some(x=>+x.rs>0))return st.map(x=>rpSetsTxt(x,bw)).join('、');
+  return st.map((x,i)=>{const t=rpSetsTxt(x,bw),nx=st[i+1];return nx&&+nx.rs>0?`${t}（休 ${v18Rs(nx.rs)}）`:t;}).join(' → ');}
 </script>
 </body>
 </html>
