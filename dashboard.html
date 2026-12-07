@@ -1248,6 +1248,29 @@ body:not(.v31-plon) .v31-pl{filter:none!important;user-select:auto;pointer-event
 .v55-kb .v54-kt b{font-size:12.5px;color:#64748b;font-weight:700}.v55-kb .v54-kt em{font-size:18px}
 .v55-kb .v54-ks{font-size:11.5px;margin-top:0;color:#94a3b8}
 .v55-kb .v54-k.lv-low,.v55-kb .v54-k.lv-ok,.v55-kb .v54-k.lv-bad{border-width:1.5px}
+/* v56 收緊間距（字不縮）：今天、股票・我的持股、信貸 */
+#dbpage-today #v11-bar,#dbpage-invest-l1 #v11-bar,#dbpage-loan #v11-bar{margin-bottom:8px!important}
+#v11-today{padding-bottom:6px!important}
+#v11-today>div:first-child{margin-bottom:8px!important}
+#v11-today .v11-k{padding-top:7px!important;padding-bottom:7px!important}
+#v11-today .v32-g{margin-top:8px!important;gap:10px!important}
+#v11-today .v32-tw{padding-top:9px!important;padding-bottom:9px!important}
+#v11-today .v13-hd{margin-bottom:6px!important}
+#v11-today .v33-pb{padding-top:8px!important;padding-bottom:8px!important;margin-top:4px!important;margin-bottom:6px!important}
+#v11-today .v33-sep{margin-bottom:4px!important}
+#v11-today .v45-rc,#v11-today .v32-st{gap:9px!important}
+#v11-today .v11-col{padding-top:8px!important;padding-bottom:8px!important}
+#v11-today .v11-it{padding-top:6px!important;padding-bottom:6px!important}
+#dbpage-invest-l1>div[style*="padding:20px 24px"]{padding:8px 20px 10px!important}
+#invest-l1-body>div{padding-top:12px!important;padding-bottom:12px!important}
+#invest-l1-body>div>div[style*="margin-bottom:12px"]{margin-bottom:8px!important}
+#invest-l1-body .b8-k4{margin-bottom:8px!important}
+#invest-l1-body .b8-k4>div{padding-top:7px!important;padding-bottom:7px!important}
+#invest-l1-body div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]{padding-top:4px!important;padding-bottom:4px!important}
+#v53-loan>*{margin-bottom:10px!important}
+#v53-loan .v53-hero{padding-top:10px!important;padding-bottom:10px!important}
+#v53-loan .v53-lc{padding-top:10px!important;padding-bottom:10px!important}
+#v53-loan #b6-debt{padding-top:10px!important;padding-bottom:10px!important}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22121,7 +22144,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v55';
+const DASH_VER='v56';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23706,6 +23729,10 @@ function _v55Axis(S,X,B,L,dx,f1){let s='';const WK='日一二三四五六';
 // ── v55 上方 4 格變矮 ──
 let _v55K='a';
 (function(){const o=v53Run;v53Run=function(){const h=o.apply(this,arguments);return h.replace('class="v53-k4 v54-k4"',`class="v53-k4 v54-k4 v55-k${_v55K}"`);};})();
+
+// ══ v56（2026/12/08）關掉自動縮小（切換頁面時大小會跳，不舒服）；改成把今天／我的持股／信貸的間距收緊 ══
+try{Object.keys(V54_FIT).forEach(k=>delete V54_FIT[k]);}catch(e){}
+document.querySelectorAll('.db-page').forEach(p=>{if(p.style.zoom)p.style.zoom='';});
 </script>
 
 </div><!-- /main-content -->
