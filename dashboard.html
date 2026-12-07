@@ -1271,6 +1271,12 @@ body:not(.v31-plon) .v31-pl{filter:none!important;user-select:auto;pointer-event
 #v53-loan .v53-hero{padding-top:10px!important;padding-bottom:10px!important}
 #v53-loan .v53-lc{padding-top:10px!important;padding-bottom:10px!important}
 #v53-loan #b6-debt{padding-top:10px!important;padding-bottom:10px!important}
+/* v57 走勢圖：沒有標題列，安全水位在右上角 */
+.v57-chc{padding:8px 10px 6px!important}
+.v57-cw{position:relative}
+.v57-sl,.v57-cw>.v53-se{position:absolute;top:6px;right:8px;z-index:4;margin:0!important;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:99px;padding:3px 10px;font-size:12.5px!important;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.v57-sl .v53-se{margin:0;font-size:12px}
+.v57-chc .v53-hv{display:none!important}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22144,7 +22150,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v56';
+const DASH_VER='v57';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23572,7 +23578,7 @@ v53Svg=function(R){
   const keep=new Set([...A].sort((a,b)=>(b.min?3:b.big?2:0)-(a.min?3:a.big?2:0)||b.amt-a.amt).slice(0,11));
   const dots=A.filter(a=>!keep.has(a));A=A.filter(a=>keep.has(a)).sort((a,b)=>a.i-b.i);
   const boxes=[];
-  const ty=Y(V[0]);boxes.push({x:L,y:ty-46,w:86,h:54},...yl);
+  const ty=Y(V[0]);boxes.push({x:L,y:ty-46,w:86,h:54},...yl,{x:RR-205,y:0,w:205,h:40});
   if(safe>0)boxes.push({x:L,y:Y(safe)-24,w:_v53tw('安全水位 '+_b6m(safe),13.5)+8,h:20});
   const hit=b=>boxes.some(o=>b.x<o.x+o.w+6&&b.x+b.w+6>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y);
   const PL=[];
@@ -23733,6 +23739,15 @@ let _v55K='a';
 // ══ v56（2026/12/08）關掉自動縮小（切換頁面時大小會跳，不舒服）；改成把今天／我的持股／信貸的間距收緊 ══
 try{Object.keys(V54_FIT).forEach(k=>delete V54_FIT[k]);}catch(e){}
 document.querySelectorAll('.db-page').forEach(p=>{if(p.style.zoom)p.style.zoom='';});
+
+// ══ v57（2026/12/08）走勢圖上方標題列拿掉；「安全水位」改成貼在圖的右上角，空間讓給下面的日期 ══
+(function(){const o=v53Run;v53Run=function(){const h=o.apply(this,arguments);try{
+  const d=document.createElement('div');d.innerHTML=h;const ct=d.querySelector('.v54-chc .v54-ct');const svg=d.querySelector('.v54-chc .v53-svg');
+  if(ct&&svg){const sl=ct.querySelector('.v54-sl');ct.remove();
+    const w=document.createElement('div');w.className='v54-cw v57-cw';svg.before(w);w.appendChild(svg);
+    if(sl){sl.classList.add('v57-sl');w.appendChild(sl);}
+    d.querySelector('.v54-chc').classList.add('v57-chc');}
+  return d.innerHTML;}catch(e){console.warn('v57',e);return h;}};})();
 </script>
 
 </div><!-- /main-content -->
