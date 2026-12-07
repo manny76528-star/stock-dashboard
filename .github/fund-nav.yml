@@ -1,0 +1,190 @@
+name: Fund NAV Evening（晚上 10 點補抓基金淨值）
+
+# 只抓基金公開淨值、只寫 fund_nav.json；不碰備份、週五快照、股息、扣款
+on:
+  schedule:
+    - cron: '0 14 * * 1-5'  # 週一到週五 UTC 14:00 = 台灣時間 22:00
+  workflow_dispatch:         # 也可以手動觸發
+
+jobs:
+  fund-nav:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Fund NAV（基金淨值，只存公開淨值）
+        continue-on-error: true
+        run: |
+          node << 'NODEJS'
+          const https = require('https');
+          const OWNER = 'manny76528-star', REPO = 'stock-dashboard', FILE = 'fund_nav.json';
+          const TOKEN = process.env.GH_TOKEN;
+          // 基金：名稱關鍵字 → MoneyDJ 代碼（LINE Bank 申購手續費 0%）
+          const FUNDS = [
+            { key: '統一奔騰',     name: '統一奔騰基金',     dj: 'ACPS10', cy: 'A09012' },
+            { key: '安聯台灣科技', name: '安聯台灣科技基金', dj: 'ACDD04', cy: 'A36004' },
+          ];
+          const START = '2026-05-01';   // 回推到開始扣款以前
+
+          function get(url, n = 0) {
+            return new Promise((resolve, reject) => {
+              const cy = /cnyes\.com/.test(url);
+              const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept': cy ? 'application/json, text/plain, */*' : '*/*',
+                ...(cy ? { 'Origin': 'https://fund.cnyes.com', 'Referer': 'https://fund.cnyes.com/' } : {}) } }, res => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 3) {
+                  res.resume(); return get(new URL(res.headers.location, url).href, n + 1).then(resolve, reject);
+                }
+                const b = []; res.on('data', c => b.push(c)); res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(b).toString('latin1') }));
+              });
+              req.on('error', reject); req.setTimeout(25000, () => req.destroy(new Error('timeout')));
+            });
+          }
+          function gh(method, path, body) {
+            return new Promise((resolve, reject) => {
+              const data = body ? JSON.stringify(body) : null;
+              const req = https.request({ hostname: 'api.github.com', path, method, headers: {
+                'Authorization': `token ${TOKEN}`, 'Accept': 'application/vnd.github.v3+json', 'User-Agent': 'fund-nav',
+                'Content-Type': 'application/json', ...(data ? { 'Content-Length': Buffer.byteLength(data) } : {}) } }, res => {
+                let t = ''; res.on('data', c => t += c); res.on('end', () => { let j = null; try { j = JSON.parse(t); } catch (e) {} resolve({ status: res.statusCode, data: j }); });
+              });
+              req.on('error', reject); if (data) req.write(data); req.end();
+            });
+          }
+          const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+          // ⓪ 鉅亨網（cnyes）：完整歷史淨值，JSON 一頁一頁翻；格式不確定就整個 JSON 找「日期＋淨值」
+          function twDate(v) {
+            if (typeof v === 'number' || /^\d{9,13}$/.test(String(v))) { let n = +v; if (n < 1e11) n *= 1000; return new Date(n + 8 * 3600000).toISOString().slice(0, 10); }
+            const m = String(v || '').match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/); return m ? iso(m[1], m[2], m[3]) : null;
+          }
+          function navFromJson(j) {
+            const out = {};
+            const walk = (o, depth) => {
+              if (!o || depth > 6) return;
+              if (Array.isArray(o)) {
+                o.forEach(x => { if (x && typeof x === 'object' && !Array.isArray(x)) {
+                  const dk = Object.keys(x).find(k => /^(tradeDate|date|navDate|time|priceDate|d)$/i.test(k));
+                  const vk = Object.keys(x).find(k => /^(nav|value|price|netValue|close|v)$/i.test(k));
+                  if (dk && vk) { const d = twDate(x[dk]), v = parseFloat(x[vk]); if (d && v > 0) out[d] = v; return; } }
+                  walk(x, depth + 1); });
+                return;
+              }
+              if (typeof o === 'object') {
+                const dk = Object.keys(o).find(k => /^(tradeDate|date|navDate|time)$/i.test(k) && Array.isArray(o[k]));
+                const vk = Object.keys(o).find(k => /^(nav|value|price|close)$/i.test(k) && Array.isArray(o[k]));
+                if (dk && vk && o[dk].length === o[vk].length) o[dk].forEach((d, i) => { const dd = twDate(d), v = parseFloat(o[vk][i]); if (dd && v > 0) out[dd] = v; });
+                Object.values(o).forEach(v => { if (v && typeof v === 'object') walk(v, depth + 1); });
+              }
+            };
+            walk(j, 0); return out;
+          }
+          async function cnyes(f) {
+            if (!f.cy) return {};
+            const st = Math.floor(new Date(START + 'T00:00:00+08:00').getTime() / 1000), en = Math.floor(Date.now() / 1000);
+            const base = [`https://fund.api.cnyes.com/fund/api/v1/funds/${f.cy}/nav`, `https://fund.api.cnyes.com/fund/api/v2/funds/${f.cy}/nav`];
+            const dbg = DBG['cnyes_' + f.cy] = [];
+            for (const b of base) {
+              // 先試一次拿整段（chart 格式），不行再一頁一頁翻（table 格式）
+              for (const q of [`?format=chart&startAt=${st}&endAt=${en}`, `?format=table&startAt=${st}&endAt=${en}&page=1`]) {
+                try {
+                  const r = await get(b + q); let o = {}, j = null;
+                  try { j = JSON.parse(r.text); o = navFromJson(j); } catch (e) {}
+                  let n = Object.keys(o).filter(d => d >= START).length;
+                  dbg.push({ u: (b + q).replace('https://fund.api.cnyes.com', ''), st: r.status, n, head: r.text.replace(/\s+/g, ' ').slice(0, 200) });
+                  if (r.status !== 200 || !Object.keys(o).length) continue;
+                  // table 格式：照 last_page 翻頁直到比 START 還早
+                  const last = +((j && (j.items?.last_page || j.data?.last_page || j.last_page)) || 1);
+                  if (/format=table/.test(q)) for (let p = 2; p <= Math.min(last, 40); p++) {
+                    const rr = await get(b + q.replace('page=1', 'page=' + p)); let oo = {};
+                    try { oo = navFromJson(JSON.parse(rr.text)); } catch (e) {}
+                    Object.assign(o, oo); const ks = Object.keys(oo).sort(); if (!ks.length || ks[0] < START) break;
+                  }
+                  n = Object.keys(o).filter(d => d >= START).length; dbg.push({ total: n, from: Object.keys(o).sort()[0] });
+                  if (n > 20) return o;
+                } catch (e) { dbg.push({ u: b + q, err: e.message }); }
+              }
+            }
+            return {};
+          }
+          // ① 歷史淨值（一次抓一整段，第一次跑就能回推到開始日）；試幾種網址，抓到的開頭記在 debug 方便除錯
+          const DBG = {};
+          function parseHist(text) {
+            const out = {}, t = text.trim();
+            // 格式 A：日期1,日期2,…（空白）淨值1,淨值2,…
+            const parts = t.split(/\s+/);
+            const di = parts.findIndex(p => /^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}(,|$)/.test(p));
+            if (di >= 0 && parts[di + 1]) {
+              const ds = parts[di].split(','), vs = parts[di + 1].split(',');
+              if (ds.length > 1 && ds.length === vs.length) ds.forEach((d, i) => { const m = d.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/), v = parseFloat(vs[i]); if (m && v > 0) out[iso(m[1], m[2], m[3])] = v; });
+            }
+            // 格式 B：一列一筆「日期 … 淨值」
+            if (!Object.keys(out).length) {
+              const re = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})[^\d\n]{1,12}?(\d{1,5}\.\d{1,4})/g; let m;
+              while ((m = re.exec(t))) out[iso(m[1], m[2], +m[3])] = parseFloat(m[4]);
+            }
+            return out;
+          }
+          async function history(dj) {
+            const end = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+            const U = [
+              `https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}&B=${START}&C=${end}`,
+              `https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}&B=${START.replace(/-/g, '/')}&C=${end.replace(/-/g, '/')}`,
+              `https://www.moneydj.com/funddj/bcd/tBCDNavList.djbcd?a=${dj}`,
+              `https://www.moneydj.com/funddj/yp/yp011000.djhtm?a=${dj}`,
+            ];
+            DBG[dj] = [];
+            for (const u of U) {
+              try {
+                const r = await get(u);
+                const o = r.status === 200 ? parseHist(r.text) : {};
+                const n = Object.keys(o).filter(d => d >= START).length;
+                DBG[dj].push({ u: u.replace('https://www.moneydj.com', ''), st: r.status, n, head: r.text.replace(/\s+/g, ' ').slice(0, 160) });
+                if (n > 40) return o;
+              } catch (e) { DBG[dj].push({ u, err: e.message }); }
+            }
+            return {};
+          }
+          // ② 最近 30 天淨值表（備用）
+          async function recent(dj) {
+            const out = {};
+            const r = await get(`https://www.moneydj.com/funddj/ya/yp010000.djhtm?a=${dj}`);
+            if (r.status !== 200) throw new Error('recent HTTP ' + r.status);
+            const t = r.text.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+            const top = t.match(/(\d{4})\/(\d{2})\/(\d{2})/); if (!top) return out;
+            const Y = +top[1], M = +top[2];
+            const re = /(?:^|\s)(\d{2})\/(\d{2})\s+([\d,]+\.\d+)\s+-?[\d.]+%/g; let m;
+            while ((m = re.exec(t))) { const mm = +m[1], y = mm > M ? Y - 1 : Y; out[iso(y, mm, +m[2])] = parseFloat(m[3].replace(/,/g, '')); }
+            return out;
+          }
+
+          async function main() {
+            let old = { funds: {} }, sha;
+            const cur = await gh('GET', `/repos/${OWNER}/${REPO}/contents/${FILE}`);
+            if (cur.status === 200) { sha = cur.data.sha; try { old = JSON.parse(Buffer.from(cur.data.content, 'base64').toString('utf8')); } catch (e) {} }
+            const res = { updated: new Date().toISOString(), source: '鉅亨網 cnyes（主）＋ MoneyDJ（備用）', funds: {} }, errs = [];
+            let added = 0;
+            for (const f of FUNDS) {
+              const nav = Object.assign({}, (old.funds && old.funds[f.key] && old.funds[f.key].nav) || {});
+              const before = Object.keys(nav).length;
+              let gotHist = false;
+              for (const fn of [cnyes, history, recent]) {
+                if (fn === history && gotHist) continue;   // 鉅亨抓到完整歷史就不用再試 MoneyDJ
+                try { const o = await fn(fn === cnyes ? f : f.dj); const n = Object.keys(o).length; if (fn === cnyes && n > 20) gotHist = true;
+                  Object.keys(o).forEach(d => { if (d >= START) nav[d] = o[d]; }); console.log(f.key, fn.name, n, '筆'); }
+                catch (e) { console.warn(f.key, fn.name, '失敗', e.message); errs.push(`${f.key} ${fn.name}: ${e.message}`); }
+              }
+              const sorted = {}; Object.keys(nav).sort().forEach(d => sorted[d] = nav[d]);
+              added += Object.keys(sorted).length - before;
+              res.funds[f.key] = { name: f.name, code: f.dj, cnyes: f.cy, nav: sorted, last: Object.keys(sorted).pop() || null };
+            }
+            if (errs.length) res.errors = errs;
+            res.debug = DBG;
+            const changed = JSON.stringify(Object.values(res.funds).map(x => x.nav)) !== JSON.stringify(Object.values(old.funds || {}).map(x => x.nav)) || JSON.stringify(old.debug || {}) !== JSON.stringify(DBG);
+            if (!changed) { console.log('淨值沒有新資料'); return; }
+            const body = { message: `fund-nav: +${added} 筆`, content: Buffer.from(JSON.stringify(res)).toString('base64') };
+            if (sha) body.sha = sha;
+            const put = await gh('PUT', `/repos/${OWNER}/${REPO}/contents/${FILE}`, body);
+            console.log(put.status === 200 || put.status === 201 ? '✅ fund_nav.json 已更新' : '❌ 更新失敗 ' + put.status);
+          }
+          main().catch(e => { console.error(e); });
+          NODEJS
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
