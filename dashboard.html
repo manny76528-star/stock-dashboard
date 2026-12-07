@@ -1235,6 +1235,19 @@ body:not(.v31-plon) .v31-pl{filter:none!important;user-select:auto;pointer-event
 .v54-tip-C{display:none;align-items:center;gap:8px;background:#1d4ed8;color:#fff;border-radius:99px;padding:4px 12px;box-shadow:0 4px 12px rgba(29,78,216,.3)}
 .v54-tip-C[style*="block"]{display:flex!important}
 .v54-tip-C .bl{font-weight:900;font-size:14px}.v54-tip-C .in{background:#fee2e2;color:#b91c1c;border-radius:99px;padding:0 7px;font-weight:800}.v54-tip-C .out{background:#dcfce7;color:#15803d;border-radius:99px;padding:0 7px;font-weight:800}
+/* v55 上方 4 格變矮（寬度不變）*/
+.v55-ka{gap:10px;margin-bottom:10px}
+.v55-ka .v54-k{padding:8px 12px;gap:10px;align-items:center;border-radius:11px}
+.v55-ka .v54-ic{width:32px;height:32px;border-radius:9px}.v55-ka .v54-ic svg{width:17px;height:17px}
+.v55-ka .v54-kt b{font-size:13.5px}.v55-ka .v54-kt em{font-size:19px}
+.v55-ka .v54-ks{font-size:12px;margin-top:1px;color:#64748b}
+.v55-ka .v54-k.lv-low,.v55-ka .v54-k.lv-ok,.v55-ka .v54-k.lv-bad{border-width:1.5px}
+.v55-kb{gap:10px;margin-bottom:10px}
+.v55-kb .v54-k{padding:7px 12px;border-radius:10px}
+.v55-kb .v54-ic{display:none}
+.v55-kb .v54-kt b{font-size:12.5px;color:#64748b;font-weight:700}.v55-kb .v54-kt em{font-size:18px}
+.v55-kb .v54-ks{font-size:11.5px;margin-top:0;color:#94a3b8}
+.v55-kb .v54-k.lv-low,.v55-kb .v54-k.lv-ok,.v55-kb .v54-k.lv-bad{border-width:1.5px}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22108,7 +22121,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v54';
+const DASH_VER='v55';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22183,7 +22196,7 @@ function fqbPctSet(p1){p1=Math.max(0,Math.min(100,+p1||0));_fqbPct=[p1,100-p1];f
 (function(){const _u=updateFqbTotal;updateFqbTotal=function(){const r=_u.apply(this,arguments);if(document.getElementById('fqb-pctrow'))fqbPctApply();return r;};})();
 // 版本號（左下角）
 (function(){function put(){const host=document.querySelector('.db-sidebar-footer')||document.querySelector('.db-sidebar');if(!host||document.getElementById('dash-ver'))return;
-  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/07</div>`);}
+  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/08</div>`);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500);})();
 
 // ══ v38（2026/11/11）：① 研究報告「匯入用摘要」指令一鍵複製  ② 琁＆軒買入前確認比例 ══
@@ -23556,13 +23569,9 @@ v53Svg=function(R){
   PL.forEach(({a,b,dl,pw})=>{const cx=b.x+b.w/2;
     s+=`<g><title>${_ae(a.nm)}</title><text x="${f1(cx)}" y="${f1(b.y+15)}" font-size="13.5" fill="#1f2630" text-anchor="middle" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">${dl}</text>
       <rect x="${f1(cx-pw/2)}" y="${f1(b.y+21)}" width="${f1(pw)}" height="24" rx="12" fill="${a.c}"/><text x="${f1(cx)}" y="${f1(b.y+37.5)}" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">${a.t}</text></g>`;});
-  // x 軸
+  // x 軸（v55：可切換 3 天一格／每天／3 天＋星期）
   s+=`<line x1="${L}" x2="${RR}" y1="${B}" y2="${B}" stroke="#9aa3ad" stroke-width="1.2"/>`;
-  S.forEach((q,i)=>{const dw=_dowOf(q.date),d1=+q.date.slice(8)===1,x=X(i);
-    if(!(i===0||dw===1||d1))return;if(!d1&&i>0&&S.slice(Math.max(0,i-2),i+3).some(z=>+z.date.slice(8)===1&&z!==q))return;
-    s+=`<line x1="${f1(x)}" x2="${f1(x)}" y1="${B}" y2="${B+5}" stroke="#9aa3ad"/><text x="${f1(Math.max(x,L+5))}" y="${B+21}" font-size="14" fill="#2d3540" text-anchor="middle">${d1?'01':+q.date.slice(8)}</text>`;
-    if(i===0||(d1&&q.date.slice(5,7)==='01'))s+=`<text x="${f1(Math.max(x,L+16))}" y="${B+39}" font-size="14" fill="#2d3540" text-anchor="middle">${q.date.slice(0,4)}</text>`;
-    else if(d1)s+=`<text x="${f1(x)}" y="${B+39}" font-size="13" fill="#64748b" text-anchor="middle">${+q.date.slice(5,7)}月</text>`;});
+  s+=_v55Axis(S,X,B,L,dx,f1);
   s+=`<line id="v53-gl" x1="0" x2="0" y1="0" y2="${B}" stroke="#334155" stroke-dasharray="3 3" style="display:none"/><circle id="v54-hd" r="6.5" fill="#fff" stroke="#1d4ed8" stroke-width="3" style="display:none"/><rect class="v53-hit" x="${L}" y="0" width="${RR-L}" height="${B}" fill="transparent"/>`;
   return s+'</svg>';
 };
@@ -23679,6 +23688,24 @@ v53Hover=function(R){
   hit.addEventListener('mousemove',show);
   hit.addEventListener('mouseleave',()=>{gl.style.display='none';hd.style.display='none';tip.style.display='none';});
 };
+
+// ── v55 日期軸 ──
+let _v55X='3';
+function _v55Axis(S,X,B,L,dx,f1){let s='';const WK='日一二三四五六';
+  const md=q=>`${+q.date.slice(5,7)}/${+q.date.slice(8)}`;
+  S.forEach((q,i)=>{const x=X(i)+dx/2,dw=_dowOf(q.date),d=+q.date.slice(8),d1=d===1,lab=i%3===0,col=i===0?'#2563eb':dw===6?'#3b82f6':dw===0?'#ef4444':'#2d3540';
+    if(_v55X==='2'){s+=`<line x1="${f1(x)}" x2="${f1(x)}" y1="${B}" y2="${B+(d1||i===0?7:4)}" stroke="#9aa3ad"/><text x="${f1(x)}" y="${B+18}" font-size="${d1||i===0?12.5:11}" font-weight="${d1||i===0?800:500}" fill="${col}" text-anchor="middle">${d1?md(q):d}</text>`;
+      if(i===0||d1)s+=`<text x="${f1(i===0?L+2:x)}" y="${B+35}" font-size="12.5" fill="#64748b" text-anchor="${i===0?'start':'middle'}">${q.date.slice(5,7)==='01'||i===0?q.date.slice(0,4)+' ':''}${+q.date.slice(5,7)}月</text>`;return;}
+    s+=`<line x1="${f1(x)}" x2="${f1(x)}" y1="${B}" y2="${B+(lab?6:3)}" stroke="${lab?'#9aa3ad':'#cbd2da'}"/>`;
+    if(!lab)return;
+    const first=i===0||S.slice(Math.max(0,i-2),i+1).some(z=>+z.date.slice(8)===1);
+    s+=`<text x="${f1(Math.max(x,L+14))}" y="${B+20}" font-size="13" font-weight="${i===0?800:500}" fill="${_v55X==='3'?(i===0?'#2563eb':'#2d3540'):col}" text-anchor="middle">${first?md(q):d}</text>`;
+    if(_v55X==='3')s+=`<text x="${f1(Math.max(x,L+14))}" y="${B+36}" font-size="11.5" fill="${dw===6?'#3b82f6':dw===0?'#ef4444':'#94a3b8'}" text-anchor="middle">${i===0?'今天':'週'+WK[dw]}</text>`;
+    else if(i===0||(first&&q.date.slice(5,7)==='01'&&S.slice(Math.max(0,i-2),i+1).some(z=>z.date.slice(5)==='01-01')))s+=`<text x="${f1(Math.max(x,L+16))}" y="${B+37}" font-size="12.5" fill="#64748b" text-anchor="middle">${q.date.slice(0,4)}</text>`;});
+  return s;}
+// ── v55 上方 4 格變矮 ──
+let _v55K='a';
+(function(){const o=v53Run;v53Run=function(){const h=o.apply(this,arguments);return h.replace('class="v53-k4 v54-k4"',`class="v53-k4 v54-k4 v55-k${_v55K}"`);};})();
 </script>
 
 </div><!-- /main-content -->
