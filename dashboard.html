@@ -22150,7 +22150,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v58';
+const DASH_VER='v59';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23759,6 +23759,17 @@ v45PlTags=function(inv,tot){if(tot==null){try{tot=calcInv(inv).tLots;}catch(e){t
 (function(){const o=renderInvestPage;renderInvestPage=function(){const r=o.apply(this,arguments);try{
   const b=document.getElementById('invest-page-body');if(b)[...b.children].forEach(row=>{const head=row.firstElementChild?.firstElementChild;if(!head)return;
     [...head.querySelectorAll('span')].forEach(s=>{if(!s.classList.contains('v45-pt')&&/^[+\-]?\d+(\.\d+)?%$/.test(s.textContent.trim()))s.remove();});});}catch(e){console.warn('v58',e);}return r;};})();
+
+// ══ v59（2026/12/08）質押標籤：代號比對不分大小寫、忽略空白和全形字（例如「00985b」「0055 」也對得到）══
+const _v59N=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').toUpperCase();
+v45PlLots=function(code){const C=_v59N(code);return (db.pledgeAssets||[]).filter(a=>_v59N(a.code)===C).reduce((s,a)=>s+(+a.lots||0),0);};
+v45TagL1=function(){const b=document.getElementById('invest-l1-body');if(!b)return;
+  b.querySelectorAll('div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]').forEach(row=>{try{
+    const first=row.firstElementChild;if(!first)return;const code=_v59N(first.querySelector('b')?.textContent);
+    const inv=(db.investments||[]).find(i=>_v59N(i.code)===code);if(!inv)return;
+    let box=first.querySelector('div');if(!box){box=document.createElement('div');box.style.cssText='margin-top:4px;display:flex;gap:5px;align-items:center';first.appendChild(box);}
+    [...box.children].forEach(s=>{if(/質押中/.test(s.textContent)&&!s.classList.contains('v45-pt'))s.remove();});box.querySelectorAll('.v45-pt').forEach(x=>x.remove());
+    box.insertAdjacentHTML('beforeend',v45PlTags(inv));}catch(e){console.warn('v59 tag',e);}});};
 </script>
 
 </div><!-- /main-content -->
