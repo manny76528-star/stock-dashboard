@@ -1241,6 +1241,7 @@ drawIbTr=function(){const cv=document.getElementById('ibtr');if(!cv||typeof Char
 function v21Sets(st,bw){if(!st.some(x=>+x.rs>0))return st.map(x=>rpSetsTxt(x,bw)).join('、');
   return st.map((x,i)=>{const t=rpSetsTxt(x,bw),nx=st[i+1];return nx&&+nx.rs>0?`${t}（休 ${v18Rs(nx.rs)}）`:t;}).join(' → ');}
 
+
 // ══ v1125（2026/12/08）各部位訓練月曆改版（樣板 B）：大月份、週六藍／週日紅、細線格子、一天一條「胸＋三頭」標籤、上下個月半透明接著顯示 ══
 (function(){
 const _calOrig=calHtml;
@@ -1249,7 +1250,7 @@ calHtml=function(){try{return _v25Cal();}catch(e){console.warn('v1125 cal',e);re
 function _v25Cal(){
   const V='B';
   const y=+CALM.slice(0,4),m=+CALM.slice(5,7),a=CALM+'-01',d0=(dow(a)+6)%7,n=new Date(Date.UTC(y,m,0)).getUTCDate(),T=today();
-  const pre=d0||7,start=addDays(a,-pre);let cells=Math.ceil((pre+n)/7)*7;if(cells-pre-n===0)cells+=7;const end=addDays(start,cells-1);
+  const start=addDays(a,-d0),cells=Math.ceil((d0+n)/7)*7,end=addDays(start,cells-1);
   const byDay={};db.sessions.forEach(s=>{if(s.date<start||s.date>end)return;const o=byDay[s.date]=byDay[s.date]||{g:new Set(),cl:[]};sessGroupsAll(s).forEach(g=>o.g.add(g));o.cl.push(...(s.cardio||[]).filter(c=>+c.min||+c.km||+c.kcal));});
   absDates().filter(d=>d>=start&&d<=end).forEach(d=>{const o=byDay[d]=byDay[d]||{g:new Set(),cl:[]};o.g.add('abs');});
   // 本月統計（跟原本一樣）
@@ -1275,8 +1276,8 @@ function _v25Cal(){
     h+=`<div class="cv-d${out?' out':''}${s===T?' td':''}${hit?' has':''}${wdI===5?' sat':''}${wdI===6?' sun':''}"${click}><div class="cv-n"><span>${dd===1&&out?(+s.slice(5,7))+'/':''}${dd}</span>${rest}</div>${body}</div>`;}
   const pill=(k,lab,col,num)=>`<span class="cv-f${F===k?' on':''}" style="--c:${col};--b:${hexA(col,.16)}" onclick="CALF=CALF==='${k}'?'all':'${k}';render()">${lab} <b>${num}</b></span>`;
   const defs='<svg width="0" height="0" style="position:absolute"><defs><filter id="fbrush"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/></filter></defs></svg>';
-  return`${defs}<div class="cv cv-${V}"><div class="cv-hd"><span class="cv-t">🗓️ 各部位訓練月曆<span class="cv-hint">點淡色的日子換月</span></span>
-     <div class="cv-mid"><b class="cv-big">${m}</b></div>
+  return`${defs}<div class="cv cv-${V}"><div class="cv-hd"><span class="cv-t">🗓️ 各部位訓練月曆</span>
+     <div class="cv-mid"><button onclick="CALM='${prev}';render()" title="上個月">‹</button><b class="cv-big">${m}</b><button onclick="CALM='${next}';render()" title="下個月">›</button></div>
      <div class="cv-ym">${CALM!==T.slice(0,7)?`<button class="cv-now" onclick="CALM=today().slice(0,7);render()">回本月</button>`:''}<span>${m}月</span><span class="yr">${y}</span></div></div>
    <div class="cv-fs"><span class="cv-fl">🏋️ 重訓 <b>${nFit}</b> 次</span>${CAL_ORD.map(k=>pill(k,GN[k],GC[k],cnt[k])).join('')}<span class="cv-sep"></span>${pill('car','有氧','#f97316',CL.length)}${pill('abs','腹肌',GC.abs,cnt.abs)}${F!=='all'?`<span class="cv-f" style="--c:#64748b;--b:#f1f5f9" onclick="CALF='all';render()">全部</span>`:''}${CL.length?`<span class="cv-cs">🏃 ${fmt(cs.min)} 分・${fmt(cs.km,1)} km</span>`:''}</div>
    <div class="cv-g">${'一二三四五六日'.split('').map((x,i)=>`<div class="cv-w${i===5?' sat':''}${i===6?' sun':''}">週${x}</div>`).join('')}${h}</div></div>`;
