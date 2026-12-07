@@ -22150,7 +22150,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v57';
+const DASH_VER='v58';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23748,6 +23748,17 @@ document.querySelectorAll('.db-page').forEach(p=>{if(p.style.zoom)p.style.zoom='
     if(sl){sl.classList.add('v57-sl');w.appendChild(sl);}
     d.querySelector('.v54-chc').classList.add('v57-chc');}
   return d.innerHTML;}catch(e){console.warn('v57',e);return h;}};})();
+
+// ══ v58（2026/12/08）①「我的持股」第二層不顯示今天的漲跌幅 ② 持股備註設成「質押中」但擔保品清單沒填的，第一／二層也標成質押 ══
+function v58PlLots(inv,tot){let pl=v45PlLots(inv.code);if(pl<=0&&/質押/.test(String(inv.note||'')))pl=tot;return Math.min(pl,tot);}
+v45PlTags=function(inv,tot){if(tot==null){try{tot=calcInv(inv).tLots;}catch(e){tot=0;}}if(!(tot>0))return'';
+  const pl=v58PlLots(inv,tot),cs=Math.max(0,Math.round((tot-pl)*1000)/1000),T=(t,c,ti)=>`<span class="v45-pt ${c}"${ti?` title="${ti}"`:''}>${t}</span>`;
+  const ti=v45PlLots(inv.code)<=0&&pl>0?'持股備註設為「質押中」；擔保品清單還沒填這檔':'';
+  if(pl<=0)return T('現股','cs');if(cs<=0)return T('🔒 質押中','pl',ti);return T(`🔒 質押 ${pl.toLocaleString()}`,'pl',ti)+T(`現股 ${cs.toLocaleString()}`,'cs');};
+(function(){const o=buildMobileV2;buildMobileV2=function(){const r=o.apply(this,arguments);try{(r.inv.holds||[]).forEach(h=>{const inv=(db.investments||[]).find(i=>i.code===h.code);if(inv)h.pl=v58PlLots(inv,+h.lots||0);});}catch(e){}return r;};})();
+(function(){const o=renderInvestPage;renderInvestPage=function(){const r=o.apply(this,arguments);try{
+  const b=document.getElementById('invest-page-body');if(b)[...b.children].forEach(row=>{const head=row.firstElementChild?.firstElementChild;if(!head)return;
+    [...head.querySelectorAll('span')].forEach(s=>{if(!s.classList.contains('v45-pt')&&/^[+\-]?\d+(\.\d+)?%$/.test(s.textContent.trim()))s.remove();});});}catch(e){console.warn('v58',e);}return r;};})();
 </script>
 
 </div><!-- /main-content -->
