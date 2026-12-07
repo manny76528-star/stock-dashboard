@@ -224,7 +224,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1120</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1121</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1003,9 +1003,14 @@ function rpYearText(y){const T=today(),ms=[];for(let i=1;i<=12;i++){const m=`${y
 // ══ v1118 手機：組間休息計時、本月體重卡、給教練（標題、預設這個月、上個月提醒、年度匯出）══
 // ① 填次數＝這組做完：記時間；下一組做完時記「休息幾秒」
 (function(){const o=setR;setR=function(i,v){const r=o.apply(this,arguments);try{const[s,it]=curIt();const x=it.sets[i];
-  if(+x.r){if(!x.t&&it.go){x.t=Date.now();const p=it.sets[i-1];if(i>0&&p&&p.t&&!x.rs){const g=(x.t-p.t)/1000;if(g>5&&g<=1200)x.rs=Math.round(g);}touch(s);save();}}
+  if(+x.r){if(!x.t&&it.go){x.t=Date.now();touch(s);save();}}  // v1121：填完次數＝開始算休息（休息在按「＋下一組」時結束）
   else if(x.t){delete x.t;delete x.rs;touch(s);save();}
   v18RestPaint();}catch(e){console.warn('v18 rest',e);}return r;};})();
+// v1121：按「＋下一組」＝休息結束，記在新的那一組（休息多久才開始做這組）；按「這個動作結束」＝停止計時，最後一組不算休息
+(function(){const o=addSet;addSet=function(){let g=null,T0=Date.now();try{const[s,it]=curIt();if(it&&it.go){const L=(it.sets||[]).filter(x=>+x.r&&x.t).pop();const li=it.sets.indexOf(L);
+    if(L&&!it.sets.slice(li+1).some(x=>+x.r)&&!L.re){g=(T0-L.t)/1000;L.re=1;}}}catch(e){}
+  const r=o.apply(this,arguments);try{if(g!=null){const[s,it]=curIt();const n=it.sets[it.sets.length-1];if(n&&!+n.r&&g>3&&g<=1800){n.rs=Math.round(g);}touch(s);save();v18RestPaint();}}catch(e){console.warn('v1121 rest',e);}return r;};})();
+(function(){const o=doneEx;doneEx=function(){try{const[s,it]=curIt();if(it&&it.go){(it.sets||[]).forEach(x=>{if(+x.r&&x.t)x.re=1;});touch(s);save();}}catch(e){}return o.apply(this,arguments);};})();
 function v20Go(){event&&event.stopPropagation();const[s,it]=curIt();if(!it)return;it.go=Date.now();touch(s);save();v18RestPaint();setTimeout(()=>{const r=[...document.querySelectorAll('.ed .r-in')].find(x=>!x.value);if(r)r.focus();},50);}
 function v18RestReset(){event&&event.stopPropagation();const[s,it]=curIt();const L=(it.sets||[]).filter(x=>+x.r&&x.t).pop();if(!L)return;L.t=Date.now();touch(s);save();v18RestPaint();}
 function v18RestPaint(){const ed=document.querySelector('.ed');if(!ed)return;ed.querySelectorAll('.v18-rl,.v18-rb').forEach(e=>e.remove());
@@ -1014,11 +1019,11 @@ function v18RestPaint(){const ed=document.querySelector('.ed');if(!ed)return;ed.
   // 上一組做完到現在（只有今天的訓練、下一組還沒填才顯示；超過 30 分鐘就不顯示）
   ed.querySelectorAll('.v20-go').forEach(e=>e.remove());if(s.date!==today())return;
   if(!it.go){const f=rows[0];if(f)f.insertAdjacentHTML('beforebegin',`<button class="v20-go" onclick="v20Go()">▶ 開始訓練<small>按了之後，每組填完次數就開始算組間休息</small></button>`);return;}
-  {const f=rows[0],done=(it.sets||[]).some(x=>+x.r&&x.t);if(f&&!done)f.insertAdjacentHTML('beforebegin',`<div class="v20-go on">⏱ 訓練中・${new Date(it.go).toTimeString().slice(0,5)} 開始<small>做完第 1 組、填好次數，就開始算休息</small></div>`);}
+  {const f=rows[0],done=(it.sets||[]).some(x=>+x.r&&x.t);if(f&&!done)f.insertAdjacentHTML('beforebegin',`<div class="v20-go on">⏱ 訓練中・${new Date(it.go).toTimeString().slice(0,5)} 開始<small>做完第 1 組、填好次數，就開始算休息；休息完按「＋下一組」</small></div>`);}
   let li=-1;(it.sets||[]).forEach((x,i)=>{if(+x.r&&x.t)li=i;});if(li<0)return;
-  const nx=it.sets[li+1];if(nx&&+nx.r)return;const el=Date.now()-it.sets[li].t;if(el>30*60000)return;
+  if(it.sets[li].re||it.sets[li+1]||it.done)return;const el=Date.now()-it.sets[li].t;if(el>30*60000)return;
   const at=rows[li+1]||rows[li];const pos=rows[li+1]?'beforebegin':'afterend';
-  at.insertAdjacentHTML(pos,`<div class="v18-rb" data-t="${it.sets[li].t}"><span class="ic">⏱</span><div><b class="mono">0:00</b><small>第 ${li+1} 組做完到現在・建議 1:30～2:00</small></div><button onclick="v18RestReset()">重新計時</button></div>`);v18RestTick();}
+  at.insertAdjacentHTML(pos,`<div class="v18-rb" data-t="${it.sets[li].t}"><span class="ic">⏱</span><div><b class="mono">0:00</b><small>第 ${li+1} 組做完、正在休息・要開始下一組時按「＋下一組」</small></div><button onclick="v18RestReset()">重新計時</button></div>`);v18RestTick();}
 function v18RestTick(){document.querySelectorAll('.v18-rb').forEach(b=>{const s=(Date.now()-+b.dataset.t)/1000;b.querySelector('b').textContent=v18Rs(s);b.classList.toggle('warn',s>180);});}
 setInterval(v18RestTick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{v18RestPaint();}catch(e){}}});
