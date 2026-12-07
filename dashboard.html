@@ -22150,7 +22150,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v60';
+const DASH_VER='v61';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23781,6 +23781,17 @@ v45PlLots=function(code){const C=_v60K(code);return (db.pledgeAssets||[]).filter
     let box=f.querySelector('div');if(!box){box=document.createElement('div');box.style.cssText='margin-top:4px;display:flex;gap:5px;align-items:center';f.appendChild(box);}
     [...box.children].forEach(s=>{if(/質押中/.test(s.textContent))s.remove();});box.insertAdjacentHTML('beforeend',v45PlTags(inv));});}catch(e){console.warn('v60',e);}};})();
 try{if(document.getElementById('dbpage-invest-l1')?.classList.contains('active'))setTimeout(()=>{try{v45TagL1();}catch(e){}},800);}catch(e){}
+
+// ══ v61（2026/12/08）質押標籤改成「畫面一變就補上」：不再依賴持股清單那串重畫程式有沒有跑完
+//   （你的資料在重畫時，前面某一步出錯就會讓標籤那步被跳過；股價、代號本身都沒問題）
+(function(){let busy=false,t=null;
+  const run=()=>{if(busy)return;busy=true;try{v45TagL1();}catch(e){console.warn('v61 tag',e);}finally{setTimeout(()=>busy=false,0);}};
+  const watch=()=>{const b=document.getElementById('invest-l1-body');if(!b||b._v61)return;b._v61=1;
+    new MutationObserver(()=>{if(busy)return;clearTimeout(t);t=setTimeout(run,30);}).observe(b,{childList:true,subtree:true});run();};
+  watch();setInterval(watch,2000);
+  // 找出是哪一步出錯（只記在瀏覽器主控台，不影響畫面）
+  try{const o=_renderInvestL1Body;_renderInvestL1Body=function(){try{return o.apply(this,arguments);}catch(e){console.warn('v61 L1 render error',e);setTimeout(run,0);}};}catch(e){}
+})();
 </script>
 
 </div><!-- /main-content -->
