@@ -22150,7 +22150,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v59';
+const DASH_VER='v60';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23770,6 +23770,17 @@ v45TagL1=function(){const b=document.getElementById('invest-l1-body');if(!b)retu
     let box=first.querySelector('div');if(!box){box=document.createElement('div');box.style.cssText='margin-top:4px;display:flex;gap:5px;align-items:center';first.appendChild(box);}
     [...box.children].forEach(s=>{if(/質押中/.test(s.textContent)&&!s.classList.contains('v45-pt'))s.remove();});box.querySelectorAll('.v45-pt').forEach(x=>x.remove());
     box.insertAdjacentHTML('beforeend',v45PlTags(inv));}catch(e){console.warn('v59 tag',e);}});};
+
+// ══ v60（2026/12/08）擔保品清單的代號再放寬：只比前面的股票代號（「00985B 群益…」「0055.TW」也算同一檔）══
+const _v60K=s=>{const n=_v59N(s);const m=n.match(/^\d{4,6}[A-Z]{0,2}/);return m?m[0]:n;};
+v45PlLots=function(code){const C=_v60K(code);return (db.pledgeAssets||[]).filter(a=>_v60K(a.code)===C).reduce((s,a)=>s+(+a.lots||0),0);};
+(function(){const o=v45TagL1;v45TagL1=function(){o.apply(this,arguments);try{
+  // 還是沒對到持股的那幾列（代號寫法不同）：用股票代號再找一次
+  document.querySelectorAll('#invest-l1-body div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]').forEach(row=>{const f=row.firstElementChild;if(!f||f.querySelector('.v45-pt'))return;
+    const k=_v60K(f.querySelector('b')?.textContent),inv=(db.investments||[]).find(i=>_v60K(i.code)===k);if(!inv)return;
+    let box=f.querySelector('div');if(!box){box=document.createElement('div');box.style.cssText='margin-top:4px;display:flex;gap:5px;align-items:center';f.appendChild(box);}
+    [...box.children].forEach(s=>{if(/質押中/.test(s.textContent))s.remove();});box.insertAdjacentHTML('beforeend',v45PlTags(inv));});}catch(e){console.warn('v60',e);}};})();
+try{if(document.getElementById('dbpage-invest-l1')?.classList.contains('active'))setTimeout(()=>{try{v45TagL1();}catch(e){}},800);}catch(e){}
 </script>
 
 </div><!-- /main-content -->
