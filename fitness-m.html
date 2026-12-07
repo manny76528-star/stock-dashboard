@@ -224,10 +224,13 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 .v18-rl{cursor:pointer}.v18-rl span{opacity:.6;font-size:11px}
 .v20-go.ask{background:#fffbeb;color:#b45309;border:1.5px dashed #fcd34d;font-size:14px}
 .v18-rb.long{background:#dc2626}
+.v18-wc .v18-wh>div{flex:1 1 auto;min-width:0}.v18-wc .btn,.v18-wf .btn{width:auto!important;flex:0 0 auto!important;min-width:0;white-space:nowrap}
+.v18-wf #v18-wd{flex:1 1 auto;width:auto}.v18-wf #v18-wk{flex:0 0 84px;width:84px}
+.v24-bdg{display:inline-block;background:#dc2626;color:#fff;border-radius:99px;font-size:11px;font-weight:900;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:1px}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1122</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1124</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1122,6 +1125,19 @@ v18RestPaint=function(){const ed=document.querySelector('.ed');if(!ed)return;ed.
 v18RestTick=function(){document.querySelectorAll('.v18-rb').forEach(b=>{const s=(Date.now()-+b.dataset.t)/1000;b.querySelector('b').textContent=v18Rs(s);b.classList.toggle('warn',s>180&&s<=600);b.classList.toggle('long',s>600);
   const sm=b.querySelector('small');if(s>600&&!b.dataset.lg){b.dataset.lg=1;sm.textContent='休息很久了，是不是忘了按「＋下一組」？';}});};
 setInterval(()=>{try{v18RestTick();}catch(e){}},1000);
+
+// ══ v1124（2026/12/07）計時有問題的動作加紅色小標（樣板 B）：休息超過 3 分鐘、或沒按「這個動作結束」══
+const V24_LIM=180;   // 組間休息超過幾秒算「太久」
+function v24Prob(it){if(!it||!it.go)return null;const ok=(it.sets||[]).filter(x=>+x.r);const P=[];
+  (it.sets||[]).forEach((x,i)=>{if(+x.rs>V24_LIM&&i>0)P.push(`第 ${i} 組後休息 ${v18Rs(x.rs)}（超過 ${V24_LIM/60} 分鐘）`);});
+  if(it.endAuto&&!it.endOk&&ok.length)P.push('沒按「這個動作結束」・休息可能沒記完整');return P.length?P:null;}
+(function(){const o=doneEx;doneEx=function(){try{const[s,it]=curIt();if(it&&it.go){it.endOk=1;delete it.endAuto;touch(s);save();}}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=autoDoneEx;autoDoneEx=function(){try{const s=CUR&&sess(CUR),it=s&&OPEN&&s.items.find(x=>x.ex===OPEN);if(it&&it.go&&!it.endOk){it.endAuto=1;touch(s);}}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=exRow;exRow=function(s,e){const h=o.apply(this,arguments);try{if(OPEN===e.id)return h;const it=(s.items||[]).find(x=>x.ex===e.id),P=v24Prob(it);if(!P||!it.done)return h;
+  // 樣板 B：綠色不變，名字旁邊加紅色小標
+  const lr=Math.max(0,...(it.sets||[]).map((x,i)=>i>0&&+x.rs>V24_LIM?+x.rs:0)),ne=it.endAuto&&!it.endOk;
+  const tag=(lr?`<span class="v24-bdg" title="${esc(P.join('・'))}">⏱ ${v18Rs(lr)}</span>`:'')+(ne?`<span class="v24-bdg" title="沒按「這個動作結束」">沒按結束</span>`:'');
+  return h.replace(/(<b>[^<]*<\/b>)/,'$1'+tag);}catch(x){return h;}};})();
 </script>
 </body>
 </html>
