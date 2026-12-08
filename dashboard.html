@@ -22150,7 +22150,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v61';
+const DASH_VER='v62';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23792,6 +23792,19 @@ try{if(document.getElementById('dbpage-invest-l1')?.classList.contains('active')
   // 找出是哪一步出錯（只記在瀏覽器主控台，不影響畫面）
   try{const o=_renderInvestL1Body;_renderInvestL1Body=function(){try{return o.apply(this,arguments);}catch(e){console.warn('v61 L1 render error',e);setTimeout(run,0);}};}catch(e){}
 })();
+
+// ══ v62（2026/12/08）質押標籤：同一個代號有好幾筆持股紀錄（以前賣光的舊紀錄＋現在持有的）時，改抓「現在還有張數」的那一筆
+//   之前抓到的是排在前面、已經 0 張的舊紀錄，所以 00985B、0055 什麼標籤都沒有
+function _v62Inv(code){const k=_v60K(code);const L=(db.investments||[]).filter(i=>_v60K(i.code)===k);if(L.length<2)return L[0];
+  let best=null,bl=-1;L.forEach(i=>{let l=0;try{l=calcInv(i).tLots||0;}catch(e){}if(l>bl){bl=l;best=i;}});return best;}
+v45TagL1=function(){const b=document.getElementById('invest-l1-body');if(!b)return;
+  b.querySelectorAll('div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]').forEach(row=>{try{
+    const first=row.firstElementChild;if(!first)return;const inv=_v62Inv(first.querySelector('b')?.textContent);if(!inv)return;
+    let box=first.querySelector('div');if(!box){box=document.createElement('div');box.style.cssText='margin-top:4px;display:flex;gap:5px;align-items:center';first.appendChild(box);}
+    [...box.children].forEach(s=>{if(/質押中/.test(s.textContent)&&!s.classList.contains('v45-pt'))s.remove();});box.querySelectorAll('.v45-pt').forEach(x=>x.remove());
+    box.insertAdjacentHTML('beforeend',v45PlTags(inv));}catch(e){console.warn('v62 tag',e);}});};
+(function(){const o=buildMobileV2;buildMobileV2=function(){const r=o.apply(this,arguments);try{(r.inv.holds||[]).forEach(h=>{const inv=_v62Inv(h.code);if(inv)h.pl=v58PlLots(inv,+h.lots||0);});}catch(e){}return r;};})();
+try{setTimeout(()=>{try{v45TagL1();}catch(e){}},300);}catch(e){}
 </script>
 
 </div><!-- /main-content -->
