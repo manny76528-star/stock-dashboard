@@ -1277,6 +1277,26 @@ body:not(.v31-plon) .v31-pl{filter:none!important;user-select:auto;pointer-event
 .v57-sl,.v57-cw>.v53-se{position:absolute;top:6px;right:8px;z-index:4;margin:0!important;background:rgba(255,255,255,.92);border:1px solid #e2e8f0;border-radius:99px;padding:3px 10px;font-size:12.5px!important;box-shadow:0 1px 3px rgba(15,23,42,.08)}
 .v57-sl .v53-se{margin:0;font-size:12px}
 .v57-chc .v53-hv{display:none!important}
+/* v63 負債總覽・質押進度條：低（不足）＝綠、中間橘、高（很足夠）＝紅；沒打開顯示金額時，黑色指針直接不出現 */
+.v53-gauge{background:linear-gradient(90deg,#22c55e 0 22%,#f59e0b 22% 39%,#dc2626 39%)!important}
+body.privacy .v53-gauge b{display:none!important}
+/* v64 持股佔比 P2 */
+.v64-card{padding:16px 22px!important}
+.v64-card>div:not(#v64-pie):not(:first-child){display:none!important}
+.v64-card>div:first-child{font-size:15px!important;font-weight:900!important;color:#0f172a!important;margin-bottom:6px!important}
+.v64-w{display:flex;align-items:center;gap:34px;justify-content:center;flex-wrap:wrap}
+.v64-svg{width:320px;max-width:100%;flex-shrink:0}
+.v64-l{min-width:320px;flex:0 1 460px}
+.v64-t{font-size:12.5px;color:#64748b;margin-bottom:6px}.v64-t b{color:#0f172a;font-size:16px}
+.v64-r{display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #f1f5f9;font-size:13.5px}
+.v64-r i{width:12px;height:12px;border-radius:4px}
+.v64-r em{font-style:normal;color:#64748b;font-size:12.5px}
+.v64-r .pp{font-family:'JetBrains Mono',monospace;min-width:46px;text-align:right}
+.v64-r .mv{font-family:'JetBrains Mono',monospace;color:#64748b;font-size:12.5px;min-width:96px;text-align:right}
+.v64-nm{display:none}
+body.privacy .v64-m{display:none!important}
+body.privacy .v64-nm{display:inline}
+body.privacy .v64-r{grid-template-columns:14px 1fr auto}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22150,7 +22170,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v62';
+const DASH_VER='v64';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -23805,6 +23825,37 @@ v45TagL1=function(){const b=document.getElementById('invest-l1-body');if(!b)retu
     box.insertAdjacentHTML('beforeend',v45PlTags(inv));}catch(e){console.warn('v62 tag',e);}});};
 (function(){const o=buildMobileV2;buildMobileV2=function(){const r=o.apply(this,arguments);try{(r.inv.holds||[]).forEach(h=>{const inv=_v62Inv(h.code);if(inv)h.pl=v58PlLots(inv,+h.lots||0);});}catch(e){}return r;};})();
 try{setTimeout(()=>{try{v45TagL1();}catch(e){}},300);}catch(e){}
+
+// ══ v63（2026/12/08）負債總覽「維持率」數字顏色跟進度條一致：夠＝紅、不足＝綠 ══
+(function(){const o=v53Debt;v53Debt=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#v53-debt .v53-cv').forEach(b=>{if(!/維持率/.test(b.textContent))return;const c=b.style.color;if(c==='rgb(220, 38, 38)')b.style.color='#15803d';else if(c==='rgb(21, 128, 61)')b.style.color='#dc2626';});}catch(e){}return r;};})();
+
+// ══ v64（2026/12/08）我的持股第二層「持股佔比」改成 P2：甜甜圈每塊寫代號％＋右邊排行（名稱、％、市值）
+//   沒打開顯示金額時：市值、總市值整個不出現（不是馬賽克）
+const V64_PAL=['#3b82f6','#f59e0b','#8b5cf6','#14b8a6','#ec4899','#6366f1','#0ea5e9','#a3a3a3','#84cc16','#f97316'];
+function v64Pie(){
+  const ca=document.getElementById('invest-donut-mini');if(!ca)return;const card=ca.closest('.inv-page-card');if(!card)return;
+  card.classList.add('v64-card');let box=card.querySelector('#v64-pie');if(!box){box=document.createElement('div');box.id='v64-pie';card.appendChild(box);}
+  const items=[];let tot=0;(db.investments||[]).forEach(inv=>{const c=calcInv(inv);if(c.tLots<=0)return;const v=c.mktVal??c.tCost;if(!(v>0))return;tot+=v;items.push({code:inv.code,name:inv.name||'',v});});
+  if(!items.length){box.innerHTML='<div class="v15-sub" style="padding:20px;text-align:center">目前沒有持股</div>';return;}
+  items.sort((a,b)=>b.v-a.v);items.forEach((x,i)=>{x.c=V64_PAL[i%V64_PAL.length];x.p=x.v/tot*100;});
+  const M=v=>'$'+Math.round(v).toLocaleString(),P=p=>p.toFixed(p<10?1:0)+'%';
+  const W=360,H=300,cx=180,cy=150,R=135,r=70,gap=items.length>1?0.01:0;let a=0,s='';
+  const pt=(rr,an)=>[(cx+rr*Math.sin(an)).toFixed(2),(cy-rr*Math.cos(an)).toFixed(2)];
+  items.forEach(x=>{const da=x.p/100*2*Math.PI;let a0=a+gap/2,a1=a+da-gap/2;a+=da;x.mid=(a0+a1)/2;
+    if(items.length===1){s+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${x.c}" stroke-width="${R-r}"/>`;return;}
+    const lg=a1-a0>Math.PI?1:0,[o0x,o0y]=pt(R,a0),[o1x,o1y]=pt(R,a1),[i1x,i1y]=pt(r,a1),[i0x,i0y]=pt(r,a0);
+    s+=`<path d="M${o0x},${o0y} A${R},${R} 0 ${lg} 1 ${o1x},${o1y} L${i1x},${i1y} A${r},${r} 0 ${lg} 0 ${i0x},${i0y} Z" fill="${x.c}"><title>${_ae(x.code)} ${_ae(x.name)} ${P(x.p)}</title></path>`;});
+  items.forEach(x=>{if(x.p<5)return;const[tx,ty]=pt((R+r)/2,items.length===1?Math.PI:x.mid);
+    s+=`<text x="${tx}" y="${(+ty-2).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${_ae(x.code)}</text><text x="${tx}" y="${(+ty+13).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" fill-opacity=".9">${P(x.p)}</text>`;});
+  s+=`<g class="v64-m"><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="11.5" fill="#64748b">總市值</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="17" font-weight="900" fill="#0f172a" font-family="JetBrains Mono,monospace">${M(tot)}</text></g>`;
+  s+=`<g class="v64-nm"><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="11.5" fill="#64748b">持股</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="20" font-weight="900" fill="#0f172a">${items.length} 檔</text></g>`;
+  const top3=items.slice(0,3).reduce((t,b)=>t+b.p,0);
+  box.innerHTML=`<div class="v64-w"><svg viewBox="0 0 ${W} ${H}" class="v64-svg">${s}</svg>
+    <div class="v64-l"><div class="v64-t">前 ${Math.min(3,items.length)} 大佔 <b>${P(top3)}</b></div>
+    ${items.map(x=>`<div class="v64-r"><i style="background:${x.c}"></i><span><b>${_ae(x.code)}</b> <em>${_ae(x.name)}</em></span><b class="pp">${P(x.p)}</b><span class="mv v64-m">${M(x.v)}</span></div>`).join('')}</div></div>`;
+}
+(function(){const o=renderInvestPage;renderInvestPage=function(){const r=o.apply(this,arguments);try{v64Pie();}catch(e){console.warn('v64',e);}return r;};})();
+setTimeout(()=>{try{v64Pie();}catch(e){}},600);
 </script>
 
 </div><!-- /main-content -->
