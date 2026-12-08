@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1124</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1127</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1138,6 +1138,36 @@ function v24Prob(it){if(!it||!it.go)return null;const ok=(it.sets||[]).filter(x=
   const lr=Math.max(0,...(it.sets||[]).map((x,i)=>i>0&&+x.rs>V24_LIM?+x.rs:0)),ne=it.endAuto&&!it.endOk;
   const tag=(lr?`<span class="v24-bdg" title="${esc(P.join('・'))}">⏱ ${v18Rs(lr)}</span>`:'')+(ne?`<span class="v24-bdg" title="沒按「這個動作結束」">沒按結束</span>`:'');
   return h.replace(/(<b>[^<]*<\/b>)/,'$1'+tag);}catch(x){return h;}};})();
+
+// ══ v1126（2026/12/08）組間休息計時防呆 ══
+// ① 手機把網頁放到背景、被系統重新載入後，回來時休息計時框不見 → 畫面一重畫就把計時框補回來
+// ② 用返回鍵／手勢暫時離開動作頁時，不再把休息計時結束（以前會被當成「這個動作做完」，下一組就沒有休息時間）
+//    只有「換做別的動作」「這個動作結束」「整個訓練結束」才會結束休息計時
+(function(){
+  const o=render;render=function(){const r=o.apply(this,arguments);try{if(document.querySelector('.ed'))v18RestPaint();}catch(e){}return r;};
+  let sw=false;
+  const oe=openEx;openEx=function(id){sw=!!(OPEN&&OPEN!==id);try{return oe.apply(this,arguments);}finally{sw=false;setTimeout(()=>{try{if(document.querySelector('.ed'))v18RestPaint();}catch(e){}},30);}};
+  const of=finish;finish=function(){sw=true;try{return of.apply(this,arguments);}finally{sw=false;}};
+  const oa=autoDoneEx;autoDoneEx=function(){
+    let keep=null,s=null;try{if(!sw&&OPEN&&CUR){s=sess(CUR);const it=s&&s.items.find(x=>x.ex===OPEN);if(it&&it.go&&s.date===today())keep=(it.sets||[]).map(x=>[x,!!x.re]);}}catch(e){}
+    const r=oa.apply(this,arguments);
+    try{if(keep){keep.forEach(([x,was])=>{if(!was)delete x.re;});touch(s);save();}}catch(e){}
+    return r;};
+  // 回到前景時：計時框重畫＋秒數馬上更新
+  const back=()=>{try{if(document.querySelector('.ed'))v18RestPaint();v18RestTick();}catch(e){}};
+  window.addEventListener('pageshow',back);window.addEventListener('focus',back);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(back,50);});
+})();
+
+
+// ══ v1127（2026/12/08）沒記到的組間休息可以手動補：兩組之間沒有休息時間的，會出現淡淡的「＋補休息時間」，點了填 2:00 或 90 ══
+(function(){const o=v18RestPaint;v18RestPaint=function(){const r=o.apply(this,arguments);try{
+  const ed=document.querySelector('.ed');if(!ed)return r;ed.querySelectorAll('.v27-add').forEach(e=>e.remove());
+  const[s,it]=curIt();if(!s||!it)return r;const rows=[...ed.querySelectorAll('.st')];
+  (it.sets||[]).forEach((x,i)=>{if(i>0&&+x.r&&+it.sets[i-1].r&&!(+x.rs>0)&&!x.pend&&rows[i])rows[i].insertAdjacentHTML('beforebegin',`<div class="v27-add" onclick="v22EditRs(${i})">＋ 補第 ${i} 組後的休息時間</div>`);});
+}catch(e){console.warn('v1127',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent='.v27-add{font-size:11px;color:#94a3b8;margin:-2px 0 2px 30px;cursor:pointer;display:inline-block;border:1px dashed #cbd5e1;border-radius:99px;padding:0 9px}.v27-add:active{background:#f0fdfa;color:#0d9488}';document.head.appendChild(st);})();
+
 </script>
 </body>
 </html>
