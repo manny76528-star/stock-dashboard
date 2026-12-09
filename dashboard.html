@@ -1297,6 +1297,22 @@ body.privacy .v53-gauge b{display:none!important}
 body.privacy .v64-m{display:none!important}
 body.privacy .v64-nm{display:inline}
 body.privacy .v64-r{grid-template-columns:14px 1fr auto}
+#familyQuickBuyModal #v20-px,#familyQuickBuyModal #v20-hp{display:none!important}
+.v15-list.v65-on{display:block!important;max-height:none!important;overflow:visible!important}
+.v65-tl{display:grid;grid-template-columns:190px minmax(0,1fr) 150px;gap:0 14px;align-items:center;font-size:13px}
+.v65-ax{position:relative;height:18px}.v65-ax span{position:absolute;transform:translateX(-50%);font-size:11px;color:#94a3b8;white-space:nowrap}
+.v65-ax .v65-tn{font-weight:800;color:#f97316}
+.v65-nm{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;min-width:0}.v65-nm b{font-size:14px}
+.v65-tr{position:relative;height:30px;cursor:pointer}
+.v65-g{position:absolute;top:0;bottom:0;border-left:1px dashed #eef2f7}
+.v65-bar{position:absolute;top:8px;height:14px;border:1px solid;border-radius:8px;overflow:hidden;box-sizing:border-box}.v65-bar i{display:block;height:100%}
+.v65-now{position:absolute;top:-4px;bottom:-4px;border-left:2px solid #f97316}
+.v65-1st{position:absolute;top:6px;font-size:11px;font-weight:800;white-space:nowrap}
+.v65-rt{text-align:right;cursor:pointer}
+.v65-owe{display:flex;align-items:center;gap:6px}
+.v65-mn{font-style:normal;font-size:11.5px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;padding:1px 8px}
+.v65-pay{font-size:12px;font-weight:800;color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.v65-pay:hover{background:#dbeafe}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22170,7 +22186,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v64';
+const DASH_VER='v65';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22245,7 +22261,7 @@ function fqbPctSet(p1){p1=Math.max(0,Math.min(100,+p1||0));_fqbPct=[p1,100-p1];f
 (function(){const _u=updateFqbTotal;updateFqbTotal=function(){const r=_u.apply(this,arguments);if(document.getElementById('fqb-pctrow'))fqbPctApply();return r;};})();
 // 版本號（左下角）
 (function(){function put(){const host=document.querySelector('.db-sidebar-footer')||document.querySelector('.db-sidebar');if(!host||document.getElementById('dash-ver'))return;
-  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/08</div>`);}
+  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/09</div>`);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500);})();
 
 // ══ v38（2026/11/11）：① 研究報告「匯入用摘要」指令一鍵複製  ② 琁＆軒買入前確認比例 ══
@@ -23856,6 +23872,120 @@ function v64Pie(){
 }
 (function(){const o=renderInvestPage;renderInvestPage=function(){const r=o.apply(this,arguments);try{v64Pie();}catch(e){console.warn('v64',e);}return r;};})();
 setTimeout(()=>{try{v64Pie();}catch(e){}},600);
+
+// ══ v65（2026/12/09）
+//   1. 家族帳戶買入視窗：不顯示今天的現價（含「帶入現價」）→ CSS
+//   2. 基金從「資產」搬到「股票」：我的持股／股息／觀察＋研究／基金
+//   3. 「負債」改名「借貸與質押」；信貸清單改 B 還清時間軸
+//   4. 不限用途「利息累積制」：每月 N 號記一筆利息到「利息尚欠」，按繳清才歸零（不扣 Line Bank、不扣可用額度）
+// ══════════════════════════════════════════════════════════════
+
+// ── 2 + 3 導覽 ──
+try{
+  V11G.invest.tabs=V11G.invest.tabs.filter(t=>t[0]!=='fund');V11G.invest.tabs.push(['fund','📈 基金']);
+  V11G.assets.tabs=V11G.assets.tabs.filter(t=>t[0]!=='fund');
+  V11OF.fund='invest';
+  V11G.debt.title='💳 借貸與質押';
+  DB_PAGE_NAMES.debt='借貸與質押';
+}catch(e){console.warn('v65 groups',e);}
+(function(){const d=document.getElementById('nav-debt');if(!d)return;const n=[...d.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(n)n.textContent='借貸與質押';})();
+(function(){const _s=dbShowPage;dbShowPage=function(id){const r=_s.apply(this,arguments);
+  if(id==='fund'){try{document.querySelectorAll('.db-sidebar-nav .db-nav-item.active').forEach(e=>e.classList.remove('active'));document.getElementById('nav-invest')?.classList.add('active');}catch(e){}}
+  return r;};})();
+
+// ── 3 信貸：B 還清時間軸 ──
+const V65_LC=[['#7c3aed','#f5f3ff'],['#2563eb','#eff6ff'],['#0891b2','#ecfeff'],['#db2777','#fdf2f8'],['#ea580c','#fff7ed'],['#4f46e5','#eef2ff']];
+function _v65Ym(s){const m=String(s||'').match(/(\d{4})\D(\d{1,2})/);return m?(+m[1])*12+(+m[2])-1:null;}
+function v65LoanTL(){
+  const R=cashRunway(),T=_twToday();
+  const loans=R.I.loans.slice().sort((a,b)=>(parseInt(a.deductDay)||0)-(parseInt(b.deductDay)||0));
+  if(!loans.length)return'';
+  const short=new Map((R.loanShort||[]).map(e=>[e.loan,e]));
+  const tn=_v65Ym(T);
+  const D=loans.map((l,i)=>{const rem=calcLoanRemain(l),p=l.amount?Math.max(0,Math.min(100,(1-rem/l.amount)*100)):0,e=_cfLoanEnd(l),nm=String(l.bank||'信貸');
+    let s=_v65Ym(l.start||l.startDate||l.date);const en=e?_v65Ym(e.ym):null;
+    if(s==null&&en!=null&&l.monthly&&l.amount){s=en-Math.round(l.amount/l.monthly);}if(s==null)s=tn;
+    return{l,i,nm,mk:(nm.match(/(\d+)\s*$/)||[])[1]||nm.charAt(0),c:V65_LC[i%V65_LC.length],rem,p,mo:Math.round(l.monthly||0),s,en:en==null?tn:en,end:e?e.ym:'',bad:short.get(l)};});
+  const t0=Math.min(tn,...D.map(x=>x.s)),t1=Math.max(tn,...D.map(x=>x.en));
+  const y0=Math.floor(t0/12),y1=Math.floor(t1/12)+1,a=y0*12,b=y1*12,pc=v=>((v-a)/(b-a)*100).toFixed(2);
+  const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);const step=yrs.length>14?2:1;
+  const order=D.slice().sort((p,q)=>p.en-q.en);
+  const grid=yrs.map(y=>`<i class="v65-g" style="left:${pc(y*12)}%"></i>`).join('');
+  return`<div class="v65-tl">
+    <div></div><div class="v65-ax">${yrs.filter((y,k)=>k%step===0).map(y=>`<span style="left:${pc(y*12)}%">${y}</span>`).join('')}</div><div class="v15-sub" style="text-align:right">每月・還清</div>
+    ${order.map((x,k)=>{const w=Math.max(0.8,pc(x.en)-pc(x.s));return`
+    <div class="v65-nm" onclick="editLoan('${x.l.id}')" title="點一下編輯"><span class="v15-bd" style="background:${x.c[1]};color:${x.c[0]};border-color:${x.c[0]}44">${_ae(x.mk)}</span><div><b>${_ae(x.nm)}</b><div class="v15-sub">${x.l.rate||0}%・剩 ${_b6m(x.rem)}</div></div></div>
+    <div class="v65-tr" onclick="editLoan('${x.l.id}')">${grid}
+      <div class="v65-bar" style="left:${pc(x.s)}%;width:${w}%;background:${x.c[1]};border-color:${x.c[0]}55"><i style="width:${x.p.toFixed(1)}%;background:${x.c[0]}"></i></div>
+      ${k===0&&order.length>1?`<span class="v65-1st" style="left:calc(${pc(x.en)}% + 6px);color:${x.c[0]}">🏁 最先還清</span>`:''}
+      <i class="v65-now" style="left:${pc(tn)}%"></i></div>
+    <div class="v65-rt" onclick="editLoan('${x.l.id}')"><b class="v15-mono" style="color:#15803d">−${x.mo.toLocaleString()}</b><div class="v15-sub">${x.end?x.end+' 還清':'—'}</div>${x.bad?`<div class="v15-sub" style="color:#b91c1c;font-weight:800">🚨 ${_b6md(x.bad.date)} 差 ${_b6m(x.bad.after)}</div>`:''}</div>`;}).join('')}
+    <div></div><div class="v65-ax" style="height:16px"><span class="v65-tn" style="left:${pc(tn)}%">今天</span></div><div></div>
+  </div><div class="v15-sub" style="margin-top:4px">深色＝已還的部分・淺色＝還要繳的・照「誰先還清」排・點一筆可以編輯</div>`;
+}
+function v65LoanApply(){
+  try{const box=document.querySelector('#v53-loan-list #v15-loans .v15-list');if(!box)return;const h=v65LoanTL();if(h)box.innerHTML=h;box.classList.add('v65-on');}catch(e){console.warn('v65 loan',e);}
+}
+(function(){const _m=v53Move;v53Move=function(){const r=_m.apply(this,arguments);v65LoanApply();return r;};})();
+
+// ── 4 利息累積制 ──
+function _v65Amt(f){try{const x=v45FlexChk().find(c=>c.f===f);if(x&&x.I&&x.I.amt)return Math.round(x.I.amt);}catch(e){}
+  return Math.round(+f.monthly||((+f.used||0)*(+f.rate||0)/100/12));}
+function _v65Ds(y,m,d){return`${y}-${String(m).padStart(2,'0')}-${String(Math.min(d,_b6Dim(y,m))).padStart(2,'0')}`;}
+function _v65Last(day,T){let y=+T.slice(0,4),m=+T.slice(5,7);let ds=_v65Ds(y,m,day);if(ds>T){m--;if(m<1){m=12;y--;}ds=_v65Ds(y,m,day);}return ds;}
+function _v65Next(day,ds){let y=+ds.slice(0,4),m=+ds.slice(5,7)+1;if(m>12){m=1;y++;}return _v65Ds(y,m,day);}
+function v65Accrue(){
+  let ch=false;const T=_twToday();
+  (db.flexLoans||[]).forEach(f=>{const A=f.acc;if(!A||!A.day||f.settled)return;
+    if(!A.last){A.last=_v65Last(A.day,T);ch=true;}
+    let n=_v65Next(A.day,A.last),g=0;
+    while(n<=T&&g<36){const amt=_v65Amt(f);A.owe=Math.round((+A.owe||0)+amt);(A.log=A.log||[]).push({d:n,amt});A.last=n;n=_v65Next(A.day,n);g++;ch=true;}
+    if(A.log&&A.log.length>24)A.log=A.log.slice(-24);});
+  if(ch)try{save();}catch(e){}
+  return ch;
+}
+function v65Pay(id){const f=(db.flexLoans||[]).find(x=>x.id===id);if(!f||!f.acc)return;const A=f.acc,o=Math.round(+A.owe||0);
+  if(!o)return toast('目前沒有欠利息');
+  if(!confirm(`${f.name||'不限用途'}：利息 ${_b6m(o)} 已經繳清了嗎？\n（只會把「利息尚欠」歸零並記一筆，不會從任何帳戶扣錢）`))return;
+  (A.paid=A.paid||[]).push({d:_twToday(),amt:o});if(A.paid.length>24)A.paid=A.paid.slice(-24);A.owe=0;A.since=_twToday();
+  save();try{renderPledgePage();}catch(e){}try{renderAssetsPage();}catch(e){}toast('已記錄繳清 '+_b6m(o));}
+// 不限用途「夠付幾次」的紅點警示：累積制不適用
+(function(){const _c=v45FlexChk;v45FlexChk=function(){const L=_c.apply(this,arguments);try{L.forEach(x=>{if(x.f&&x.f.acc&&x.f.acc.day){x.short=false;x.times=99;}});}catch(e){}return L;};})();
+// 卡片
+(function(){const _f=v53Flex;v53Flex=function(){try{v65Accrue();}catch(e){}const h=_f.apply(this,arguments);
+  try{const fl=(db.flexLoans||[]).filter(f=>!f.settled);if(!fl.some(f=>f.acc&&f.acc.day))return h;
+    const w=document.createElement('div');w.innerHTML=h;const cards=[...w.querySelectorAll('.v54-fx')];
+    fl.forEach((f,i)=>{const A=f.acc,c=cards[i];if(!A||!A.day||!c)return;
+      const amt=_v65Amt(f),o=Math.round(+A.owe||0),mn=amt>0?Math.round(o/amt):0,nx=_v65Next(A.day,A.last||_v65Last(A.day,_twToday()));
+      const f2=c.querySelector('.v54-f2');
+      if(f2){const sp=[...f2.children].find(e=>/還沒設定扣款日|下次扣息/.test(e.textContent));if(sp)sp.textContent=`每月 ${A.day} 號記利息・下次 ${_b6md(nx)}`;
+        const s0=f2.children[0];if(s0)s0.textContent=`利率 ${f.rate||0}%・半年繳一次`;}
+      const kv=c.querySelector('.v54-kv');const ok=kv&&[...kv.children].find(e=>/夠付/.test(e.querySelector('span')?.textContent||''));
+      if(ok){ok.className='v65-owe';ok.innerHTML=`<span>利息尚欠</span><b class="v15-mono" style="color:${o?'#c2410c':'#94a3b8'}">${_b6m(o)}</b>${mn?`<em class="v65-mn">${mn} 個月</em>`:''}<span class="v65-pay" onclick="event.stopPropagation();v65Pay('${f.id}')">✓ 繳清</span>`;}
+      const fl6=c.querySelector('.v53-fl');
+      if(fl6){const L=(A.log||[]).slice(-6),P=(A.paid||[]).slice(-3);
+        fl6.innerHTML=`<div class="v15-sub" style="font-weight:800;margin-bottom:4px">📅 每月記的利息（最近 6 筆）</div>${L.length?`<div class="v53-ib">${L.map(l=>`<div title="${l.d} 記 ${_b6m(l.amt)}"><b class="v15-mono">${(l.amt/1000).toFixed(1)}k</b><i style="height:30px;background:#fb923c"></i><span>${+l.d.slice(5,7)}/${+l.d.slice(8)}</span></div>`).join('')}</div>`:'<div class="v15-sub" style="padding:6px 0">還沒有記過（每月 '+A.day+' 號到了會自動記一筆）</div>'}
+          ${P.length?`<div class="v15-sub" style="margin-top:6px">✓ 繳清紀錄：${P.map(p=>`${_b6md(p.d)} ${_b6m(p.amt)}`).join('・')}</div>`:''}`;}
+    });
+    return w.innerHTML;}catch(e){console.warn('v65 flex',e);return h;}};})();
+// 編輯視窗：加「利息累積（半年繳）」設定
+(function(){const _o=openFlexModal;openFlexModal=function(id){const r=_o.apply(this,arguments);try{
+  if(!document.getElementById('f-accd')){const dd=document.getElementById('f-dday');const g=dd&&dd.closest('.fg');if(g)g.insertAdjacentHTML('afterend',`<div class="fg" id="v65-accg"><label class="fl">利息累積（例如半年繳一次）<span style="color:var(--teal);font-size:9px">（每月這天把月息記到「利息尚欠」，按繳清才歸零；不扣 Line Bank、不扣可用額度）</span></label>
+    <div style="display:flex;gap:8px"><select class="fi" id="f-accd" style="flex:1" onchange="if(this.value){const d=document.getElementById('f-dday');if(d)d.value='';}"><option value="">不用</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}">每月 ${i+1} 號記一筆</option>`).join('')}</select>
+    <input class="fi" id="f-owe" type="number" inputmode="numeric" placeholder="目前已欠利息" style="flex:1"></div></div>`);
+    document.getElementById('f-dday')?.addEventListener('change',function(){if(this.value){const a=document.getElementById('f-accd');if(a)a.value='';}});}
+  const f=id?db.flexLoans.find(x=>x.id===id):null;const A=f&&f.acc;
+  document.getElementById('f-accd').value=A&&A.day?String(A.day):'';document.getElementById('f-owe').value=A?String(Math.round(+A.owe||0)):'';}catch(e){console.warn('v65 modal',e);}return r;};})();
+(function(){const _s=saveFlex;saveFlex=function(){const pid=editId,n0=db.flexLoans.length;
+  const ad=+(document.getElementById('f-accd')?.value||0),ow=document.getElementById('f-owe')?.value;const r=_s.apply(this,arguments);try{
+  const f=pid?db.flexLoans.find(x=>x.id===pid):(db.flexLoans.length>n0?db.flexLoans[db.flexLoans.length-1]:null);if(f){
+    if(ad){const A=f.acc||{};if(A.day!==ad){A.day=ad;A.last=_v65Last(ad,_twToday());}if(ow!==''&&ow!=null)A.owe=Math.round(+ow||0);else if(A.owe==null)A.owe=0;f.acc=A;delete f.deductDay;}
+    else if(f.acc){delete f.acc;}
+    save();try{renderPledgePage();}catch(e){}}}catch(e){console.warn('v65 saveFlex',e);}return r;};})();
+// 開頁時補記
+(function(){const _r=renderAssetsPro;renderAssetsPro=function(){try{v65Accrue();}catch(e){}return _r.apply(this,arguments);};})();
+// 總覽頁「總負債」字樣跟著改名
+(function(){const _d=v53Debt;v53Debt=function(){const r=_d.apply(this,arguments);try{const b=document.getElementById('v53-debt');if(b)b.querySelectorAll('b,span,div').forEach(e=>{if(e.children.length===0&&/負債/.test(e.textContent))e.textContent=e.textContent.replace('總負債','借貸總額').replace('負債','借貸');});}catch(e){}return r;};})();
 </script>
 
 </div><!-- /main-content -->
