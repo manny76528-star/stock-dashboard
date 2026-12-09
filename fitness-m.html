@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1130</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1131</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1210,6 +1210,135 @@ let _v30Y=false;
   bar(`<button class="btn gh" style="flex:0 0 56px" onclick="go('home')">←</button><button class="btn pri" style="flex:2" onclick="v18YCopy('${y}')" ${has?'':'disabled'}>📋 複製整年</button><button class="btn gh" style="flex:1" onclick="window.open('fitness.html?force=pc&rpy=${y}&print=1','_blank')" ${has?'':'disabled'}>📄 整年 PDF</button>`);
 }catch(e){console.warn('v1130',e);}return r;};})();
 (function(){const st=document.createElement('style');st.textContent='.v30-seg{display:flex;background:#e2e8f0;border-radius:12px;padding:3px;margin:0 0 10px}.v30-seg button{flex:1;border:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:14px;background:transparent;color:#475569;font-family:inherit}.v30-seg button.on{background:#fff;color:#0f766e;box-shadow:0 1px 3px rgba(15,23,42,.1)}';document.head.appendChild(st);})();
+
+
+// ══ v1131（2026/12/09）訓練中選動作改成 V3 清單：搜尋＋部位分頁＋⭐最愛／器材篩選；左邊縮圖可以拍「器材照片」（加密存雲端，可換、可刪、可寫備註）══
+let PKG=null,PKF='all',PKQ='',PKE='',_pkCur=null;
+const _pkEq=e=>e.bw?'自重':/滑輪|繩|下拉|下壓|cable/i.test(e.n)?'滑輪':/機|器械|夾|伸展|股二頭|史密斯/.test(e.n)?'器械':/槓鈴|深蹲|臥推|硬舉/.test(e.n)?'槓鈴':/啞鈴|彎舉|平舉|飛鳥|單臂/.test(e.n)?'啞鈴':'其他';
+const _pkFav=()=>new Set(((db.cfg||{}).fav)||[]);
+function pkFavTog(id,ev){if(ev)ev.stopPropagation();const F=_pkFav();F.has(id)?F.delete(id):F.add(id);db.cfg=touch({...(db.cfg||{}),fav:[...F]});save();pkList();}
+// ── 小人（自己畫的簡單人體，被練到的地方塗色）──
+function pkFig(g){const back=g==='back'||g==='tri',B='#e9edf2',S='#c5ccd6',HL='#f0674d';
+  const on=k=>({chest:['chest'],back:['lat','trap'],legs:['quad','calf'],shoulder:['delt'],bi:['bic'],tri:['tric'],abs:['abs']}[g]||[]).includes(k);
+  const P=(k,d)=>`<path d="${d}" fill="${on(k)?HL:B}" stroke="${S}" stroke-width=".8" stroke-linejoin="round"/>`;
+  let s=`<svg viewBox="0 0 80 124" class="pk-fig"><circle cx="40" cy="11" r="7.5" fill="${B}" stroke="${S}" stroke-width=".8"/><path d="M36 18h8v5h-8z" fill="${B}" stroke="${S}" stroke-width=".8"/>`;
+  s+=P('torso','M25 24 Q40 20 55 24 L54 46 Q53 60 51 68 L29 68 Q27 60 26 46 Z');
+  if(!back){s+=P('chest','M27 26 Q33 24 39.3 26 L39.3 38 Q33 40 27.5 37 Z')+P('chest','M40.7 26 Q47 24 53 26 L52.5 37 Q47 40 40.7 38 Z')+P('abs','M33 40 h14 v26 h-14 Z')+`<path d="M40 41v24M33.5 47h13M33.5 53h13M33.5 59h13" stroke="${on('abs')?'#fff':S}" stroke-width=".7" opacity=".8"/>`;}
+  else s+=P('trap','M32 22 Q40 19 48 22 L46 32 Q40 36 34 32 Z')+P('lat','M27 28 Q33 32 39 42 L37 60 Q30 58 28 50 Z')+P('lat','M53 28 Q47 32 41 42 L43 60 Q50 58 52 50 Z')+`<path d="M40 34v30" stroke="${S}" stroke-width=".7"/>`;
+  s+=P('delt','M25 24 Q18 25 17 34 L23 35 Q26 30 27 26 Z')+P('delt','M55 24 Q62 25 63 34 L57 35 Q54 30 53 26 Z');
+  const ua=back?'tric':'bic';s+=P(ua,'M17 35 L23 35 Q24 44 22 54 L16 54 Q14 44 17 35 Z')+P(ua,'M63 35 L57 35 Q56 44 58 54 L64 54 Q66 44 63 35 Z');
+  s+=P('fa','M16 55 L22 55 L20 76 L15 76 Z')+P('fa','M64 55 L58 55 L60 76 L65 76 Z')+P('hip','M29 68 L51 68 L52 76 L28 76 Z');
+  s+=P('quad','M28 76 L39.3 76 L38 100 L30 100 Q27 88 28 76 Z')+P('quad','M52 76 L40.7 76 L42 100 L50 100 Q53 88 52 76 Z');
+  s+=P('calf','M30 102 L38 102 L37 120 L32 120 Q29 110 30 102 Z')+P('calf','M50 102 L42 102 L43 120 L48 120 Q51 110 50 102 Z');
+  return s+'</svg>';}
+// ── 器材照片：壓縮→加密→存雲端（跟身形照同一套）──
+const _eqCache={};
+function _eqShrink(file,max){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+  c.toBlob(b=>b?b.arrayBuffer().then(a=>ok({bytes:new Uint8Array(a),w,h,thumb:(()=>{const t=document.createElement('canvas'),q=Math.min(1,160/Math.max(w,h));t.width=Math.round(w*q);t.height=Math.round(h*q);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.7);})()})):no(new Error('壓縮失敗')),'image/jpeg',0.8);};img.onerror=()=>no(new Error('讀不到這張照片'));img.src=url;});}
+async function eqUpload(file,exId){const ek=window.encGetKey&&window.encGetKey();if(!ek)throw new Error('這台還沒輸入資料密碼，照片不能上傳');
+  const {bytes,w,h,thumb}=await _eqShrink(file,900),pid='eq'+uid(),path=PH_DIR+pid+'.json';
+  const env=await encSeal(bytes,ek),body={message:'fitness equipment photo',content:_b64(new TextEncoder().encode(env))};
+  let ok=false,last='';for(let k=0;k<4&&!ok;k++){if(k)await new Promise(r=>setTimeout(r,1000*k));try{const r=await fetch(CF_WORKER+'/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});ok=r.ok;last=r.status;}catch(e){last='連線失敗';}}
+  if(!ok)throw new Error('上傳失敗（'+last+'），等一下再試');
+  const e=db.ex[exId],note=(e.ph&&e.ph.note)||'';db.ex[exId]=touch({...e,ph:{id:pid,path,w,h,note,d:today()}});save();
+  _eqCache[pid]=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));try{localStorage.setItem('ft_eqt_'+pid,thumb);}catch(x){}return pid;}
+async function eqUrl(ph){if(!ph)return null;if(_eqCache[ph.id])return _eqCache[ph.id];const ek=window.encGetKey&&window.encGetKey();if(!ek)return null;
+  try{const g=await fetch(CF_WORKER+'/'+ph.path+'?t='+Date.now());if(!g.ok)return null;const j=await g.json();const env=JSON.parse(new TextDecoder().decode(_unb64(j.content)));const b=await encOpen(env,ek);
+    const u=_eqCache[ph.id]=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));
+    try{if(!localStorage.getItem('ft_eqt_'+ph.id)){const im=new Image();im.onload=()=>{try{const t=document.createElement('canvas'),q=Math.min(1,160/Math.max(im.width,im.height));t.width=Math.round(im.width*q);t.height=Math.round(im.height*q);t.getContext('2d').drawImage(im,0,0,t.width,t.height);localStorage.setItem('ft_eqt_'+ph.id,t.toDataURL('image/jpeg',.7));}catch(x){}};im.src=u;}}catch(x){}
+    return u;}catch(e){return null;}}
+function _eqThumb(ph){if(!ph)return null;try{return localStorage.getItem('ft_eqt_'+ph.id)||_eqCache[ph.id]||null;}catch(e){return _eqCache[ph.id]||null;}}
+function eqPick(exId,ev){if(ev)ev.stopPropagation();const ek=window.encGetKey&&window.encGetKey();if(!ek){alert('這台手機還沒輸入「資料密碼」，器材照片要加密才能存。\n回首頁輸入資料密碼後再拍。');return;}
+  const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);
+  f.onchange=async()=>{const file=f.files&&f.files[0];f.remove();if(!file)return;try{toast('⏳ 上傳器材照片…');await eqUpload(file,exId);toast('✅ 器材照片已存');document.getElementById('pks')?.remove();pkList();}catch(e){alert(e.message||'上傳失敗');}};f.click();}
+function eqNote(exId){const e=db.ex[exId];if(!e||!e.ph)return;const v=prompt('器材備註（例如：二樓最裡面那台、插銷第 6 格）',e.ph.note||'');if(v==null)return;db.ex[exId]=touch({...e,ph:{...e.ph,note:v.trim()}});save();eqSheet(exId);pkList();}
+function eqDel(exId){const e=db.ex[exId];if(!e||!e.ph)return;if(!confirm('刪除「'+e.n+'」的器材照片？'))return;const x={...e};delete x.ph;db.ex[exId]=touch(x);save();document.getElementById('pks')?.remove();pkList();}
+async function eqSheet(exId,ev){if(ev)ev.stopPropagation();const e=db.ex[exId];if(!e)return;if(!e.ph){eqPick(exId);return;}
+  document.getElementById('pks')?.remove();const d=document.createElement('div');d.id='pks';d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9998;display:flex;align-items:flex-end';
+  const th=_eqThumb(e.ph);
+  d.innerHTML=`<div class="pks-in"><div class="pks-h"></div><b style="font-size:17px">${esc(e.n)}・器材照片</b>
+    <div class="pks-img">${th?`<img id="pks-im" src="${th}">`:'<div class="mu" id="pks-ld">讀取中…</div>'}</div>
+    <div class="pks-nt" onclick="eqNote('${exId}')">📍 備註：${e.ph.note?`<b>${esc(e.ph.note)}</b>`:'<span class="mu">點這裡寫（例如：二樓最裡面那台、插銷第 6 格）</span>'} ✎</div>
+    <div style="font-size:11.5px;color:#94a3b8;margin:-4px 0 10px">拍攝日期 ${e.ph.d?md(e.ph.d):'—'}・照片加密存在雲端</div>
+    <div style="display:flex;gap:8px"><button class="pks-b pri" onclick="eqPick('${exId}')">📷 重拍／換照片</button><button class="pks-b del" onclick="eqDel('${exId}')">🗑 刪除</button></div>
+    <button class="pks-b" style="width:100%;margin-top:8px" onclick="document.getElementById('pks').remove()">關閉</button></div>`;
+  d.onclick=x=>{if(x.target===d)d.remove();};document.body.appendChild(d);
+  const u=await eqUrl(e.ph);if(!document.getElementById('pks'))return;const box=d.querySelector('.pks-img');if(u)box.innerHTML=`<img src="${u}">`;else if(!th)box.innerHTML='<div class="mu" style="padding:30px;text-align:center">讀不到照片（這台還沒輸入資料密碼，或網路不通）</div>';}
+// ── 清單 ──
+function _pkRow(s,e){const it=(s.items||[]).find(x=>x.ex===e.id),ok=it?(it.sets||[]).filter(x=>+x.r).length:0,done=it&&it.done,L=lastSets(e.id,s.date,s.id),fav=_pkFav().has(e.id);
+  const th=_eqThumb(e.ph);
+  const lst=L&&L.sets[0]?`上次 ${md(L.date)}・${wTxt(L.sets[0],e.bw)}${L.sets[0].u==='lb'?'':e.bw&&!+L.sets[0].w?'':'kg'}×${L.sets[0].r}`:'還沒練過';
+  return`<div class="pk-row${done?' done':ok?' ing':''}" onclick="openEx('${e.id}')">
+    <div class="pk-th${e.ph?' ph':''}" onclick="eqSheet('${e.id}',event)" ${e.ph?`data-eq="${e.id}"`:''}>${e.ph?(th?`<img src="${th}">`:pkFig(e.g)):pkFig(e.g)}<i class="pk-cam${e.ph?'':' add'}">${e.ph?'✎':'📷'}</i></div>
+    <div class="pk-tx"><b>${esc(e.n)}</b><div><i class="pk-eqt">${_pkEq(e)}</i>${e.ph&&e.ph.note?`<span class="pk-nt">📍${esc(e.ph.note)}</span>`:lst}</div>${e.ph&&e.ph.note?`<div>${lst}</div>`:''}</div>
+    ${done?'<span class="pk-badge ok">✓ 完成</span>':ok?`<span class="pk-badge">${ok} 組</span>`:''}<span class="pk-star${fav?' on':''}" onclick="pkFavTog('${e.id}',event)">${fav?'★':'☆'}</span></div>`;}
+function pkListHtml(s){const g=PKG,F=_pkFav();let L,cross=false;
+  if(PKQ.trim()){const q=PKQ.trim().toLowerCase();L=GROUPS_ALL.flatMap(x=>exList(x[0])).filter(e=>e.n.toLowerCase().includes(q));cross=true;}
+  else if(PKE){L=GROUPS_ALL.flatMap(x=>exList(x[0])).filter(e=>_pkEq(e)===PKE);cross=true;}
+  else{L=exList(g);if(PKF==='fav')L=L.filter(e=>F.has(e.id));else if(PKF!=='all')L=L.filter(e=>_pkEq(e)===PKF);}
+  let h='';
+  if(cross){let last='';L.forEach(e=>{if(e.g!==last){last=e.g;h+=`<div class="pk-gl"><i style="background:${GC[e.g]}"></i>${GN[e.g]}</div>`;}h+=OPEN===e.id?`<div class="pk-open">${exRow(s,e)}</div>`:_pkRow(s,e);});
+    if(!L.length)h+=`<div class="mu" style="text-align:center;padding:24px 0">找不到「${esc(PKQ||PKE)}」的動作</div>`;return h;}
+  L.forEach(e=>{h+=OPEN===e.id?`<div class="pk-open">${exRow(s,e)}</div>`:_pkRow(s,e);});
+  if(!L.length)h+=`<div class="mu" style="text-align:center;padding:18px 0">${PKF==='fav'?'這個部位還沒有最愛的動作，點動作右邊的 ☆ 加入':'這個部位還沒有動作'}</div>`;
+  if(PKF!=='fav')h+=`<div class="pk-row add" onclick="addEx('${g}')"><div class="pk-th" style="display:flex;align-items:center;justify-content:center;font-size:26px;color:#94a3b8">＋</div><b style="color:#64748b">新增${GN[g]}的動作</b></div>`;
+  return h;}
+function pkList(){const s=sess(CUR),el=document.getElementById('pk-list');if(!s||!el){if(V==='sess')render();return;}
+  if(PKG==='car'){render();return;}el.innerHTML=pkListHtml(s);_pkLoad();try{v18RestPaint();}catch(e){}}
+function _pkLoad(){document.querySelectorAll('.pk-th[data-eq]').forEach(async t=>{if(t.querySelector('img'))return;const e=db.ex[t.dataset.eq];const u=await eqUrl(e&&e.ph);if(u&&t.isConnected){const fg=t.querySelector('.pk-fig');if(fg)fg.outerHTML=`<img src="${u}">`;}});}
+function pkSearch(v){PKQ=v;const s=sess(CUR),el=document.getElementById('pk-list');if(el&&s){el.innerHTML=pkListHtml(s);_pkLoad();}
+  document.querySelector('.pk-tabs')?.classList.toggle('dim',!!PKQ.trim());document.querySelector('.pk-chips')?.classList.toggle('dim',!!PKQ.trim());}
+(function(){const _vs=vSess;vSess=function(){_vs.apply(this,arguments);try{
+  const s=sess(CUR);if(!s)return;const app=$('app'),head=app.firstElementChild;
+  if(_pkCur!==CUR){_pkCur=CUR;PKF='all';PKQ='';PKE='';PKG=null;}
+  if(!PKG){const oe=OPEN&&db.ex[OPEN];PKG=oe?oe.g:(sessGroups(s)[0]||(s.groups||[])[0]||'chest');}
+  const note=app.querySelector('#note')?.closest('.fld'),del=[...app.querySelectorAll('button')].find(b=>/刪除這次訓練/.test(b.textContent))?.parentElement;
+  const done=g=>(s.items||[]).filter(it=>db.ex[it.ex]&&db.ex[it.ex].g===g).reduce((a,it)=>a+(it.sets||[]).filter(x=>+x.r).length,0);
+  const tabs=[...GROUPS_ALL.map(x=>[x[0],x[1]]),['car','有氧']];
+  const eqs=PKG==='car'?[]:[...new Set(exList(PKG).map(_pkEq))];
+  const allEq=[...new Set(GROUPS_ALL.flatMap(x=>exList(x[0])).map(_pkEq))];
+  let h=`<div class="pk-hd"><div class="pk-se"><span>🔍</span><input id="pk-q" value="${esc(PKQ)}" placeholder="找動作，例如 臥推、划船" oninput="pkSearch(this.value)">${PKQ?`<b onclick="PKQ='';render()">✕</b>`:''}</div>
+     <select class="pk-eq" onchange="PKE=this.value;PKQ='';render()"><option value="">☷ 器材</option>${allEq.map(x=>`<option ${PKE===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+  if(PKE)h+=`<div class="pk-eb">☷ 器材：<b>${PKE}</b>（所有部位）<span onclick="PKE='';render()">✕ 取消</span></div>`;
+  else{h+=`<div class="pk-tabs">${tabs.map(([k,n])=>{const c=k==='car'?(s.cardio||[]).length:done(k);return`<span class="${k===PKG?'on':''}" onclick="PKG='${k}';PKF='all';PKQ='';if('${k}'==='abs'&&!exList('abs').length)absEnsureEx();render()">${n}${c?`<em>${c}</em>`:''}</span>`;}).join('')}</div>`;
+    if(PKG!=='car')h+=`<div class="pk-chips"><span class="${PKF==='fav'?'on':''}" onclick="PKF='fav';render()">⭐ 最愛</span><span class="${PKF==='all'?'on':''}" onclick="PKF='all';render()">全部${GN[PKG]||''}</span>${eqs.length>1?eqs.map(x=>`<span class="${PKF===x?'on':''}" onclick="PKF='${x}';render()">${x}</span>`).join(''):''}</div>`;}
+  if(PKG==='car'&&!PKE&&!PKQ)h+=`<div id="pk-list" class="pk-list">${(s.cardio||[]).map(c=>`<div class="cd" onclick="go('cardio','${c.id}')"><b>${esc(c.type)}</b><span class=mono style="margin-left:auto">${c.min||'—'} 分・${c.km||'—'} km・${c.kcal||'—'} 大卡</span><span style="color:#94a3b8">›</span></div>`).join('')}
+      <div class="chips">${CARDIO.map(t=>`<span class="chip" style="padding:6px 11px;font-size:13px" onclick="addCardio('${t}')">＋ ${t}</span>`).join('')}</div></div>`;
+  else h+=`<div id="pk-list" class="pk-list">${pkListHtml(s)}</div>`;
+  [...app.children].forEach(c=>{if(c!==head)c.remove();});app.insertAdjacentHTML('beforeend',h);
+  if(note){note.style.marginTop='18px';app.appendChild(note);}if(del)app.appendChild(del);
+  _pkLoad();if(PKQ){const q=$('pk-q');q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+}catch(e){console.warn('v1131 pick',e);}};})();
+(function(){const o=openEx;openEx=function(id){if(id&&db.ex[id]){PKG=db.ex[id].g;if(PKQ||PKE){PKQ='';PKE='';}}return o.apply(this,arguments);};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.pk-hd{display:flex;gap:8px;margin:12px 0 4px}.pk-se{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:99px;padding:8px 14px;color:#94a3b8;min-width:0}.pk-se input{border:none;outline:none;flex:1;min-width:0;font-size:15px;background:none;font-family:inherit;color:#0f172a}.pk-se b{color:#94a3b8;padding:0 2px}
+.pk-eq{border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:0 8px;font-size:14px;font-weight:700;color:#475569;font-family:inherit;max-width:96px}
+.pk-eb{display:flex;align-items:center;gap:6px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px;color:#0f766e}.pk-eb span{margin-left:auto;font-weight:800;color:#0d9488}
+.pk-tabs{display:flex;gap:18px;overflow-x:auto;padding:8px 2px 0;scrollbar-width:none;border-bottom:1px solid #e9edf2}.pk-tabs::-webkit-scrollbar{display:none}
+.pk-tabs span{font-size:16px;font-weight:700;color:#94a3b8;padding-bottom:8px;white-space:nowrap;position:relative}.pk-tabs span em{font-style:normal;font-size:10.5px;background:#0d9488;color:#fff;border-radius:99px;padding:0 5px;margin-left:3px;vertical-align:2px}
+.pk-tabs span.on{color:#0f172a}.pk-tabs span.on::after{content:'';position:absolute;left:15%;right:15%;bottom:-1px;height:3px;border-radius:3px;background:#0d9488}
+.pk-tabs.dim,.pk-chips.dim{opacity:.35;pointer-events:none}
+.pk-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 10px;scrollbar-width:none}.pk-chips::-webkit-scrollbar{display:none}.pk-chips span{border:1.5px solid #e2e8f0;background:#fff;border-radius:99px;padding:6px 14px;font-size:13.5px;font-weight:700;color:#475569;white-space:nowrap}
+.pk-chips span.on{border-color:#0d9488;color:#0d9488;background:#f0fdfa}
+.pk-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pk-gl{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px;color:#475569;margin:6px 0 -2px}.pk-gl i{width:8px;height:8px;border-radius:50%}
+.pk-row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 10px 8px 8px;border:2px solid transparent;box-shadow:0 1px 3px rgba(15,23,42,.06);cursor:pointer}
+.pk-th{width:62px;height:62px;border-radius:12px;background:#f8fafc;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.pk-fig{height:90%}
+.pk-th img{width:100%;height:100%;object-fit:cover}
+.pk-cam{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:10.5px;background:rgba(15,23,42,.65);color:#fff;border-radius:99px;width:20px;height:20px;display:flex;align-items:center;justify-content:center}.pk-cam.add{background:#fff;border:1px solid #e2e8f0}
+.pk-tx{flex:1;min-width:0}.pk-tx b{font-size:15px}.pk-tx div{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-eqt{font-style:normal;font-size:10.5px;font-weight:800;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:99px;padding:0 7px;margin-right:5px}
+.pk-nt{color:#0f766e;font-weight:700}
+.pk-star{font-size:21px;color:#94a3b8;padding:4px 2px;line-height:1}.pk-star.on{color:#f59e0b}
+.pk-badge{font-size:11px;font-weight:800;background:#fff7ed;color:#c2410c;border-radius:99px;padding:2px 8px;white-space:nowrap}.pk-badge.ok{background:#dcfce7;color:#15803d}
+.pk-row.done{border-color:#86efac}.pk-row.ing{border-color:#fdba74}.pk-row.add{border:2px dashed #cbd5e1;box-shadow:none;background:transparent}
+.pk-open{background:#fff;border-radius:16px;padding:2px 8px 8px;border:2px solid #0d9488;box-shadow:0 2px 8px rgba(13,148,136,.12)}
+.pks-in{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}.pks-h{width:40px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 12px}
+.pks-img{margin:12px 0;border-radius:16px;overflow:hidden;background:#f1f5f9;min-height:120px;display:flex;align-items:center;justify-content:center}.pks-img img{width:100%;max-height:52vh;object-fit:contain;display:block}
+.pks-nt{font-size:13px;color:#64748b;margin-bottom:10px}.pks-nt b{color:#0f172a}
+.pks-b{flex:1;padding:12px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;font-weight:800;font-size:15px;color:#475569;font-family:inherit}.pks-b.pri{background:#0d9488;color:#fff;border:none}.pks-b.del{flex:0 0 96px;color:#dc2626;border-color:#fecaca}
+`;document.head.appendChild(st);})();
 
 </script>
 </body>
