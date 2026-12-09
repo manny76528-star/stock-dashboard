@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1125</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1128</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1283,6 +1283,23 @@ function _v25Cal(){
    <div class="cv-g">${'一二三四五六日'.split('').map((x,i)=>`<div class="cv-w${i===5?' sat':''}${i===6?' sun':''}">週${x}</div>`).join('')}${h}</div></div>`;
 }
 })();
+
+
+// ══ v1128（2026/12/09）匯出整年：改成 1 月到 12 月，每個月、每一天、每一組的完整紀錄（跟每月的教練文字一樣詳細），最後再附整年總結 ══
+const _v28Sum=rpYearText;
+function _v28Months(y){const T=today(),ms=[];for(let i=1;i<=12;i++){const m=`${y}-${String(i).padStart(2,'0')}`;if(m<=T.slice(0,7))ms.push(m);}return ms;}
+function _v28Has(m){const{a,e}=rpRange(m);return db.sessions.some(s=>s.date>=a&&s.date<=e&&(sessStats(s).sets||(s.cardio||[]).length))||absMonth(m).length>0;}
+rpYearText=function(y){const nm=rpName(),ms=_v28Months(y).filter(_v28Has),sum=_v28Sum(y).split('\n');
+  let t=`🏋️ ${nm?nm+'｜':''}${y} 年度完整訓練紀錄（1～12 月）\n${sum[1]||''}\n`;
+  ms.forEach(m=>{const body=rpText(m).split('\n');t+=`\n━━━━━━ ${+m.slice(5)} 月 ━━━━━━\n${body.slice(1).join('\n').trim()}\n`;});
+  if(!ms.length)t+='\n（這一年還沒有紀錄）\n';
+  return t.trim()+'\n';};
+if(typeof v18YPage==='function'){v18YPage=function(y){const nm=rpName(),ms=_v28Months(y).filter(_v28Has),sum=_v28Sum(y).split('\n');
+  $('app').innerHTML=`<div class="rpbar np"><button class="tb" onclick="RPY=null;render()">← 回月報</button><span class="sp"></span><button class="tb pri" onclick="window.print()">🖨️ 列印／存 PDF</button></div>
+  <div class="rp"><div class="rhd"><div><h1>🏋️ ${nm?esc(nm)+'｜':''}${y} 年度完整訓練紀錄</h1><div class=mu style="font-size:13px;margin-top:4px">${esc(sum[1]||'')}・產出 ${today().replace(/-/g,'/')}・給教練</div></div></div>
+  ${ms.map((m,i)=>`<div class="v28-m"${i?' style="break-before:page;page-break-before:always"':''}><h2 class="v28-h">${y} 年 ${+m.slice(5)} 月</h2><pre class="v18-yp">${esc(rpText(m).split('\n').slice(1).join('\n').trim())}</pre></div>`).join('')||'<p class=mu>這一年還沒有紀錄</p>'}</div>`;};}
+(function(){const st=document.createElement('style');st.textContent='.v28-h{font-size:18px;font-weight:900;margin:22px 0 6px;padding-bottom:6px;border-bottom:2px solid #14b8a6;color:#0f172a}.v28-m:first-of-type .v28-h{margin-top:8px}';document.head.appendChild(st);})();
+(function(){const o=v18YCopy;v18YCopy=async function(y){const ok=await rpClip(rpYearText(y));const msg=ok?'✅ 已複製 '+y+' 年度完整紀錄（1～12 月每天每組明細）':'⚠️ 無法自動複製';try{(typeof rpToast==='function'?rpToast:toast)(msg);}catch(e){}};})();
 
 </script>
 </body>

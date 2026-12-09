@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1127</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1128</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1167,6 +1167,23 @@ function v24Prob(it){if(!it||!it.go)return null;const ok=(it.sets||[]).filter(x=
   (it.sets||[]).forEach((x,i)=>{if(i>0&&+x.r&&+it.sets[i-1].r&&!(+x.rs>0)&&!x.pend&&rows[i])rows[i].insertAdjacentHTML('beforebegin',`<div class="v27-add" onclick="v22EditRs(${i})">＋ 補第 ${i} 組後的休息時間</div>`);});
 }catch(e){console.warn('v1127',e);}return r;};})();
 (function(){const st=document.createElement('style');st.textContent='.v27-add{font-size:11px;color:#94a3b8;margin:-2px 0 2px 30px;cursor:pointer;display:inline-block;border:1px dashed #cbd5e1;border-radius:99px;padding:0 9px}.v27-add:active{background:#f0fdfa;color:#0d9488}';document.head.appendChild(st);})();
+
+
+// ══ v1128（2026/12/09）匯出整年：改成 1 月到 12 月，每個月、每一天、每一組的完整紀錄（跟每月的教練文字一樣詳細），最後再附整年總結 ══
+const _v28Sum=rpYearText;
+function _v28Months(y){const T=today(),ms=[];for(let i=1;i<=12;i++){const m=`${y}-${String(i).padStart(2,'0')}`;if(m<=T.slice(0,7))ms.push(m);}return ms;}
+function _v28Has(m){const{a,e}=rpRange(m);return db.sessions.some(s=>s.date>=a&&s.date<=e&&(sessStats(s).sets||(s.cardio||[]).length))||absMonth(m).length>0;}
+rpYearText=function(y){const nm=rpName(),ms=_v28Months(y).filter(_v28Has),sum=_v28Sum(y).split('\n');
+  let t=`🏋️ ${nm?nm+'｜':''}${y} 年度完整訓練紀錄（1～12 月）\n${sum[1]||''}\n`;
+  ms.forEach(m=>{const body=rpText(m).split('\n');t+=`\n━━━━━━ ${+m.slice(5)} 月 ━━━━━━\n${body.slice(1).join('\n').trim()}\n`;});
+  if(!ms.length)t+='\n（這一年還沒有紀錄）\n';
+  return t.trim()+'\n';};
+if(typeof v18YPage==='function'){v18YPage=function(y){const nm=rpName(),ms=_v28Months(y).filter(_v28Has),sum=_v28Sum(y).split('\n');
+  $('app').innerHTML=`<div class="rpbar np"><button class="tb" onclick="RPY=null;render()">← 回月報</button><span class="sp"></span><button class="tb pri" onclick="window.print()">🖨️ 列印／存 PDF</button></div>
+  <div class="rp"><div class="rhd"><div><h1>🏋️ ${nm?esc(nm)+'｜':''}${y} 年度完整訓練紀錄</h1><div class=mu style="font-size:13px;margin-top:4px">${esc(sum[1]||'')}・產出 ${today().replace(/-/g,'/')}・給教練</div></div></div>
+  ${ms.map((m,i)=>`<div class="v28-m"${i?' style="break-before:page;page-break-before:always"':''}><h2 class="v28-h">${y} 年 ${+m.slice(5)} 月</h2><pre class="v18-yp">${esc(rpText(m).split('\n').slice(1).join('\n').trim())}</pre></div>`).join('')||'<p class=mu>這一年還沒有紀錄</p>'}</div>`;};}
+(function(){const st=document.createElement('style');st.textContent='.v28-h{font-size:18px;font-weight:900;margin:22px 0 6px;padding-bottom:6px;border-bottom:2px solid #14b8a6;color:#0f172a}.v28-m:first-of-type .v28-h{margin-top:8px}';document.head.appendChild(st);})();
+(function(){const o=v18YCopy;v18YCopy=async function(y){const ok=await rpClip(rpYearText(y));const msg=ok?'✅ 已複製 '+y+' 年度完整紀錄（1～12 月每天每組明細）':'⚠️ 無法自動複製';try{(typeof rpToast==='function'?rpToast:toast)(msg);}catch(e){}};})();
 
 </script>
 </body>
