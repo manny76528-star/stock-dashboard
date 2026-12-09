@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1128</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1130</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1184,6 +1184,32 @@ if(typeof v18YPage==='function'){v18YPage=function(y){const nm=rpName(),ms=_v28M
   ${ms.map((m,i)=>`<div class="v28-m"${i?' style="break-before:page;page-break-before:always"':''}><h2 class="v28-h">${y} 年 ${+m.slice(5)} 月</h2><pre class="v18-yp">${esc(rpText(m).split('\n').slice(1).join('\n').trim())}</pre></div>`).join('')||'<p class=mu>這一年還沒有紀錄</p>'}</div>`;};}
 (function(){const st=document.createElement('style');st.textContent='.v28-h{font-size:18px;font-weight:900;margin:22px 0 6px;padding-bottom:6px;border-bottom:2px solid #14b8a6;color:#0f172a}.v28-m:first-of-type .v28-h{margin-top:8px}';document.head.appendChild(st);})();
 (function(){const o=v18YCopy;v18YCopy=async function(y){const ok=await rpClip(rpYearText(y));const msg=ok?'✅ 已複製 '+y+' 年度完整紀錄（1～12 月每天每組明細）':'⚠️ 無法自動複製';try{(typeof rpToast==='function'?rpToast:toast)(msg);}catch(e){}};})();
+
+
+// ══ v1129（2026/12/09）教練文字的「共 X 次重訓・X 組・有氧 X 分」改成用下面清單列出來的資料算，數字一定對得起來 ══
+//   以前是算「場」：同一天分兩場（例如晚上另外記腹肌）、或已刪掉的動作，都會被多算進去
+function _v29Stat(a,e){const L=db.sessions.filter(s=>s.date>=a&&s.date<=e),days=new Set();let sets=0,min=0,km=0;
+  L.forEach(s=>{(s.items||[]).forEach(it=>{const ex=db.ex[it.ex];if(!ex||ex.g==='abs')return;const n=(it.sets||[]).filter(x=>+x.r).length;if(n){sets+=n;days.add(s.date);}});
+    (s.cardio||[]).forEach(c=>{min+=+c.min||0;km+=+c.km||0;});});
+  const ab=new Set(absDates().filter(d=>d>=a&&d<=e)).size;return{cnt:days.size,sets,min:Math.round(min*10)/10,km,ab};}
+function _v29Head(S){return`共 ${S.cnt} 天重訓・${S.sets} 組${S.min?`・有氧 ${S.min} 分`:''}${S.ab?`・腹肌 ${S.ab} 次`:''}`;}
+(function(){const o=rpText;rpText=function(m){const t=o.apply(this,arguments);try{const{a,e}=rpRange(m),L=t.split('\n');if(/^共 /.test(L[1]||'')){L[1]=_v29Head(_v29Stat(a,e));return L.join('\n');}}catch(x){console.warn('v1129',x);}return t;};})();
+(function(){const o=rpYearText;rpYearText=function(y){const t=o.apply(this,arguments);try{const T=today(),e=`${y}-12-31`<T?`${y}-12-31`:T,L=t.split('\n');if(/^共 /.test(L[1]||'')){L[1]=_v29Head(_v29Stat(`${y}-01-01`,e));return L.join('\n');}}catch(x){}return t;};})();
+
+
+// ══ v1130（2026/12/09）給教練：「匯出整年」從最底下搬到最上面，改成「X 月｜整年」切換 ══
+let _v30Y=false;
+(function(){const o=vRpM;vRpM=function(){const r=o.apply(this,arguments);try{
+  const app=$('app'),y=RPM.slice(0,4);app.querySelectorAll('.v18-yr').forEach(e=>e.remove());
+  const rps=app.querySelector('.rps');if(!rps)return r;
+  rps.insertAdjacentHTML('beforebegin',`<div class="v30-seg"><button class="${_v30Y?'':'on'}" onclick="_v30Y=false;vRpM()">📅 ${+RPM.slice(5)} 月</button><button class="${_v30Y?'on':''}" onclick="_v30Y=true;vRpM()">🗓 整年 ${y}（1～12 月）</button></div>`);
+  if(!_v30Y)return r;
+  let n=rps.nextSibling;while(n){const nx=n.nextSibling;n.remove();n=nx;}rps.remove();
+  const t=rpYearText(y),has=!/還沒有紀錄/.test(t);
+  app.insertAdjacentHTML('beforeend',`<pre class="rptx" id="rptx">${esc(t)}</pre><div class="mu" style="margin-top:6px">1～12 月每天每組的明細（沒有紀錄的月份會跳過）。按下面「複製整年」，或「整年 PDF」每個月一頁</div>`);
+  bar(`<button class="btn gh" style="flex:0 0 56px" onclick="go('home')">←</button><button class="btn pri" style="flex:2" onclick="v18YCopy('${y}')" ${has?'':'disabled'}>📋 複製整年</button><button class="btn gh" style="flex:1" onclick="window.open('fitness.html?force=pc&rpy=${y}&print=1','_blank')" ${has?'':'disabled'}>📄 整年 PDF</button>`);
+}catch(e){console.warn('v1130',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent='.v30-seg{display:flex;background:#e2e8f0;border-radius:12px;padding:3px;margin:0 0 10px}.v30-seg button{flex:1;border:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:14px;background:transparent;color:#475569;font-family:inherit}.v30-seg button.on{background:#fff;color:#0f766e;box-shadow:0 1px 3px rgba(15,23,42,.1)}';document.head.appendChild(st);})();
 
 </script>
 </body>

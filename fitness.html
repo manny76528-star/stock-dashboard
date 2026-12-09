@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1128</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1129</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1301,6 +1301,18 @@ if(typeof v18YPage==='function'){v18YPage=function(y){const nm=rpName(),ms=_v28M
 (function(){const st=document.createElement('style');st.textContent='.v28-h{font-size:18px;font-weight:900;margin:22px 0 6px;padding-bottom:6px;border-bottom:2px solid #14b8a6;color:#0f172a}.v28-m:first-of-type .v28-h{margin-top:8px}';document.head.appendChild(st);})();
 (function(){const o=v18YCopy;v18YCopy=async function(y){const ok=await rpClip(rpYearText(y));const msg=ok?'✅ 已複製 '+y+' 年度完整紀錄（1～12 月每天每組明細）':'⚠️ 無法自動複製';try{(typeof rpToast==='function'?rpToast:toast)(msg);}catch(e){}};})();
 
+
+// ══ v1129（2026/12/09）教練文字的「共 X 次重訓・X 組・有氧 X 分」改成用下面清單列出來的資料算，數字一定對得起來 ══
+//   以前是算「場」：同一天分兩場（例如晚上另外記腹肌）、或已刪掉的動作，都會被多算進去
+function _v29Stat(a,e){const L=db.sessions.filter(s=>s.date>=a&&s.date<=e),days=new Set();let sets=0,min=0,km=0;
+  L.forEach(s=>{(s.items||[]).forEach(it=>{const ex=db.ex[it.ex];if(!ex||ex.g==='abs')return;const n=(it.sets||[]).filter(x=>+x.r).length;if(n){sets+=n;days.add(s.date);}});
+    (s.cardio||[]).forEach(c=>{min+=+c.min||0;km+=+c.km||0;});});
+  const ab=new Set(absDates().filter(d=>d>=a&&d<=e)).size;return{cnt:days.size,sets,min:Math.round(min*10)/10,km,ab};}
+function _v29Head(S){return`共 ${S.cnt} 天重訓・${S.sets} 組${S.min?`・有氧 ${S.min} 分`:''}${S.ab?`・腹肌 ${S.ab} 次`:''}`;}
+(function(){const o=rpText;rpText=function(m){const t=o.apply(this,arguments);try{const{a,e}=rpRange(m),L=t.split('\n');if(/^共 /.test(L[1]||'')){L[1]=_v29Head(_v29Stat(a,e));return L.join('\n');}}catch(x){console.warn('v1129',x);}return t;};})();
+(function(){const o=rpYearText;rpYearText=function(y){const t=o.apply(this,arguments);try{const T=today(),e=`${y}-12-31`<T?`${y}-12-31`:T,L=t.split('\n');if(/^共 /.test(L[1]||'')){L[1]=_v29Head(_v29Stat(`${y}-01-01`,e));return L.join('\n');}}catch(x){}return t;};})();
+
+(function(){if(typeof v18YPage!=='function')return;const o=v18YPage;v18YPage=function(y){o.apply(this,arguments);try{const T=today(),e=`${y}-12-31`<T?`${y}-12-31`:T,mu=document.querySelector('.rp .rhd .mu');if(mu)mu.textContent=mu.textContent.replace(/^.*?・產出/,_v29Head(_v29Stat(`${y}-01-01`,e))+'・產出');}catch(x){}};})();
 </script>
 </body>
 </html>
