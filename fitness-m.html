@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1131</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1132</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1338,6 +1338,292 @@ function pkSearch(v){PKQ=v;const s=sess(CUR),el=document.getElementById('pk-list
 .pks-img{margin:12px 0;border-radius:16px;overflow:hidden;background:#f1f5f9;min-height:120px;display:flex;align-items:center;justify-content:center}.pks-img img{width:100%;max-height:52vh;object-fit:contain;display:block}
 .pks-nt{font-size:13px;color:#64748b;margin-bottom:10px}.pks-nt b{color:#0f172a}
 .pks-b{flex:1;padding:12px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;font-weight:800;font-size:15px;color:#475569;font-family:inherit}.pks-b.pri{background:#0d9488;color:#fff;border:none}.pks-b.del{flex:0 0 96px;color:#dc2626;border-color:#fecaca}
+`;document.head.appendChild(st);})();
+
+
+// ══ fitm_v32（v1132）教練課表：模式開關・貼上課表拆成任務・C 闖關地圖・W1 8 週護照・回報教練・更新課表（版本）══
+// 資料都在 db.cfg.cp（跟健身紀錄一起加密同步），程式裡不放任何課表內容
+const CP_WD={'日':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6};
+function cpD(){const c=db.cfg=db.cfg||{};if(!c.cp)c.cp={vers:[],mode:'own',ch:null};if(!c.cp.vers)c.cp.vers=[];return c.cp;}
+function cpSave(){touch(db.cfg);save();}
+function cpCur(){const v=cpD().vers;return v.length?v[v.length-1]:null;}
+function cpVer(n){return cpD().vers.find(x=>x.v===n)||cpCur();}
+function cpMode(){return cpD().mode==='coach'&&cpCur()?'coach':'own';}
+function cpGuessG(n){n=String(n);if(/腹/.test(n))return'abs';if(/股二頭|股四頭|腿後勾/.test(n))return'legs';if(/二頭|彎舉/.test(n))return'bi';if(/三頭|下壓|撐體/.test(n))return'tri';if(/反向飛鳥|面拉|側平舉|前平舉|肩/.test(n))return'shoulder';
+  if(/胸|臥推|夾胸|飛鳥/.test(n))return'chest';if(/蹲|腿|臀|硬舉|小腿|股|外夾|內收|弓箭/.test(n))return'legs';if(/背|划船|下拉|引體/.test(n))return'back';return null;}
+function cpBig(n){return /槓鈴|深蹲|硬舉|臥推|肩推|臀推|划船|下拉|雙槓|腿推/.test(n)&&!/直臂/.test(n);}
+const CP_KEY=['直臂','單臂','反向','上胸','下胸','V型','面拉','前平舉','後勾','伸展','外夾','內收','坐姿','站姿','上斜','下斜','窄握','寬握','錘式','集中'];
+function cpMatch(n){const g=cpGuessG(n);let id=null;try{id=findEx(n);}catch(e){}if(id&&g&&db.ex[id]&&db.ex[id].g!==g)id=null;
+  if(id&&db.ex[id]){const a=_exNorm(n),b=_exNorm(db.ex[id].n);if(CP_KEY.some(k=>a.includes(k)!==b.includes(k)))id=null;}if(id&&db.ex[id]&&db.ex[id].off)id=null;return id;}
+// ── 拆課表 ──
+function cpParse(text){
+  const days=[],rules=[],warn=[];let cur=null,inRule=false;
+  String(text||'').split(/\r?\n/).map(l=>l.replace(/　/g,' ').trim()).forEach(l=>{
+    if(!l||/^【/.test(l))return;
+    if(/^執行規則/.test(l)){inRule=true;cur=null;return;}
+    if(inRule){const m=l.match(/^\d+\s*[.、．]\s*(.+)$/);rules.push(m?m[1]:l);return;}
+    const h=l.match(/^週([一二三四五六日]+)\s*(.*)$/);
+    if(h&&!/\d+\s*組/.test(l)){if(/休息/.test(h[2])&&!/[：:]/.test(h[2])){cur=null;return;}
+      const nm=h[2].split(/[：:]/),name=(nm[0]||'').trim()||('週'+h[1]),sub=(nm.slice(1).join('：')||'').trim();
+      cur={wd:CP_WD[h[1][0]],wdl:'週'+h[1],name,sub,items:[]};days.push(cur);return;}
+    if(!cur){warn.push(l);return;}
+    const m=l.match(/^(.+?)\s*(\d+)\s*組\s*[x×X＊*]\s*(\d+)(?:\s*(?:到|~|～|-|–|—)\s*(\d+))?\s*下\s*(.*)$/);
+    if(m){const tk=m[1].trim().split(/\s+/),n=tk[0],pre=tk.slice(1).join(' ');
+      const toks=(m[5]||'').split(/[，,、；;]/).map(x=>x.trim()).filter(Boolean);const w=[];let u='',bw=false,k=0;
+      for(;k<toks.length;k++){const t=toks[k];if(/^自重/.test(t)){bw=true;const rest=t.replace(/^自重/,'').trim();if(rest){toks[k]=rest;break;}continue;}
+        const x=t.match(/^(\d+(?:\.\d+)?)\s*(?:(?:到|~|～|-)\s*\d+(?:\.\d+)?\s*)?(kg|公斤|磅|lbs?|LB)?\s*(開始|起)?\s*$/i);if(!x)break;w.push(+x[1]);if(x[2])u=/磅|lb/i.test(x[2])?'lb':'kg';}
+      const note=toks.slice(k).join('，');
+      cur.items.push({n,pre,sets:+m[2],lo:+m[3],hi:+(m[4]||m[3]),w,u:u||'kg',bw,note,big:cpBig(n),ex:cpMatch(n),g:cpGuessG(n)});return;}
+    const c=l.match(/^(.+?)\s*(\d+)\s*分(?:鐘)?\s*(.*)$/);
+    if(c){const n=c[1].trim();cur.items.push({n,cardio:CARDIO.find(t=>n.includes(t))||n,min:+c[2],note:c[3]||''});return;}
+    warn.push(l);});
+  return{days:days.filter(d=>d.items.length),rules,warn};}
+function cpEnsureEx(days){let o=Object.keys(db.ex).length+1;days.forEach(d=>d.items.forEach(it=>{if(it.cardio)return;
+  if(it.ex&&db.ex[it.ex]&&!db.ex[it.ex].off)return;const id='u'+uid();db.ex[id]=touch({g:it.g||'chest',n:it.n,bw:!!it.bw,sub:'',o:o++});it.ex=id;}));}
+// ── 版本差異 ──
+function _cpW(it){if(it.cardio)return it.min+' 分';return(it.bw&&!it.w.length?'自重':it.w.join('/')+(it.u==='lb'?'磅':'kg'));}
+function _cpR(it){return it.lo===it.hi?it.lo:it.lo+'–'+it.hi;}
+function cpDiff(oldV,nw){const out=[];let same=0;
+  nw.days.forEach(d=>{const od=oldV&&oldV.days.find(x=>x.name===d.name);if(!od){out.push(`＋ 新的一天：<b>${esc(d.name)}</b>（${d.items.length} 關）`);return;}
+    d.items.forEach((it,i)=>{const o=od.items.find(x=>x.n===it.n)||(od.items[i]&&!d.items.some(y=>y.n===od.items[i].n)?od.items[i]:null);
+      if(!o){out.push(`＋ ${esc(d.name)}：<b>${esc(it.n)}</b> ${it.cardio?it.min+' 分':it.sets+'組×'+_cpR(it)}`);return;}
+      if(o.n!==it.n){out.push(`🔄 ${esc(d.name)}：${esc(o.n)} → <b>${esc(it.n)}</b> ${it.cardio?it.min+' 分':it.sets+'組×'+_cpR(it)+' '+_cpW(it)}`);return;}
+      const ch=[];if(_cpW(o)!==_cpW(it)){const up=(it.w[0]||0)>(o.w&&o.w[0]||0);ch.push(`${up?'⬆':'⬇'} <s style="color:#94a3b8">${_cpW(o)}</s> → <b style="color:${up?'#dc2626':'#16a34a'}">${_cpW(it)}</b>`);}
+      if(!it.cardio&&(o.sets!==it.sets||o.lo!==it.lo||o.hi!==it.hi))ch.push(`<s style="color:#94a3b8">${o.sets}×${_cpR(o)}</s> → <b>${it.sets}×${_cpR(it)}</b>`);
+      if((o.pre||'')+(o.note||'')!==(it.pre||'')+(it.note||''))ch.push('備註改了');
+      if(ch.length)out.push(`${esc(it.n)}　${ch.join('・')}`);else same++;});
+    od.items.forEach(o=>{if(!d.items.some(x=>x.n===o.n)&&!d.items.some((x,i)=>od.items[i]===o))out.push(`－ ${esc(d.name)}：<s>${esc(o.n)}</s>`);});});
+  (oldV?oldV.days:[]).forEach(od=>{if(!nw.days.some(d=>d.name===od.name))out.push(`－ 拿掉：<s>${esc(od.name)}</s>`);});
+  return{out,same};}
+// ── 挑戰（W1 護照）──
+function cpCh(){const c=cpD().ch;return c&&c.start&&!c.quit?c:null;}
+function cpEnd(c){return addDays(c.start,c.weeks*7-1);}
+function cpWeekOf(c,d){return Math.floor(dayDiff(d,c.start)/7)+1;}
+function cpDone(s){return(s.items||[]).some(it=>(it.sets||[]).some(x=>+x.r))||(s.cardio||[]).some(c=>+c.min);}
+function cpStamps(c){const m={};db.sessions.forEach(s=>{if(!s.prog||!cpDone(s))return;const w=cpWeekOf(c,s.date);if(w<1||w>c.weeks)return;(m[w]=m[w]||new Set()).add(s.prog.day);});return m;}
+function cpNext(){const V=cpCur();if(!V)return null;const T=today(),c=cpCh();
+  const wkStart=c?addDays(c.start,(cpWeekOf(c,T)-1)*7):addDays(T,-((dow(T)+6)%7));
+  const doneW=new Set(db.sessions.filter(s=>s.prog&&cpDone(s)&&s.date>=wkStart&&s.date<=T).map(s=>s.prog.day));
+  const byDay=V.days.find(d=>d.wd===dow(T));if(byDay&&!doneW.has(byDay.name))return{d:byDay,today:true,doneW};
+  return{d:V.days.find(d=>!doneW.has(d.name))||byDay||V.days[0],today:false,doneW,rest:!byDay};}
+function cpShort(n){return String(n).replace('上肢','上').replace('下肢','下');}
+function cpPassport(){const c=cpCh(),V=cpCur();if(!c||!V)return'';const T=today(),W=Math.min(c.weeks,Math.max(1,cpWeekOf(c,T))),grad=T>cpEnd(c),S=cpStamps(c),need=c.need||V.days.length;
+  const tot=c.weeks*V.days.length,got=Object.values(S).reduce((a,s)=>a+[...s].filter(n=>V.days.some(d=>d.name===n)).length,0);
+  const pct=grad?100:Math.round((dayDiff(T,c.start)+1)/(c.weeks*7)*100);
+  const cell=(w,d)=>{const ok=S[w]&&S[w].has(d.name);if(ok)return`<span class="cp-st ok">✓</span>`;if(w<W||(grad&&w<=c.weeks))return`<span class="cp-st miss">✗</span>`;if(w===W)return`<span class="cp-st now">·</span>`;return`<span class="cp-st">·</span>`;};
+  const rows=[];for(let w=1;w<=c.weeks;w++){const n=V.days.filter(d=>S[w]&&S[w].has(d.name)).length;
+    const tag=n>=V.days.length?'🏅':n>=need&&w<=W?`${n}/${V.days.length} ✓`:w===W&&!grad?'進行中':w<W||grad?`<span style="color:#ef4444">${n}/${V.days.length}</span>`:'';
+    rows.push(`<div class="cp-wk${w===W&&!grad?' on':''}"><b>第${w}週</b>${V.days.map(d=>cell(w,d)).join('')}<span class="tg">${tag}</span></div>`);}
+  const left=V.days.filter(d=>!(S[W]&&S[W].has(d.name))),wkEnd=addDays(c.start,W*7-1),dl=dayDiff(wkEnd,T)+1;
+  return`<div class="card cp-pass"><div style="display:flex;align-items:center;gap:6px"><b style="font-size:17px">🎯 ${c.weeks} 週挑戰護照</b><span class=mu style="margin-left:auto">${md(c.start)} → ${md(cpEnd(c))}</span></div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin:6px 0"><span class="cp-big">${grad?'🎓 畢業！':'第 '+W+' 週'}</span><span class=mu>/ ${c.weeks} 週・已蓋 ${got} / ${tot} 章</span></div>
+    <div class="cp-bar"><i style="width:${Math.min(100,pct)}%"></i></div>
+    <div class="cp-wk hd"><b></b>${V.days.map(d=>`<span>${esc(cpShort(d.name))}</span>`).join('')}<span class="tg"></span></div>${rows.join('')}
+    ${grad?'':left.length?`<div class="cp-tip">🔥 這週還差 <b>${left.length} 練</b>（${left.map(d=>esc(d.name)).join('、')}），還有 ${dl} 天</div>`:`<div class="cp-tip ok">🏅 這週 ${V.days.length} 練全部完成！</div>`}
+    <div class="cp-lk"><span onclick="cpInfo()">📋 版本＆進步</span><span onclick="cpQuit()">結束挑戰</span></div></div>`;}
+function cpChSetup(){const V=cpCur();if(!V)return'';const T=today(),nm=addDays(T,(8-dow(T))%7||0);const st=localStorage.getItem('cp_tmp_st')||nm,wk=+localStorage.getItem('cp_tmp_wk')||8,nd=+localStorage.getItem('cp_tmp_nd')||V.days.length;
+  return`<div class="card"><b style="font-size:16px">🎯 開始一個挑戰</b>
+   <div class=mu style="margin:10px 0 4px">📅 從哪天開始</div><input type="date" class="cp-in" value="${st}" onchange="localStorage.setItem('cp_tmp_st',this.value);render()">
+   <div class=mu style="margin:10px 0 4px">⏳ 要練幾週</div><div class="cp-seg">${[4,6,8,12].map(w=>`<span class="${w===wk?'on':''}" onclick="localStorage.setItem('cp_tmp_wk',${w});render()">${w} 週</span>`).join('')}</div>
+   <div class=mu style="margin:6px 0">會在 ${addDays(st,wk*7-1).replace(/-/g,'/')}（${wd(addDays(st,wk*7-1))}）畢業</div>
+   <div class=mu style="margin:10px 0 4px">✅ 一週練幾次算達標</div><div class="cp-seg">${[[V.days.length,V.days.length+' 練全做'],[Math.max(1,V.days.length-1),'至少 '+Math.max(1,V.days.length-1)+' 練']].map(([n,t])=>`<span class="${n===nd?'on':''}" onclick="localStorage.setItem('cp_tmp_nd',${n});render()">${t}</span>`).join('')}</div>
+   <div class="cp-note">🤝 切回「自己的菜單」只是暫停・沒達標不歸零，同一週可以補練・暫停超過 7 天會提醒・要放棄得輸入刪除密碼</div>
+   <button class="btn pri" style="margin-top:10px" onclick="cpChStart('${st}',${wk},${nd})">🎯 開始 ${wk} 週挑戰</button></div>`;}
+function cpChStart(st,wk,nd){cpD().ch={start:st,weeks:wk,need:nd,v0:(cpCur()||{}).v||1,at:today()};['cp_tmp_st','cp_tmp_wk','cp_tmp_nd'].forEach(k=>localStorage.removeItem(k));cpSave();toast(`🎯 ${wk} 週挑戰開始！`);render();}
+function cpQuit(){const p=prompt('要結束挑戰嗎？已經蓋的章會留著。\n確定的話請輸入刪除密碼：');if(p==null)return;if(p!==EX_DEL_PW){alert('密碼不對，挑戰繼續 💪');return;}const c=cpD().ch;if(c){c.quit=today();cpSave();}toast('挑戰已結束');render();}
+function cpLastCoach(){const L=db.sessions.filter(s=>s.prog&&cpDone(s)).map(s=>s.date).sort();return L[L.length-1]||null;}
+// ── 首頁 ──
+function cpToggle(){const m=cpMode();return`<div class="cp-mode"><span class="${m==='own'?'on':''}" onclick="cpSetMode('own')">📝 自己的菜單</span><span class="${m==='coach'?'on co':''}" onclick="cpSetMode('coach')">🎯 教練課表</span></div>`;}
+function cpSetMode(m){const D=cpD();if(m==='coach'&&!cpCur()){D.mode='coach';cpSave();cpSet();return;}D.mode=m;cpSave();render();}
+function cpHomeCoach(){const V=cpCur(),o=openSess(),N=cpNext(),c=cpCh(),T=today();let h='';
+  if(o)h+=`<div class="card" style="border-color:#5eead4;background:#f0fdfa" onclick="go('sess','${o.id}')"><b>▶ ${o.prog?'任務進行中：'+esc(o.prog.day):'訓練進行中：'+esc(sessTitle(o))}</b><div class=mu>${md(o.date)} ${o.start||''} 開始・點這裡繼續</div></div>`;
+  const lc=cpLastCoach();if(c&&lc&&dayDiff(T,lc)>=7)h+=`<div class="cp-tip">⏰ 已經 ${dayDiff(T,lc)} 天沒照課表練了，回來蓋章吧！</div>`;
+  h+=c?cpPassport():cpChSetup();
+  if(N){h+=`<div class="card"><div style="display:flex;align-items:center;gap:6px"><span class="cp-pill">🎯 v${V.v}</span><span class=mu>${esc(V.days.map(d=>d.name).join('・'))}</span></div>
+    ${N.rest&&!N.doneW.size?`<div style="font-size:19px;font-weight:900;margin:8px 0 2px">${wd(T)}・課表是休息 😴</div><div class=mu>要練的話選一天：</div>`:`<div class=mu style="margin-top:8px">${N.today?'今天的課表':'選一天練'}</div>`}
+    <div class="cp-days">${V.days.map(d=>{const dn=N.doneW.has(d.name),last=db.sessions.filter(s=>s.prog&&s.prog.day===d.name&&cpDone(s)).map(s=>s.date).sort().pop();
+      return`<div class="cp-day${d===N.d?' on':''}" onclick="localStorage.setItem('cp_pick','${esc(d.name)}');render()"><b>${esc(d.name)}</b><div class=mu>${esc(d.sub||d.wdl)}・${d.items.length} 關</div><div class="mu" style="${dn?'':'color:#0d9488;font-weight:800'}">${dn?'✓ 這週練過':last?'⭐ 這週還沒練':'⭐ 還沒練過'}</div></div>`;}).join('')}</div></div>`;}
+  h+=`<div class="cp-lk" style="justify-content:center"><span onclick="cpSet()">⚙️ 課表設定：貼上／更新教練課表</span></div>`;
+  return h;}
+function cpPickDay(){const V=cpCur(),N=cpNext();const p=localStorage.getItem('cp_pick');return(p&&V.days.find(d=>d.name===p))||(N&&N.d);}
+(function(){const _h=vHome;vHome=function(){const r=_h.apply(this,arguments);try{
+  const app=$('app');const c=cpCh();
+  if(cpMode()==='coach'){app.innerHTML=cpToggle()+cpHomeCoach();const d=cpPickDay(),o=openSess();
+    bar(o?`<button class="btn pri" style="background:#0d9488" onclick="go('sess','${o.id}')">▶ 繼續${o.prog?'任務':'訓練'}</button>`:d?`<button class="btn pri" style="background:#0d9488" onclick="cpStart('${esc(d.name)}')">▶ 開始 ${esc(d.name)}（${d.items.length} 關）</button>`:'');}
+  else{let pre=cpToggle();if(c){const S=cpStamps(c),W=Math.max(1,Math.min(c.weeks,cpWeekOf(c,today()))),V=cpCur(),got=Object.values(S).reduce((a,s)=>a+s.size,0),left=V?V.days.filter(d=>!(S[W]&&S[W].has(d.name))).length:0;
+      pre+=`<div class="card cp-pause" onclick="cpSetMode('coach')"><span style="font-size:24px">⏸</span><div style="flex:1"><b>${c.weeks} 週挑戰暫停中</b><div class=mu>第 ${W} 週・已蓋 ${got}/${c.weeks*(V?V.days.length:4)} 章${left?`・這週還差 ${left} 練`:''}</div></div><span class="cp-pill">回來 ›</span></div>`;}
+    app.insertAdjacentHTML('afterbegin',pre);}
+}catch(e){console.warn('cp home',e);}return r;};})();
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'&&cpMode()==='coach'){const app=$('app'),m=app&&app.querySelector('.cp-mode');if(m){let e=m.previousElementSibling;while(e){const p=e.previousElementSibling;if(!e.matches('.phn,.abc,.rpnag'))e.remove();e=p;}}}}catch(e){console.warn('cp home2',e);}return r;};})();
+function cpStart(name){const V=cpCur();const d=V&&V.days.find(x=>x.name===name);if(!d)return;
+  const o=openSess();if(o&&!confirm('還有一場訓練沒按「練完了」，要另外開始新的任務嗎？'))return go('sess',o.id);
+  const gs=[...new Set(d.items.filter(it=>!it.cardio&&it.ex&&db.ex[it.ex]).map(it=>db.ex[it.ex].g))];
+  if(gs.includes('abs'))try{absEnsureEx();}catch(e){}
+  const s=touch({id:uid(),date:today(),start:nowHM(),end:'',groups:gs,items:[],cardio:[],note:'',prog:{v:V.v,day:d.name,skip:[],sub:{}}});
+  db.sessions.push(s);save();localStorage.removeItem('cp_pick');OPEN=null;go('sess',s.id);}
+// ── 任務：這場的課表 ──
+function cpDay(s){if(!s||!s.prog)return null;const V=cpVer(s.prog.v);return V&&V.days.find(d=>d.name===s.prog.day)||null;}
+function cpExOf(s,i,it){return(s.prog.sub&&s.prog.sub[i])||it.ex;}
+function cpItemFor(s,exId){const d=cpDay(s);if(!d)return null;const i=d.items.findIndex((it,k)=>!it.cardio&&cpExOf(s,k,it)===exId);return i<0?null:d.items[i];}
+function cpState(s,i,it){if((s.prog.skip||[]).includes(i))return'skip';if(it.cardio)return(s.cardio||[]).some(c=>c.type===it.cardio&&+c.min&&c.cp===i)?'done':'todo';
+  const x=(s.items||[]).find(y=>y.ex===cpExOf(s,i,it));if(x&&x.done&&(x.sets||[]).some(z=>+z.r))return'done';return x&&(x.sets||[]).some(z=>+z.r)?'ing':'todo';}
+function cpCurIdx(s){const d=cpDay(s);if(!d)return -1;return d.items.findIndex((it,i)=>{const st=cpState(s,i,it);return st!=='done'&&st!=='skip';});}
+function cpUnit(it){return it.u==='lb'?'磅':'kg';}
+function cpTgtW(it,k){if(it.bw&&!it.w.length)return'自重';if(!it.w.length)return'';return it.w[Math.min(k,it.w.length-1)]+cpUnit(it);}
+function cpProg(s,it){if(it.cardio||!it.ex)return'';const exId=it.ex;const L=db.sessions.filter(x=>x.prog&&x.id!==s.id&&x.date<=s.date&&(x.items||[]).some(y=>y.ex===exId&&(y.sets||[]).some(z=>+z.r))).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||''))).pop();
+  if(!L)return'';const S=L.items.find(y=>y.ex===exId).sets.filter(z=>+z.r);if(S.length>=it.sets&&S.slice(0,it.sets).every(z=>+z.r>=it.hi))return`⬆ 上次 ${it.sets} 組都做到 ${it.hi} 下・照規則加${it.u==='lb'?' 5 磅':' 2.5kg'}`;return'';}
+// 下一組預填：照課表的重量
+(function(){const _n=nextSet;nextSet=function(s,it,i){const z=_n.apply(this,arguments);try{if(s&&s.prog){const P=cpItemFor(s,it.ex);if(P){
+  let w=null;if(P.bw&&!P.w.length)w=0;else if(P.w.length>1)w=P.w[Math.min(i,P.w.length-1)];else if(i>0&&it.sets[i-1]&&it.sets[i-1].w!==''&&it.sets[i-1].w!=null)w=+it.sets[i-1].w;else if(P.w.length)w=P.w[0];
+  if(w!=null){z.w=w;z.p=1;}if(P.u==='lb')z.u='lb';else delete z.u;}}}catch(e){}return z;};})();
+// 過關提示
+(function(){const _d=doneEx;doneEx=function(){let s=null,before=-1;try{s=sess(CUR);before=s&&s.prog?cpCurIdx(s):-1;}catch(e){}const r=_d.apply(this,arguments);
+  try{if(s&&s.prog){const d=cpDay(s),now=cpCurIdx(s);if(now<0)toast('🎉 全部過關！');else if(now!==before&&before>=0)toast(`🎉 第 ${before+1} 關過關！下一關：${d.items[now].cardio?d.items[now].n:(db.ex[cpExOf(s,now,d.items[now])]||{}).n||d.items[now].n}`);}}catch(e){}return r;};})();
+function cpSkip(i){const s=sess(CUR);if(!s||!s.prog)return;if(!confirm('跳過這一關？'))return;if(OPEN)autoDoneEx();OPEN=null;(s.prog.skip=s.prog.skip||[]).push(i);touch(s);save();render();}
+function cpUnskip(i){const s=sess(CUR);s.prog.skip=(s.prog.skip||[]).filter(x=>x!==i);touch(s);save();render();}
+function cpCardio(i,m){const s=sess(CUR),d=cpDay(s),it=d.items[i];if(m==null){const v=prompt('爬了幾分鐘？',it.min);if(v==null)return;m=+v;if(!m)return;}
+  const W=walkCfg(),C=it.cardio===W.type?walkCalc(m):{km:'',kcal:''};s.cardio=s.cardio||[];s.cardio.push({id:uid(),type:it.cardio,min:+m,km:C.km,kcal:C.kcal,cp:i});touch(s);save();toast(`✓ ${it.cardio} ${m} 分`);render();}
+function cpElbow(i){const s=sess(CUR),d=cpDay(s),it=d.items[i];s.prog.elbow=1;touch(s);save();const g=(db.ex[it.ex]||{}).g||it.g;
+  const L=exList(g).filter(e=>e.id!==cpExOf(s,i,it));document.getElementById('cps')?.remove();
+  const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in"><div class="pks-h"></div><b style="font-size:17px">💢 左手肘痛</b><div class=mu style="margin:4px 0 10px">教練說：痛超過 3 分鐘就換機器版本或停掉。回報時會寫「有痛」。</div>
+   <div class=mu style="margin-bottom:6px">換成（${GN[g]||''}）</div><div class="cp-swap">${L.map(e=>`<span onclick="cpSub(${i},'${e.id}')">${esc(e.n)}</span>`).join('')||'<span class=mu>這個部位沒有其他動作</span>'}</div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="pks-b" onclick="document.getElementById('cps').remove()">繼續練</button><button class="pks-b del" style="flex:1" onclick="document.getElementById('cps').remove();cpSkip(${i})">⏭ 跳過這關</button></div></div>`;
+  document.body.appendChild(el);}
+function cpSub(i,id){const s=sess(CUR);if(OPEN)autoDoneEx();OPEN=null;(s.prog.sub=s.prog.sub||{})[i]=id;touch(s);save();document.getElementById('cps')?.remove();toast('已換成 '+db.ex[id].n);render();}
+// ── 回報教練 ──
+function cpReport(s){const d=cpDay(s);if(!d)return'';const L=[`${md(s.date)}（${wd(s.date).slice(1)}）${d.name} 回報`];
+  d.items.forEach((it,i)=>{const st=cpState(s,i,it);if(it.cardio){const c=(s.cardio||[]).find(c=>c.cp===i);L.push(`${i+1}. ${it.n} ${c?c.min+' 分':'（沒做）'}`);return;}
+    const id=cpExOf(s,i,it),e=db.ex[id]||{n:it.n},x=(s.items||[]).find(y=>y.ex===id),f=x&&(x.sets||[]).find(z=>+z.r);
+    const nm=id!==it.ex?`${e.n}（代替${it.n}）`:it.n;
+    if(st==='skip'&&!f){L.push(`${i+1}. ${nm}（跳過）`);return;}
+    if(!f){L.push(`${i+1}. ${nm}（沒做）`);return;}
+    const w=e.bw&&!(+f.w)?'自重':`${+f.w}${f.u==='lb'?'磅':'kg'}`;L.push(`${i+1}. ${nm} ${w} × ${f.r}`);});
+  L.push(`💢 左手肘：${s.prog.elbow?'有痛':'沒痛'}`);if(s.note)L.push('備註：'+s.note);return L.join('\n');}
+function cpCopy(){const t=cpReport(sess(CUR));(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('📋 已複製，貼給教練就好')).catch(()=>{prompt('複製這段：',t);});}
+function cpShare(){const t=cpReport(sess(CUR));if(navigator.share)navigator.share({text:t}).catch(()=>{});else cpCopy();}
+// ── C 闖關地圖 ──
+(function(){const _v=vSess;vSess=function(){const r=_v.apply(this,arguments);try{
+  const s=sess(CUR);if(!s||!s.prog)return r;const d=cpDay(s);if(!d)return r;
+  if(s.prog.free){const app=$('app');app.insertAdjacentHTML('afterbegin',`<div class="card cp-pause" onclick="cpFree(0)"><span style="font-size:22px">🗺</span><div style="flex:1"><b>正在加練其他動作</b><div class=mu>點這裡回到 ${esc(d.name)} 任務地圖</div></div><span class="cp-pill">回去 ›</span></div>`);return r;}
+  const ci=cpCurIdx(s),n=d.items.length,doneN=d.items.filter((it,i)=>['done','skip'].includes(cpState(s,i,it))).length;
+  if(!s.end&&ci>=0&&!d.items[ci].cardio){const id=cpExOf(s,ci,d.items[ci]);if(!OPEN&&db.ex[id]){setTimeout(()=>{if(!OPEN&&CUR===s.id&&V==='sess')openEx(id);},0);}}
+  $('ttl').textContent='🎯 '+d.name;
+  let h=`<div class="card cp-qh"><div><b style="font-size:17px">🎯 ${esc(d.name)}</b> <span class=mu>${esc(d.sub||'')}</span><div class=mu>${md(s.date)} ${wd(s.date)}・${s.start||''}${s.end?'～'+s.end:' 開始'}・課表 v${s.prog.v}</div></div><span class="cp-pill" style="margin-left:auto">${doneN} / ${n}</span></div>
+   <div class="cp-bar" style="margin:0 2px 12px"><i style="width:${Math.round(doneN/n*100)}%"></i></div><div class="cp-map">`;
+  d.items.forEach((it,i)=>{const st=cpState(s,i,it),isCur=i===ci&&!s.end,id=it.cardio?null:cpExOf(s,i,it),e=id?db.ex[id]:null,nm=id&&id!==it.ex&&e?e.n:it.n,rec=e&&id===it.ex&&_exNorm(e.n)!==_exNorm(it.n)?e.n:'';
+    const x=id?(s.items||[]).find(y=>y.ex===id):null,ok=x?(x.sets||[]).filter(z=>+z.r):[];
+    const spec=it.cardio?`${it.min} 分`:`${it.sets}×${_cpR(it)} @ ${_cpW(it)}`;
+    const pg=cpProg(s,it);
+    if(isCur){const k=ok.length;let body='';
+      if(it.cardio)body=`<div class="cp-tg">${esc(it.cardio)} ${it.min} 分</div><div style="display:flex;gap:8px"><button class="btn pri" style="flex:2" onclick="cpCardio(${i},${it.min})">✓ 記錄 ${it.min} 分</button><button class="btn gh" style="flex:1" onclick="cpCardio(${i})">其他分鐘</button></div>`;
+      else body=`<div class="cp-tg">${k<it.sets?`第 ${k+1} 組：${_cpR(it)} 下${cpTgtW(it,k)?' @ '+cpTgtW(it,k):''}`:`${it.sets} 組都做完了 👍 按「這個動作結束」過關`}</div><div class=mu style="margin:-4px 0 6px">留 1～2 下餘力，不要做到力竭</div>${OPEN===id&&e?exRow(s,{id,...e}):''}`;
+      h+=`<div class="cp-n cur"><span class="cp-dot cur">${i+1}</span><div class="cp-cd"><b style="font-size:17px">${esc(nm)}</b>${id&&id!==it.ex?` <span class=mu>（代替 ${esc(it.n)}）</span>`:''}${rec?`<div class=mu style="font-size:11.5px">記錄在「${esc(rec)}」</div>`:''}
+        <div class=mu>${[it.pre&&'🧤 '+esc(it.pre),it.cardio?'':it.big?'大動作休 2 分':'孤立動作休 90 秒',it.note&&'📝 '+esc(it.note)].filter(Boolean).join('・')}</div>${pg?`<div class="cp-up">${pg}</div>`:''}${body}
+        <div class="cp-act"><span onclick="cpSkip(${i})">⏭ 跳過這關</span>${it.cardio?'':`<span class="red" onclick="cpElbow(${i})">💢 手肘痛</span>`}</div></div></div>`;}
+    else{const sum=st==='done'?(it.cardio?((s.cardio||[]).find(c=>c.cp===i)||{}).min+' 分':ok.map(z=>(e&&e.bw&&!(+z.w)?'自重':+z.w)+'×'+z.r).join('・')):st==='skip'?'跳過':st==='ing'?'做到一半：'+ok.map(z=>+z.w+'×'+z.r).join('・'):spec;
+      h+=`<div class="cp-n ${st}" ${id?`onclick="openEx('${id}')"`:st==='skip'?`onclick="cpUnskip(${i})"`:''}><span class="cp-dot ${st}">${st==='done'?'✓':st==='skip'?'⏭':i+1}</span><div style="min-width:0;flex:1"><b>${esc(nm)}</b>${pg&&st==='todo'?' <span class="cp-upp">⬆ 加重</span>':''}<div class=mu>${esc(sum)}</div></div>${st==='todo'||st==='ing'?`<span class="cp-ed" onclick="event.stopPropagation();cpEditItem('${esc(d.name)}',${i})">✏️</span>`:''}</div>`;}});
+  h+='</div>';
+  if(ci<0||s.end){const t=cpReport(s);h+=`<div class="card" style="text-align:center;background:#f0fdfa;border-color:#99f6e4"><div style="font-size:38px">🏅</div><b style="font-size:18px">${esc(d.name)} 全部過關</b>${cpCh()?`<div class=mu>${cpCh().weeks} 週護照蓋章 +1</div>`:''}</div>
+    <div class="card"><b>📤 回報教練（每關第一組）</b><pre class="cp-rep">${esc(t)}</pre><div style="display:flex;gap:8px"><button class="btn gh" style="flex:1;border-color:#0d9488;color:#0d9488" onclick="cpCopy()">📋 複製</button><button class="btn pri" style="flex:1" onclick="cpShare()">💬 分享（LINE）</button></div></div>`;}
+  h+=`<div class="cp-lk" style="justify-content:center;margin:6px 0"><span onclick="cpFree(1)">＋ 加練其他動作</span></div>
+    <div class="fld" style="margin-top:8px"><label>備註（今天狀況）</label><textarea rows=2 id="note" placeholder="例如：睡不好、肩膀有點緊">${esc(s.note||'')}</textarea></div>
+    <div style="text-align:center;margin-top:10px"><button class="del" onclick="delSess()">🗑 刪除這次訓練</button></div>`;
+  h=h.replace('灰字＝上次這組的重量','灰字＝課表這組的重量');$('app').innerHTML=h;$('note').onchange=e=>{s.note=e.target.value;touch(s);save();};
+}catch(e){console.warn('cp sess',e);}return r;};})();
+function cpFree(on){const s=sess(CUR);if(!s||!s.prog)return;if(OPEN)autoDoneEx();OPEN=null;s.prog.free=on?1:0;touch(s);save();render();}
+// ── 課表設定（貼上／更新／版本）──
+let CP_TMP=null;
+function cpSet(){document.getElementById('cpset')?.remove();const V=cpCur();const el=document.createElement('div');el.id='cpset';el.className='cp-full';
+  el.innerHTML=`<div class="cp-fh"><b>⚙️ 教練課表</b><span class="sp"></span><span class="cp-x" onclick="cpSetClose()">✕</span></div><div class="wrap" id="cpsetB"></div>`;document.body.appendChild(el);CP_TMP=null;cpSetPaint();}
+function cpSetClose(){document.getElementById('cpset')?.remove();if(cpD().mode==='coach'&&!cpCur()){cpD().mode='own';cpSave();}render();}
+function cpSetPaint(){const B=document.getElementById('cpsetB');if(!B)return;const V=cpCur();
+  let h=`<div class="card"><b>${V?'① 貼上教練新給的整份課表':'① 貼上教練給的課表文字'}</b><div class=mu style="margin:4px 0 8px">格式像「週一 上肢A：胸背為主」換行「槓鈴臥推 3組x6到8下 87kg,78kg,74.5kg」，最後可以接「執行規則」</div>
+    <textarea id="cp-txt" class="cp-ta" rows="9" placeholder="把教練傳的課表整段貼在這裡">${esc(CP_TMP?CP_TMP.text:(V?V.text:''))}</textarea>
+    <button class="btn pri" style="margin-top:8px" onclick="cpParseUI()">🔍 幫我拆成任務</button></div>`;
+  if(CP_TMP){const P=CP_TMP.p;
+    if(!P.days.length)h+=`<div class="card" style="border-color:#fecaca;background:#fef2f2">❌ 看不懂這段文字，找不到「週一 …」這種標題和「3組x10到12下」這種動作</div>`;
+    else{if(V){const D=cpDiff(V,P);h+=`<div class="card"><b>② 我找到這些變動</b><div class="cp-diff">${D.out.length?D.out.map(x=>`<div>${x}</div>`).join(''):'<div>沒有任何變動</div>'}</div><div class=mu>其他 ${D.same} 關沒變</div></div>`;}
+      h+=`<div class="card"><b>${V?'③':'②'} 確認動作對應</b><div class=mu style="margin:2px 0 8px">左邊是課表寫的，右邊是你記錄裡的動作；對錯的話點右邊換</div>`;
+      P.days.forEach((d,di)=>{h+=`<div class="cp-dh"><span class="cp-pill">${esc(d.wdl)} ${esc(d.name)}</span> <span class=mu>${esc(d.sub)}・${d.items.length} 關</span></div>`;
+        d.items.forEach((it,ii)=>{if(it.cardio){h+=`<div class="cp-mp">🏃 <b>${esc(it.n)}</b> <span class=mu>${it.min} 分</span></div>`;return;}
+          const opts=Object.entries(db.ex).filter(([id,e])=>!e.off).sort((a,b)=>(a[1].g+a[1].n).localeCompare(b[1].g+b[1].n));
+          h+=`<div class="cp-mp">${it.ex?'✅':'🆕'} <b>${esc(it.n)}</b> <span class=mu>${it.sets}×${_cpR(it)} ${_cpW(it)}${it.pre?' 🧤'+esc(it.pre):''}</span><br><span class=mu>→</span> <select onchange="cpMapSet(${di},${ii},this.value)"><option value="">🆕 新增「${esc(it.n)}」（${GN[it.g]||'胸'}）</option>${opts.map(([id,e])=>`<option value="${id}"${id===it.ex?' selected':''}>${GN[e.g]||''}｜${esc(e.n)}</option>`).join('')}</select></div>`;});});
+      h+=`</div>`;
+      if(P.rules.length)h+=`<div class="card"><b>📋 執行規則</b><div class="cp-rules">${P.rules.map(x=>`<div>・${esc(x)}</div>`).join('')}</div><div class=mu>加重提示、休息秒數、手肘痛按鈕會照這些規則自動出現</div></div>`;
+      if(P.warn.length)h+=`<div class="card" style="background:#fffbeb;border-color:#fde68a"><b>⚠️ 這幾行沒看懂，先略過</b><div class=mu>${P.warn.slice(0,8).map(esc).join('<br>')}</div></div>`;
+      const c=cpCh();h+=`${V&&c?`<div class="cp-tip ok">✅ ${c.weeks} 週挑戰照算，已經蓋的章都還在・從下一次訓練開始用新版・舊版 v${V.v} 會留著</div>`:''}
+        <button class="btn pri" style="margin:6px 0 20px" onclick="cpSaveVer()">💾 ${V?'套用新版課表（v'+(V.v+1)+'）':'儲存課表（v1）'}</button>`;}}
+  if(V&&!CP_TMP){h+=`<div class="card"><b>🗂 版本紀錄</b>${cpD().vers.slice().reverse().map(x=>`<div class="cp-vr"><span class="cp-pill${x===V?'':' gr'}">v${x.v}</span> <b>${x.d.replace(/-/g,'/')}</b> <span class=mu>${esc(x.why||'')}</span><span class=mu style="margin-left:auto">${x.days.length} 天・${x.days.reduce((a,d)=>a+d.items.length,0)} 關</span></div>`).join('')}</div>`;}
+  B.innerHTML=h;}
+function cpParseUI(){const t=document.getElementById('cp-txt').value;CP_TMP={text:t,p:cpParse(t)};cpSetPaint();setTimeout(()=>document.querySelector('#cpsetB .card:nth-child(2)')?.scrollIntoView({behavior:'smooth',block:'start'}),50);}
+function cpMapSet(di,ii,v){const it=CP_TMP.p.days[di].items[ii];it.ex=v||null;}
+function cpSaveVer(why){if(!CP_TMP||!CP_TMP.p.days.length)return;const D=cpD(),V=cpCur(),P=CP_TMP.p;
+  if(V){const df=cpDiff(V,P);if(!df.out.length&&!confirm('跟目前的課表一樣，還是要存一個新版本嗎？'))return;}
+  cpEnsureEx(P.days);const nv={v:V?V.v+1:1,d:today(),text:CP_TMP.text,days:P.days,rules:P.rules,why:why||(V?'教練調整':'第一份課表')};D.vers.push(nv);if(!V)D.mode='coach';cpSave();
+  toast(`💾 已存成 v${nv.v}`);CP_TMP=null;document.getElementById('cpset')?.remove();render();}
+// 長按（✏️）只改一關的數字 → 存成新版本
+function cpEditItem(day,i){const V=cpCur(),d=V&&V.days.find(x=>x.name===day),it=d&&d.items[i];if(!it||it.cardio)return;document.getElementById('cps')?.remove();
+  const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in"><div class="pks-h"></div><b style="font-size:17px">✏️ ${esc(it.n)}</b><div class=mu style="margin:2px 0 10px">${esc(day)}・改完會存成 v${V.v+1}，從下一次開始用</div>
+   <div class="cp-eg"><label>組數<input id="ce-s" type="number" inputmode="numeric" value="${it.sets}"></label><label>次數下限<input id="ce-lo" type="number" inputmode="numeric" value="${it.lo}"></label><label>次數上限<input id="ce-hi" type="number" inputmode="numeric" value="${it.hi}"></label></div>
+   <label class="cp-el">重量（每組用逗號隔開，例如 87,78,74.5）<input id="ce-w" value="${it.w.join(',')}" inputmode="decimal"></label>
+   <div class="cp-seg" style="margin-top:8px"><span id="ce-kg" class="${it.u!=='lb'?'on':''}" onclick="this.classList.add('on');document.getElementById('ce-lb').classList.remove('on')">kg</span><span id="ce-lb" class="${it.u==='lb'?'on':''}" onclick="this.classList.add('on');document.getElementById('ce-kg').classList.remove('on')">磅</span></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="pks-b" onclick="document.getElementById('cps').remove()">取消</button><button class="pks-b pri" onclick="cpEditSave('${esc(day)}',${i})">💾 存成 v${V.v+1}</button></div></div>`;document.body.appendChild(el);}
+function cpEditSave(day,i){const D=cpD(),V=cpCur();const nv=JSON.parse(JSON.stringify(V));const it=nv.days.find(x=>x.name===day).items[i];const g=id=>document.getElementById(id).value;
+  it.sets=Math.max(1,+g('ce-s')||it.sets);it.lo=+g('ce-lo')||it.lo;it.hi=Math.max(it.lo,+g('ce-hi')||it.hi);it.w=g('ce-w').split(/[,，\s]+/).map(Number).filter(x=>x>0);it.u=document.getElementById('ce-lb').classList.contains('on')?'lb':'kg';
+  nv.v=V.v+1;nv.d=today();nv.why=`手動改 ${it.n}`;D.vers.push(nv);cpSave();document.getElementById('cps')?.remove();toast(`💾 已存成 v${nv.v}`);render();}
+// 版本＆進步（主要動作每週第一組）
+function cpInfo(){const c=cpD().ch,V=cpCur();if(!V)return;document.getElementById('cps')?.remove();const W=c?c.weeks:8,st=c?c.start:addDays(today(),-49);
+  const big=[];V.days.forEach(d=>d.items.forEach(it=>{if(it.big&&it.ex&&!big.some(b=>b.ex===it.ex))big.push(it);}));
+  const wk=w=>[addDays(st,(w-1)*7),addDays(st,w*7-1)];const cur=Math.min(W,Math.max(1,Math.floor(dayDiff(today(),st)/7)+1));const ws=[];for(let w=1;w<=Math.min(W,Math.max(cur,4));w++)ws.push(w);
+  const cell=(ex,w)=>{const[a,b]=wk(w);const S=db.sessions.filter(s=>s.prog&&s.date>=a&&s.date<=b).sort((p,q)=>p.date.localeCompare(q.date));for(const s of S){const x=(s.items||[]).find(y=>y.ex===ex);const f=x&&(x.sets||[]).find(z=>+z.r);if(f)return f;}return null;};
+  const tbl=big.slice(0,8).map(it=>{let pw=null;return`<tr><td><b>${esc(it.n)}</b></td>${ws.map(w=>{const f=cell(it.ex,w);if(!f)return'<td class=mu>—</td>';const ch=pw!=null&&+f.w!==pw;pw=+f.w;return`<td style="${ch?'color:#dc2626;font-weight:800':''}">${+f.w}×${f.r}</td>`;}).join('')}</tr>`;}).join('');
+  const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in" style="max-height:86vh;overflow:auto"><div class="pks-h"></div><b style="font-size:17px">📋 版本＆進步</b>
+   <div style="margin:10px 0">${cpD().vers.map(x=>{const w=c?Math.floor(dayDiff(x.d,c.start)/7)+1:null;return`<div class="cp-vr"><span class="cp-pill${x===V?'':' gr'}">v${x.v}</span> <b>${w&&w>=1?'第 '+w+' 週起':x.d.replace(/-/g,'/')}</b> <span class=mu>${esc(x.why||'')}</span></div>`;}).join('')}</div>
+   <b>📈 主要動作第一組</b><div style="overflow-x:auto"><table class="cp-tb"><tr><th></th>${ws.map(w=>`<th>第${w}週</th>`).join('')}</tr>${tbl||'<tr><td class=mu>還沒有紀錄</td></tr>'}</table></div><div class=mu style="margin-top:6px">紅字＝那週換新重量</div>
+   <button class="pks-b" style="width:100%;margin-top:12px" onclick="document.getElementById('cps').remove()">關閉</button></div>`;document.body.appendChild(el);}
+(function(){const st=document.createElement('style');st.textContent=`
+.cp-mode{display:flex;background:#e2e8f0;border-radius:14px;padding:4px;margin-bottom:12px}.cp-mode span{flex:1;text-align:center;padding:10px 4px;border-radius:11px;color:#64748b;font-weight:800;cursor:pointer}.cp-mode span.on{background:#fff;color:#0f172a;font-weight:900;box-shadow:0 1px 3px rgba(0,0,0,.1)}.cp-mode span.on.co{color:#0d9488}
+.cp-pass{border:2px solid #0d9488}.cp-big{font-size:28px;font-weight:900;color:#0d9488}
+.cp-bar{height:8px;border-radius:4px;background:#ccfbf1;overflow:hidden;margin-bottom:8px}.cp-bar i{display:block;height:100%;background:#0d9488;border-radius:4px}
+.cp-wk{display:flex;align-items:center;gap:7px;padding:4px 6px}.cp-wk>b{width:44px;font-size:13px;color:#475569;flex:none}.cp-wk.on{background:#f0fdfa;border-radius:10px}.cp-wk.on>b{color:#0d9488}
+.cp-wk.hd span{width:30px;text-align:center;font-size:11px;color:#94a3b8}.cp-wk .tg{margin-left:auto;font-size:12px;font-weight:800;color:#0d9488;width:auto!important;text-align:right}
+.cp-st{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;background:#f1f5f9;color:#cbd5e1;flex:none}
+.cp-st.ok{background:#0d9488;color:#fff}.cp-st.miss{background:#fff;border:2px dashed #fca5a5;color:#ef4444}.cp-st.now{background:#fff;border:2px solid #99f6e4;color:#99f6e4}
+.cp-tip{margin:8px 0;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:13px}.cp-tip.ok{background:#f0fdfa;border-color:#99f6e4}
+.cp-lk{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:#64748b}.cp-lk span{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cp-pill{display:inline-block;font-size:12px;font-weight:800;border-radius:20px;padding:2px 10px;background:#0d9488;color:#fff;white-space:nowrap}.cp-pill.gr{background:#e2e8f0;color:#475569}
+.cp-days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cp-day{border:1px solid #e2e8f0;border-radius:12px;padding:10px;cursor:pointer;background:#fff}.cp-day.on{border:2px solid #0d9488;background:#f0fdfa}
+.cp-pause{display:flex;align-items:center;gap:10px;background:#f0fdfa;border-color:#99f6e4;cursor:pointer}
+.cp-in{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;font-family:inherit}
+.cp-seg{display:flex;gap:8px;flex-wrap:wrap}.cp-seg span{font-size:15px;font-weight:800;padding:6px 16px;border-radius:20px;background:#f1f5f9;color:#475569;cursor:pointer}.cp-seg span.on{background:#0d9488;color:#fff}
+.cp-note{margin-top:10px;font-size:12.5px;color:#475569;background:#f8fafc;border-radius:10px;padding:8px 10px;line-height:1.7}
+.cp-qh{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.cp-map{position:relative;padding-left:2px}.cp-map:before{content:'';position:absolute;left:21px;top:20px;bottom:24px;border-left:4px dotted #99f6e4}
+.cp-n{display:flex;gap:12px;align-items:center;margin-bottom:12px;position:relative;cursor:pointer}.cp-n.cur{align-items:flex-start;cursor:default}
+.cp-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none;background:#e2e8f0;color:#94a3b8;font-size:16px;position:relative;z-index:1}
+.cp-dot.done{background:#0d9488;color:#fff;font-size:19px}.cp-dot.skip{background:#f1f5f9;color:#94a3b8;font-size:15px}.cp-dot.ing{background:#fff7ed;color:#c2410c;border:3px solid #fdba74}
+.cp-dot.cur{background:#fff;border:4px solid #0d9488;color:#0d9488;box-shadow:0 0 0 6px #ccfbf1}
+.cp-n.todo b,.cp-n.skip b{color:#64748b}.cp-n.skip b{text-decoration:line-through}
+.cp-cd{flex:1;min-width:0;background:#fff;border:2px solid #0d9488;border-radius:16px;padding:12px}
+.cp-tg{font-size:21px;font-weight:900;color:#0d9488;margin:8px 0}
+.cp-cd .ex{display:none}.cp-n .btn.pri,.cp-full .btn.pri,.cps .btn.pri,.card .btn.pri{background:#0d9488}.cp-cd .ed{margin:0 -4px}
+.cp-act{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#64748b}.cp-act span{cursor:pointer}.cp-act .red{color:#b91c1c}
+.cp-up{margin-top:6px;font-size:12.5px;font-weight:800;color:#b91c1c;background:#fef2f2;border-radius:8px;padding:4px 8px;display:inline-block}
+.cp-upp{font-size:11px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:20px;padding:1px 7px}
+.cp-ed{font-size:15px;padding:6px;opacity:.6}
+.cp-rep{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin:8px 0}
+.cp-full{position:fixed;inset:0;background:var(--bg,#f1f5f9);z-index:9000;overflow:auto}.cp-fh{position:sticky;top:0;background:#fff;display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #e2e8f0;z-index:2}.cp-fh b{font-size:18px}.cp-fh .sp{flex:1}
+.cp-x{width:32px;height:32px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cp-ta{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:13px;font-family:inherit;line-height:1.6;background:#f8fafc}
+.cp-diff{font-size:13.5px;line-height:1.9;margin:6px 0}.cp-dh{margin:10px 0 4px}.cp-mp{font-size:13.5px;padding:6px 0;border-bottom:1px solid #f1f5f9;line-height:1.7}.cp-mp select{max-width:78%;font-size:13px;padding:3px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit}
+.cp-rules{font-size:13px;line-height:1.8;margin:6px 0}.cp-vr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13.5px;border-bottom:1px solid #f1f5f9}
+.cps{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9500;display:flex;align-items:flex-end}
+.cp-swap{display:flex;flex-wrap:wrap;gap:8px}.cp-swap span{border:1px solid #cbd5e1;border-radius:20px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;background:#fff}
+.cp-eg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cp-eg label,.cp-el{font-size:12px;color:#64748b;display:block}.cp-eg input,.cp-el input{width:100%;margin-top:4px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:17px;font-family:inherit;box-sizing:border-box}.cp-el{margin-top:10px}
+.cp-tb{border-collapse:collapse;font-size:13px;margin-top:8px;white-space:nowrap}.cp-tb th{color:#64748b;font-weight:700;padding:4px 8px}.cp-tb td{padding:5px 8px;text-align:center;border-top:1px solid #f1f5f9}.cp-tb td:first-child{text-align:left}
 `;document.head.appendChild(st);})();
 
 </script>
