@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1132</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1133</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1448,13 +1448,14 @@ function cpHomeCoach(){const V=cpCur(),o=openSess(),N=cpNext(),c=cpCh(),T=today(
 function cpPickDay(){const V=cpCur(),N=cpNext();const p=localStorage.getItem('cp_pick');return(p&&V.days.find(d=>d.name===p))||(N&&N.d);}
 (function(){const _h=vHome;vHome=function(){const r=_h.apply(this,arguments);try{
   const app=$('app');const c=cpCh();
-  if(cpMode()==='coach'){app.innerHTML=cpToggle()+cpHomeCoach();const d=cpPickDay(),o=openSess();
+  if(cpMode()==='coach'){app.innerHTML=cpToggle()+'<div data-cp>'+cpHomeCoach()+'</div>';const d=cpPickDay(),o=openSess();
     bar(o?`<button class="btn pri" style="background:#0d9488" onclick="go('sess','${o.id}')">▶ 繼續${o.prog?'任務':'訓練'}</button>`:d?`<button class="btn pri" style="background:#0d9488" onclick="cpStart('${esc(d.name)}')">▶ 開始 ${esc(d.name)}（${d.items.length} 關）</button>`:'');}
   else{let pre=cpToggle();if(c){const S=cpStamps(c),W=Math.max(1,Math.min(c.weeks,cpWeekOf(c,today()))),V=cpCur(),got=Object.values(S).reduce((a,s)=>a+s.size,0),left=V?V.days.filter(d=>!(S[W]&&S[W].has(d.name))).length:0;
       pre+=`<div class="card cp-pause" onclick="cpSetMode('coach')"><span style="font-size:24px">⏸</span><div style="flex:1"><b>${c.weeks} 週挑戰暫停中</b><div class=mu>第 ${W} 週・已蓋 ${got}/${c.weeks*(V?V.days.length:4)} 章${left?`・這週還差 ${left} 練`:''}</div></div><span class="cp-pill">回來 ›</span></div>`;}
     app.insertAdjacentHTML('afterbegin',pre);}
 }catch(e){console.warn('cp home',e);}return r;};})();
-(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'&&cpMode()==='coach'){const app=$('app'),m=app&&app.querySelector('.cp-mode');if(m){let e=m.previousElementSibling;while(e){const p=e.previousElementSibling;if(!e.matches('.phn,.abc,.rpnag'))e.remove();e=p;}}}}catch(e){console.warn('cp home2',e);}return r;};})();
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'){const app=$('app'),m=app&&app.querySelector('.cp-mode');if(m){const ps=app.querySelector('.cp-pause');if(ps)app.prepend(ps);app.prepend(m);}}}catch(e){console.warn('cp top',e);}return r;};})();
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'&&cpMode()==='coach'){const app=$('app');if(app&&app.querySelector('.cp-mode'))[...app.children].forEach(e=>{if(!e.matches('.cp-mode,.cp-pause,.phn,.abc,.rpnag')&&!e.hasAttribute('data-cp'))e.remove();});}}catch(e){console.warn('cp home2',e);}return r;};})();
 function cpStart(name){const V=cpCur();const d=V&&V.days.find(x=>x.name===name);if(!d)return;
   const o=openSess();if(o&&!confirm('還有一場訓練沒按「練完了」，要另外開始新的任務嗎？'))return go('sess',o.id);
   const gs=[...new Set(d.items.filter(it=>!it.cardio&&it.ex&&db.ex[it.ex]).map(it=>db.ex[it.ex].g))];
