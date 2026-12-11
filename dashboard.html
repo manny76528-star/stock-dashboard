@@ -1313,6 +1313,29 @@ body.privacy .v64-r{grid-template-columns:14px 1fr auto}
 .v65-mn{font-style:normal;font-size:11.5px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;padding:1px 8px}
 .v65-pay{font-size:12px;font-weight:800;color:#2563eb;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap}
 .v65-pay:hover{background:#dbeafe}
+.v67-ax{position:relative;height:22px}.v67-ax span{position:absolute;transform:translateX(-50%);font-size:13.5px;font-weight:700;color:#334155;white-space:nowrap}.v67-ax span.cur{color:#f97316;font-weight:800}
+.v67-g{position:absolute;top:-2px;bottom:-2px;border-left:1px solid #e2e8f0}
+.v67-st{position:absolute;top:6px;height:18px}.v67-st i{position:absolute;top:0;bottom:0;box-sizing:border-box}
+.v68-m0{background:#fff;border-radius:18px;width:min(820px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.v68-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #eef2f7;position:sticky;top:0;background:#fff;z-index:2;flex-wrap:wrap}
+.v68-tabs{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.v68-tab{font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:20px;background:#f1f5f9;color:#475569;cursor:pointer}.v68-tab.on{background:#1e293b;color:#fff}
+.v68-x{width:30px;height:30px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.v68-ks{display:flex;gap:10px;padding:14px 20px 4px;flex-wrap:wrap}.v68-k{flex:1;min-width:120px;background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:10px 14px}.v68-k b{font-size:19px}
+.v68-row{display:grid;grid-template-columns:70px 110px 110px minmax(0,1fr) 80px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px}
+.v68-hd{font-size:12px;color:#64748b;font-weight:700;border-bottom:1px solid #e2e8f0;position:sticky;top:62px;background:#fff}
+.v68-bar{position:relative;height:18px}.v68-bar i{position:absolute;top:2px;height:14px;border-radius:4px}.v68-bar .z{left:50%;top:-4px;bottom:-4px;height:auto;border-left:1px solid #cbd5e1;border-radius:0}
+.v68-bar .up{left:50%;background:#fca5a5}.v68-bar .dn{right:50%;background:#86efac}
+.v68-more{text-align:center;padding:10px;color:#2563eb;font-weight:800;font-size:13px;cursor:pointer}
+.v68-empty{text-align:center;color:#64748b;padding:30px 10px;font-size:13.5px}
+body.privacy .v68-m{visibility:hidden}
+.v68-pb{display:flex;align-items:stretch;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff;min-width:180px;cursor:pointer}
+.v68-pb.m{min-width:220px;border-color:#c7d2fe}.v68-pb:hover{border-color:#94a3b8}
+.v68-pb .sp{width:9px;flex:none}.v68-pb .bd{padding:6px 10px 6px 12px;flex:1}
+.v68-pb .t{display:flex;align-items:center;gap:6px}.v68-pb .t b{font-size:13px;color:#0f172a}.v68-pb .t em{font-style:normal;font-size:11px;color:#64748b;border:1px solid #e2e8f0;border-radius:4px;padding:0 5px;white-space:nowrap}
+.v68-pb .v{display:flex;align-items:baseline;gap:6px;margin-top:1px}.v68-pb .v span{font-size:11px;color:#94a3b8}.v68-pb .v b{font-size:18px;color:#0f172a}.v68-pb.m .v b{font-size:19px}
+.v68-pb .st{align-self:center;margin-right:10px;width:30px;height:30px;border-radius:50%;border:2px solid #dc2626;color:#dc2626;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:.3;flex:none}
+.v68-pb.m .st{opacity:1}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22186,7 +22209,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v65';
+const DASH_VER='v68';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22261,7 +22284,7 @@ function fqbPctSet(p1){p1=Math.max(0,Math.min(100,+p1||0));_fqbPct=[p1,100-p1];f
 (function(){const _u=updateFqbTotal;updateFqbTotal=function(){const r=_u.apply(this,arguments);if(document.getElementById('fqb-pctrow'))fqbPctApply();return r;};})();
 // 版本號（左下角）
 (function(){function put(){const host=document.querySelector('.db-sidebar-footer')||document.querySelector('.db-sidebar');if(!host||document.getElementById('dash-ver'))return;
-  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/09</div>`);}
+  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/11</div>`);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500);})();
 
 // ══ v38（2026/11/11）：① 研究報告「匯入用摘要」指令一鍵複製  ② 琁＆軒買入前確認比例 ══
@@ -23603,8 +23626,15 @@ v53Svg=function(R){
   s+=`<path d="${p}" fill="none" stroke="${_V54C.line}" stroke-width="2.2" stroke-linejoin="miter"/>`;
   // y 軸刻度（靠左、壓在圖上）
   const span=mx-mn,raw=span/3,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw)||raw;
-  const yl=[];for(let v=Math.ceil(mn/st)*st;v<=mx*0.9;v+=st){const y=Y(v);yl.push({x:L,y:y-9,w:50,h:18});s+=`<line x1="${L}" x2="${L+7}" y1="${f1(y)}" y2="${f1(y)}" stroke="#8b94a1"/><text x="${L+10}" y="${f1(y+4.5)}" font-size="13" fill="#7b8491">${Math.abs(v)<1e-6?'0':(v/10000).toFixed(Math.abs(v)%10000?1:0)+'萬'}</text>`;}
-  if(safe>0){const y=Y(safe);s+=`<line x1="${L}" x2="${RR}" y1="${f1(y)}" y2="${f1(y)}" stroke="#4b5360" stroke-dasharray="6 4" stroke-width="1.2"/><text x="${L+2}" y="${f1(y-7)}" font-size="13.5" fill="#2d3540" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">安全水位 ${_b6m(safe)}</text>`;}
+  const yl=[],ylS=[];for(let v=Math.ceil(mn/st)*st;v<=mx*0.9;v+=st){const y=Y(v);yl.push({x:L,y:y-9,w:50,h:18});ylS.push({y,h:`<line x1="${L}" x2="${L+7}" y1="${f1(y)}" y2="${f1(y)}" stroke="#8b94a1"/><text x="${L+10}" y="${f1(y+4.5)}" font-size="13" fill="#7b8491">${Math.abs(v)<1e-6?'0':(v/10000).toFixed(Math.abs(v)%10000?1:0)+'萬'}</text>`});}
+  const _tyy=Y(V[0]),_tnm=((db.cashAccounts||[]).find(q=>q.id===lbId)||{}).bank||'',_tl1='今天'+(_tnm?'・'+_tnm:''),_tw=Math.max(_v53tw(_tl1,12)+24,_v53tw(_v53m(V[0]),20)+26),_th=50;
+  const _xr=L-2+_tw+10;let _mnY=_tyy,_mxY=_tyy;for(let i=0;i<V.length&&X(i)<=_xr;i++){_mnY=Math.min(_mnY,Y(V[i]));_mxY=Math.max(_mxY,Y(V[i]));}
+  const _ylHit=y=>ylS.some(q=>q.y+9>y&&q.y-9<y+_th);
+  const _cs=[_mnY-14-_th,_mnY-14-_th-26,_mnY-14-_th-52,_mxY+14,_mxY+40].filter(y=>y>=T-4&&y+_th<=B-6);
+  const _ty0=_cs.find(y=>!_ylHit(y))??_cs[0]??Math.max(T-4,_tyy-64),_tup=_ty0<_tyy,TB={x:L-2,y:_ty0,w:_tw,h:_th};
+  ylS.forEach(q=>{if(q.y+9>TB.y-2&&q.y-9<TB.y+TB.h+2)return;if(Math.abs(q.y-_tyy)<12)return;s+=q.h;});
+  const SX=safe>0&&Y(safe)>TB.y-26&&Y(safe)<TB.y+TB.h+30?L+_tw+12:L+2;const _sdn=safe>0&&Math.abs(Y(safe)-_tyy)<20,SX2=_sdn?Math.max(SX,L+16):SX;
+  if(safe>0){const y=Y(safe);s+=`<line x1="${L}" x2="${RR}" y1="${f1(y)}" y2="${f1(y)}" stroke="#4b5360" stroke-dasharray="6 4" stroke-width="1.2"/><text x="${SX2}" y="${f1(y+(_sdn?18:-7))}" font-size="13.5" fill="#2d3540" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">安全水位 ${_b6m(safe)}</text>`;}
   if(mn<0)s+=`<line x1="${L}" x2="${RR}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" stroke="#d63031" stroke-width="1.2"/>`;
   // 標籤資料
   const idx={};S.forEach((q,i)=>idx[q.date]=i);
@@ -23614,12 +23644,12 @@ v53Svg=function(R){
   const keep=new Set([...A].sort((a,b)=>(b.min?3:b.big?2:0)-(a.min?3:a.big?2:0)||b.amt-a.amt).slice(0,11));
   const dots=A.filter(a=>!keep.has(a));A=A.filter(a=>keep.has(a)).sort((a,b)=>a.i-b.i);
   const boxes=[];
-  const ty=Y(V[0]);boxes.push({x:L,y:ty-46,w:86,h:54},...yl,{x:RR-205,y:0,w:205,h:40});
-  if(safe>0)boxes.push({x:L,y:Y(safe)-24,w:_v53tw('安全水位 '+_b6m(safe),13.5)+8,h:20});
+  const ty=Y(V[0]);boxes.push(TB,{x:L,y:ty-10,w:20,h:20},...yl,{x:RR-205,y:0,w:205,h:40});
+  if(safe>0)boxes.push({x:SX2-2,y:Y(safe)+(_sdn?2:-24),w:_v53tw('安全水位 '+_b6m(safe),13.5)+8,h:20});
   const hit=b=>boxes.some(o=>b.x<o.x+o.w+6&&b.x+b.w+6>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y);
   const PL=[];
   A.forEach(a=>boxes.push({x:X(a.i)-8,y:Y(V[a.i])-8,w:16,h:16}));
-  A.forEach(a=>{const px=X(a.i),py=Y(V[a.i]),dl=`${_b6md(a.d)} (${_v53wd(a.d)})`,pw=_v53tw(a.t,14)+22,w=Math.max(_v53tw(dl,13.5)+4,pw),h=46;
+  A.forEach(a=>{const px=X(a.i),py=Y(V[a.i]),dl=(window._v66Lbl&&_v66Lbl(a,V[a.i],A))||`${_b6md(a.d)} (${_v53wd(a.d)})`,pw=_v53tw(a.t,14)+22,w=Math.max(_v53tw(dl,13.5)+4,pw),h=46;
     const mk=(yy,sh=0)=>({x:Math.max(L+2,Math.min(RR-w-2,px-w/2+sh)),y:yy,w,h});
     const up=[py-18-h,py-18-h-52,py-18-h-104],dn=[py+16,py+16+52,py+16+104];
     const order=(a.c===_V54C.in?[up[0],dn[0],up[1],dn[1],up[2],dn[2]]:(py-T>h+40?[up[0],dn[0],dn[1],up[1],dn[2],up[2]]:[dn[0],up[0],dn[1],up[1],dn[2],up[2]]));
@@ -23628,8 +23658,8 @@ v53Svg=function(R){
   PL.forEach(({a,b,px,py})=>{const ab=b.y<py,ex=Math.max(b.x+10,Math.min(b.x+b.w-10,px));
     s+=`<path d="M${f1(px)},${f1(py)} L${f1(ex)},${f1(ab?b.y+b.h+1:b.y-1)}" stroke="${a.c}" stroke-dasharray="1.5 3" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;});
   dots.forEach(a=>{s+=`<circle cx="${f1(X(a.i))}" cy="${f1(Y(V[a.i]))}" r="3.4" fill="${a.c}" stroke="#2b2f36" stroke-width=".8"><title>${_b6md(a.d)} ${_ae(a.nm)} ${a.t}</title></circle>`;});
-  s+=`<text x="${f1(X(0)+2)}" y="${f1(ty-28)}" font-size="13.5" fill="#2d3540">今天</text><text x="${f1(X(0)+2)}" y="${f1(ty-11)}" font-size="13.5" fill="#2d3540">${_v53m(V[0])}</text>`;
-  s+=`<line x1="${f1(X(0)+3)}" x2="${f1(X(0)+3)}" y1="${f1(ty-8)}" y2="${f1(ty-6)}" stroke="#2d3540" stroke-dasharray="1 2"/><circle cx="${f1(X(0)+3)}" cy="${f1(ty)}" r="6" fill="${_V54C.line}" stroke="#23324a" stroke-width="1.3"/>`;
+  s+=`<g class="v68-today"><rect x="${f1(TB.x)}" y="${f1(TB.y)}" width="${f1(TB.w)}" height="${TB.h}" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="${f1(TB.x+12)}" y="${f1(TB.y+18)}" font-size="12" font-weight="700" fill="#2563eb">${_ae(_tl1)}</text><text x="${f1(TB.x+12)}" y="${f1(TB.y+41)}" font-size="20" font-weight="800" fill="#0f172a">${_v53m(V[0])}</text><path d="M${f1(X(0)+3)},${f1(_tup?TB.y+TB.h:TB.y)} L${f1(X(0)+3)},${f1(_tup?ty-7:ty+7)}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="2 3" stroke-linecap="round"/></g>`;
+  s+=`<circle cx="${f1(X(0)+3)}" cy="${f1(ty)}" r="6" fill="${_V54C.line}" stroke="#23324a" stroke-width="1.3"/>`;
   PL.forEach(({a,px,py})=>{s+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="${a.c}" stroke="#2b2f36" stroke-width="1.3"/>`;});
   PL.forEach(({a,b,dl,pw})=>{const cx=b.x+b.w/2;
     s+=`<g><title>${_ae(a.nm)}</title><text x="${f1(cx)}" y="${f1(b.y+15)}" font-size="13.5" fill="#1f2630" text-anchor="middle" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">${dl}</text>
@@ -23986,6 +24016,147 @@ function v65Pay(id){const f=(db.flexLoans||[]).find(x=>x.id===id);if(!f||!f.acc)
 (function(){const _r=renderAssetsPro;renderAssetsPro=function(){try{v65Accrue();}catch(e){}return _r.apply(this,arguments);};})();
 // 總覽頁「總負債」字樣跟著改名
 (function(){const _d=v53Debt;v53Debt=function(){const r=_d.apply(this,arguments);try{const b=document.getElementById('v53-debt');if(b)b.querySelectorAll('b,span,div').forEach(e=>{if(e.children.length===0&&/負債/.test(e.textContent))e.textContent=e.textContent.replace('總負債','借貸總額').replace('負債','借貸');});}catch(e){}return r;};})();
+
+// ══ v66（2026/12/10）
+//   1. 現金跑道：安全水位文字跟「今天」靠太近時自動往右移（改在 v54a 的 SX）
+//   2. 現金跑道 E2：最後一個標籤加「・剩 $X」
+//   3. 總覽「還款時間軸」改 T1 時間尺（真實年份、紫色＝走過的時間、🏁＝還清日）
+//   4. 信貸時間軸：點一筆＝打開集點卡（✏️ 管理模式才是編輯）
+// ══════════════════════════════════════════════════════════════
+window._v66Lbl=(a,v,A)=>a===A[A.length-1]?`${_b6md(a.d)} (${_v53wd(a.d)}) 剩 ${_v53m(v)}`:'';
+
+function _v66Left(m){m=Math.max(0,m);const y=Math.floor(m/12),mm=m%12;return(y?y+' 年':'')+(mm?(y?' ':'')+mm+' 個月':(y?'':'不到 1 個月'));}
+function v66TL(){
+  const R=cashRunway(),I=R.I,T=_twToday(),tn=_v65Ym(T);
+  const ends=I.loans.map(l=>({l,e:_cfLoanEnd(l)})).filter(x=>x.e).map(x=>({...x,t:_v65Ym(x.e.ym),s:_v65Ym(x.l.start||x.l.startDate||x.l.date)})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);
+  if(!ends.length)return null;
+  const ss=ends.map(x=>x.s).filter(v=>v!=null);const st=ss.length?Math.min(...ss):tn;
+  const a=Math.floor(Math.min(st,tn)/12)*12,b=(Math.floor(ends[ends.length-1].t/12)+1)*12;
+  const W=1260,L=24,RR=W-24,X=v=>L+(v-a)/(b-a)*(RR-L),y0=112,f=v=>v.toFixed(1);
+  let s=`<svg viewBox="0 0 ${W} 196" width="100%" class="v66-tl">`;
+  const yStep=(b-a)/12>16?2:1;
+  for(let y=a/12;y<=b/12;y++){const x=X(y*12),cur=y===Math.floor(tn/12);s+=`<line x1="${f(x)}" x2="${f(x)}" y1="${y0+10}" y2="${y0+20}" stroke="#94a3b8"/>`;
+    if((y-a/12)%yStep===0)s+=`<text x="${f(x)}" y="${y0+37}" font-size="13.5" font-weight="${cur?800:600}" fill="${cur?'#f97316':'#475569'}" text-anchor="middle">${y}</text>`;
+    for(let q=3;q<12;q+=3){const xq=X(y*12+q);if(xq<RR)s+=`<line x1="${f(xq)}" x2="${f(xq)}" y1="${y0+10}" y2="${y0+14}" stroke="#cbd5e1"/>`;}}
+  s+=`<rect x="${L}" y="${y0-6}" width="${RR-L}" height="12" rx="6" fill="#ede9fe"/><rect x="${f(X(st))}" y="${y0-6}" width="${f(Math.max(0,X(tn)-X(st)))}" height="12" rx="6" fill="#8b5cf6"/>`;
+  if(tn>st)s+=`<text x="${f((X(st)+X(tn))/2)}" y="${y0+58}" font-size="12.5" fill="#7c3aed" text-anchor="middle">已經走了 ${_v66Left(tn-st)}</text>`;
+  s+=`<text x="${f((X(tn)+RR)/2)}" y="${y0+58}" font-size="12.5" fill="#475569" text-anchor="middle">還有 ${_v66Left(ends[ends.length-1].t-tn)} 全部還清</text>`;
+  let prevX=-1e9,lane=0;
+  ends.forEach(x=>{const px=X(x.t);lane=px-prevX<150?(lane+1)%2:0;prevX=px;const ly=lane?52:18;
+    s+=`<g style="cursor:pointer" onclick="_v53Go('loan','b6-debt')"><title>${_ae(x.l.bank||'信貸')} ${x.e.ym} 還清，之後每月多 ${_b6m(x.l.monthly||0)}</title><line x1="${f(px)}" x2="${f(px)}" y1="${ly+24}" y2="${y0-7}" stroke="#a78bfa" stroke-dasharray="2 3"/><circle cx="${f(px)}" cy="${y0}" r="7" fill="#fff" stroke="#7c3aed" stroke-width="2.5"/>
+     <text x="${f(px)}" y="${ly}" font-size="13" font-weight="700" fill="#1e293b" text-anchor="middle">🏁 ${x.e.ym} ${_ae(x.l.bank||'信貸')}</text><text x="${f(px)}" y="${ly+17}" font-size="12" fill="#dc2626" text-anchor="middle">每月 +${Math.round(x.l.monthly||0).toLocaleString()}</text></g>`;});
+  s+=`<path d="M${f(X(tn))},${y0-10} l-7,-12 h14 z" fill="#f97316"/><text x="${f(X(tn))}" y="${y0-26}" font-size="12.5" font-weight="800" fill="#f97316" text-anchor="middle">今天</text>`;
+  const fl=(db.flexLoans||[]).filter(f=>!f.settled).length;
+  return`<div class="v15-card" id="v66-tlc" style="margin-top:14px"><div class="v53-ct">🗓 還款時間軸<span class="v15-sub">紫色＝已經走過的時間・🏁＝哪天還清・還清一筆每月就多一筆錢${fl?'・不限用途沒有到期日':''}</span><span class="v15-lk" style="margin-left:auto" onclick="_v53Go('loan','b6-debt')">📉 信貸還款走勢 ›</span></div>${s}</svg></div>`;
+}
+(function(){const _d=v53Debt;v53Debt=function(){const r=_d.apply(this,arguments);try{const box=document.getElementById('v53-debt');const old=box&&box.querySelector('.v53-tline');const h=old&&v66TL();if(h)old.closest('.v15-card').outerHTML=h;}catch(e){console.warn('v66 tl',e);}return r;};})();
+
+// 信貸時間軸：點一筆→集點卡；管理模式→編輯
+function v66LoanClick(id,ev){if(typeof _v23Manage!=='undefined'&&_v23Manage)return editLoan(id);try{v19Show(id,ev);}catch(e){editLoan(id);}}
+(function(){const _a=v65LoanApply;v65LoanApply=function(){const r=_a.apply(this,arguments);try{
+  document.querySelectorAll('#v53-loan-list .v65-tl [onclick^="editLoan("]').forEach(el=>{const id=(el.getAttribute('onclick').match(/editLoan\('([^']+)'/)||[])[1];if(!id)return;el.removeAttribute('onclick');el.onclick=e=>v66LoanClick(id,e);el.title='點一下看集點卡（✏️ 管理模式可以編輯）';});
+  const n=document.querySelector('#v53-loan-list .v65-on + .v15-sub, #v53-loan-list .v65-on .v65-tl + .v15-sub');if(n)n.textContent='深色＝已還的部分・淺色＝還要繳的・照「誰先還清」排・點一筆看集點卡';
+}catch(e){console.warn('v66 click',e);}return r;};})();
+
+// ══ v67（2026/12/10）信貸時間軸 S2：進度條變集點條（一年一段、一段 12 格、一格＝一個月）
+//   實心＝已還（蓋章）・橘框＝下一格・淺色＝還沒到；年份字大一號、深色，今年橘色
+//   點一筆＝集點卡（✏️ 管理模式＝編輯），跟 v66 一樣
+// ══════════════════════════════════════════════════════════════
+function v67LoanTL(){
+  const R=cashRunway(),T=_twToday(),tn=_v65Ym(T);
+  const loans=R.I.loans.slice().sort((a,b)=>(parseInt(a.deductDay)||0)-(parseInt(b.deductDay)||0));
+  if(!loans.length)return'';
+  const short=new Map((R.loanShort||[]).map(e=>[e.loan,e]));
+  const D=loans.map((l,i)=>{let c=null;try{c=v19Card(l);}catch(e){}const rem=calcLoanRemain(l),e=_cfLoanEnd(l),nm=String(l.bank||'信貸');
+    let s=c?c.sy*12+c.sm-1:_v65Ym(l.start||l.startDate||l.date),en=c?s+c.tot:(e?_v65Ym(e.ym):null);
+    if(s==null&&en!=null&&l.monthly&&l.amount)s=en-Math.round(l.amount/l.monthly);if(s==null)s=tn;if(en==null)en=tn;
+    const p=l.amount?Math.max(0,Math.min(100,(1-rem/l.amount)*100)):0;
+    return{l,c,nm,mk:(nm.match(/(\d+)\s*$/)||[])[1]||nm.charAt(0),col:V65_LC[i%V65_LC.length],rem,p,s,en,end:e?e.ym:'',mo:Math.round(l.monthly||0),paid:c?c.paid:0,tot:c?c.tot:0,bad:short.get(l)};});
+  const t0=Math.min(tn,...D.map(x=>x.s)),t1=Math.max(tn,...D.map(x=>x.en));
+  const y0=Math.floor(t0/12),y1=Math.floor(t1/12)+1,a=y0*12,b=y1*12,pc=v=>((v-a)/(b-a)*100).toFixed(3);
+  const yrs=[];for(let y=y0;y<=y1;y++)yrs.push(y);const cy=Math.floor(tn/12),step=yrs.length>14?2:1;
+  const order=D.slice().sort((p,q)=>p.en-q.en);
+  const grid=yrs.map(y=>`<i class="v67-g" style="left:${pc(y*12)}%"></i>`).join('');
+  const axis=`<div class="v67-ax">${yrs.filter((y,k)=>k%step===0).map(y=>`<span class="${y===cy?'cur':''}" style="left:${pc(y*12)}%">${y}</span>`).join('')}</div>`;
+  const bar=x=>{const c0=x.col[0],c1=x.col[1],L=pc(x.s),W=pc(x.en)-pc(x.s);
+    if(!x.tot){return`<div class="v65-bar" style="left:${L}%;width:${Math.max(.8,W)}%;background:${c1};border-color:${c0}55"><i style="width:${x.p.toFixed(1)}%;background:${c0}"></i></div>`;}
+    let h='';for(let k=0;k<x.tot;k++){const m=(x.s+k)%12,first=k===0||m===0,last=k===x.tot-1||m===11;
+      const st=k<x.paid?`background:${c0}`:k===x.paid?`background:#fff;border:2px solid #f97316;z-index:2`:`background:${c1};border:1px solid ${c0}55`;
+      h+=`<i style="left:calc(${(k*100/x.tot).toFixed(3)}% + ${first?3:0}px);width:calc(${(100/x.tot).toFixed(3)}% - ${first?4:1}px);border-radius:${first&&last?'5px':first?'5px 2px 2px 5px':last?'2px 5px 5px 2px':'2px'};${st}"></i>`;}
+    return`<div class="v67-st" style="left:${L}%;width:${W}%">${h}</div>`;};
+  const ck=id=>`onclick="v66LoanClick('${id}',event)" title="點一下看集點卡（✏️ 管理模式可以編輯）"`;
+  return`<div class="v65-tl v67-tl">
+    <div></div>${axis}<div class="v15-sub" style="text-align:right">集點・每月・還清</div>
+    ${order.map((x,k)=>`
+    <div class="v65-nm" ${ck(x.l.id)}><span class="v15-bd" style="background:${x.col[1]};color:${x.col[0]};border-color:${x.col[0]}44">${_ae(x.mk)}</span><div><b>${_ae(x.nm)}</b><div class="v15-sub">${x.l.rate||0}%・剩 ${_b6m(x.rem)}</div></div></div>
+    <div class="v65-tr" ${ck(x.l.id)}>${grid}${bar(x)}
+      ${k===0&&order.length>1?`<span class="v65-1st" style="left:calc(${pc(x.en)}% + 6px);color:${x.col[0]}">🏁 最先還清</span>`:''}
+      <i class="v65-now" style="left:${pc(tn)}%;z-index:3"></i></div>
+    <div class="v65-rt" ${ck(x.l.id)}>${x.tot?`<b style="font-size:13px;color:${x.col[0]}">🎫 ${x.paid}/${x.tot} 格</b>`:''}<div class="v15-sub"><b class="v15-mono" style="color:#15803d">−${x.mo.toLocaleString()}</b>・${x.end?x.end+' 清':'—'}</div>${x.bad?`<div class="v15-sub" style="color:#b91c1c;font-weight:800">🚨 ${_b6md(x.bad.date)} 差 ${_b6m(x.bad.after)}</div>`:''}</div>`).join('')}
+    <div></div><div class="v65-ax" style="height:16px"><span class="v65-tn" style="left:${pc(tn)}%">今天</span></div><div></div>
+  </div><div class="v15-sub" style="margin-top:4px">一格＝一個月的還款・一年一段・實心＝已蓋章・橘框＝下一格・點一筆看集點卡</div>`;
+}
+(function(){const _a=v65LoanApply;v65LoanApply=function(){const r=_a.apply(this,arguments);try{const box=document.querySelector('#v53-loan-list #v15-loans .v15-list');if(box){const h=v67LoanTL();if(h){box.innerHTML=h;box.classList.add('v65-on');}}}catch(e){console.warn('v67 loan',e);}return r;};})();
+
+// ══ v68（2026/12/11）
+//   1. ⚙️ 基金設定 → 📊 每週報酬表（R2：每個週五的本金／損益／報酬率＋賺賠長條，可切單一檔）
+//   2. 現金跑道帳戶列 A2：存摺風（左色條・帳戶種類・餘額・主要章）
+//   3. 現金跑道「今天」D3：白底藍框對話框（在 v54a 裡），其他標籤會避開它
+// ══════════════════════════════════════════════════════════════
+
+// ── 1 每週報酬表 ──
+let _v68F='all',_v68N=26;
+function _v68Funds(){return (db.settings?.fundDeductions||[]).filter(f=>(db.fundDeductionLogs||[]).some(x=>x.fundId===f.id));}
+function _v68Nm(f){return String(f.name||'基金').replace(/基金$/,'');}
+function v68Rows(){
+  const all=_v68Funds(),sel=_v68F==='all'?all:all.filter(f=>f.id===_v68F);if(!sel.length)return[];
+  const logs=(db.fundDeductionLogs||[]).filter(x=>sel.some(f=>f.id===x.fundId)).sort((a,b)=>a.date.localeCompare(b.date));if(!logs.length)return[];
+  const T=_twToday();let d=_v18Fri(logs[0].date);const out=[];
+  while(d<=T){const v=v45FundsVal(sel,d);if(v.inv>0)out.push({d,inv:v.inv,mv:v.mv,ok:v.ok,g:v.mv-v.inv,p:v.inv?(v.mv/v.inv-1)*100:0,nd:v.nd});d=_addDays(d,7);}
+  return out;
+}
+function _v68Sg(v){return(v>=0?'+':'−')+_b6m(Math.abs(Math.round(v)));}
+function _v68Pc(v){return(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';}
+function _v68C(v){return v>=0?'#dc2626':'#16a34a';}
+function v68PerfShow(){
+  let bg=document.getElementById('v68-bg');if(!bg){bg=document.createElement('div');bg.id='v68-bg';document.body.appendChild(bg);}
+  bg.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9100;display:flex;align-items:center;justify-content:center;padding:16px';
+  bg.onclick=e=>{if(e.target===bg)bg.style.display='none';};
+  const all=_v68Funds();if(_v68F!=='all'&&!all.some(f=>f.id===_v68F))_v68F='all';
+  const D=v68Rows(),OK=D.filter(x=>x.ok),R=D.slice().reverse();
+  const tabs=[['all','全部'],...all.map(f=>[f.id,_v68Nm(f)])].map(([id,t])=>`<span class="v68-tab${_v68F===id?' on':''}" onclick="_v68F='${id}';_v68N=26;v68PerfShow()">${_ae(t)}</span>`).join('');
+  let sum='',body='';
+  if(!D.length){body=`<div class="v68-empty">📭 還沒有扣款紀錄</div>`;}
+  else{
+    if(OK.length){const a=OK[OK.length-1],b=OK[OK.length-2],mx=OK.reduce((m,x)=>x.p>m.p?x:m,OK[0]),mn=OK.reduce((m,x)=>x.p<m.p?x:m,OK[0]);
+      const k=(l,v,s,c,m)=>`<div class="v68-k"><div class="v15-sub">${l}</div><b class="v15-mono${m?' v68-m':''}" style="color:${c||'#0f172a'}">${v}</b><div class="v15-sub">${s||''}</div></div>`;
+      sum=`<div class="v68-ks">${k('本金（投入）',_b6m(a.inv),_b6md(a.d)+' 週五','',1)}${k('市值',_b6m(a.mv),a.nd?_b6md(a.nd)+' 淨值':'','',1)}${k('損益',_v68Sg(a.g),'',_v68C(a.g),1)}${k('報酬率',_v68Pc(a.p),b?`比上週 ${(a.p-b.p>=0?'+':'−')+Math.abs(a.p-b.p).toFixed(2)} 點`:'',_v68C(a.p))}${k('最高／最低',_v68Pc(mx.p),`${_b6md(mx.d)}・最低 ${_v68Pc(mn.p)}`)}</div>`;}
+    else sum=`<div class="v68-empty" style="padding:14px">📭 還沒抓到基金淨值，先只列本金。雲端每天會自動抓，抓到之後就會算出損益和報酬率</div>`;
+    const M=Math.max(.01,...R.slice(0,_v68N).filter(x=>x.ok).map(x=>Math.abs(x.p)));
+    body=`<div class="v68-row v68-hd"><span>週五</span><span style="text-align:right">本金</span><span style="text-align:right">損益</span><span style="text-align:center">◀ 賠　｜　賺 ▶</span><span style="text-align:right">報酬率</span></div>`+
+      R.slice(0,_v68N).map(x=>{const w=x.ok?Math.abs(x.p)/M*50:0;return`<div class="v68-row" title="${x.ok?`市值 ${_b6m(x.mv)}${x.nd?'・'+x.nd+' 淨值':''}`:'這週還沒有淨值'}"><b>${_b6md(x.d)}</b><span class="v15-mono v68-m" style="text-align:right">${_b6m(x.inv)}</span>
+        <b class="v15-mono v68-m" style="text-align:right;color:${x.ok?_v68C(x.g):'#94a3b8'}">${x.ok?_v68Sg(x.g):'—'}</b>
+        <div class="v68-bar"><i class="z"></i>${x.ok?`<i class="${x.p>=0?'up':'dn'}" style="width:${w.toFixed(1)}%"></i>`:''}</div>
+        <b style="text-align:right;color:${x.ok?_v68C(x.p):'#94a3b8'}">${x.ok?_v68Pc(x.p):'—'}</b></div>`;}).join('')+
+      (R.length>_v68N?`<div class="v68-more" onclick="_v68N+=26;v68PerfShow()">看更早的 ▾（還有 ${R.length-_v68N} 週）</div>`:'');}
+  bg.innerHTML=`<div class="v68-m0"><div class="v68-h"><b style="font-size:18px">📊 每週報酬</b><span class="v15-sub">每個週五・長條往右＝賺、往左＝賠</span><span class="v68-tabs">${tabs}</span><span class="v68-x" onclick="document.getElementById('v68-bg').style.display='none'">✕</span></div>${sum}<div style="padding:8px 20px 16px">${body}</div></div>`;
+}
+(function(){const _m=b8FundMenu;b8FundMenu=function(){const r=_m.apply(this,arguments);try{
+  const bg=document.getElementById('b8-ft-bg');const btns=bg.querySelectorAll('button[onclick]');const last=btns[btns.length-1];if(!last||bg.querySelector('.v68-opt'))return r;
+  const b=last.cloneNode(true);b.classList.add('v68-opt');b.setAttribute('onclick',"document.getElementById('b8-ft-bg').style.display='none';v68PerfShow()");
+  const sp=b.querySelector('span');if(sp)sp.textContent='📊';const t=b.querySelector('b');if(t)t.textContent='每週報酬表';const d=t&&t.nextElementSibling;if(d)d.textContent='每個週五的本金、損益、報酬率';
+  last.after(b);}catch(e){console.warn('v68 menu',e);}return r;};})();
+
+// ── 2 帳戶列 A2 存摺風 ──
+const V68_TH=[['#3b5bdb','#edf2ff'],['#b45309','#fffbeb'],['#7c3aed','#f5f3ff'],['#0e7490','#ecfeff'],['#be185d','#fdf2f8']];
+function _v68Ty(a,m){const n=String(a.bank||a.name||'');return /券|證/.test(n)?'證券交割':/期貨/.test(n)?'期貨保證金':m?'活存・扣款帳戶':'活存';}
+(function(){const _p=v54AccPlace;v54AccPlace=function(d,R){const r=_p.apply(this,arguments);try{
+  if(_v54AccMode!=='B')return r;const S=d.querySelector('#v53-acc.v54-strip');if(!S)return r;
+  const accs=db.cashAccounts||[],lbA=R.lb,rows=[...(lbA?[lbA]:[]),...accs.filter(a=>a!==lbA)];
+  const chips=[...S.querySelectorAll('.v54-ch')];if(chips.length!==rows.length)return r;
+  chips.forEach((c,i)=>{const a=rows[i],m=a===lbA,t=V68_TH[i%V68_TH.length];
+    c.className='v68-pb'+(m?' m':'');c.innerHTML=`<i class="sp" style="background:${t[0]}"></i><div class="bd"><div class="t"><b>${_ae(a.bank||a.name||'帳戶')}</b><em>${_v68Ty(a,m)}</em></div><div class="v"><span>餘額</span><b class="v15-mono">${_v53m(_b6Bal(a))}</b></div></div><span class="st">${m?'主要':'存'}</span>`;});
+}catch(e){console.warn('v68 acc',e);}return r;};})();
 </script>
 
 </div><!-- /main-content -->
