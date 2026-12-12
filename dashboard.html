@@ -1391,6 +1391,37 @@ body.privacy .v77-mid .privacy-mask,body.privacy .v77-pb .privacy-mask{filter:no
 .v77-td td{padding:0;height:10px;border-bottom:2px solid #f97316;overflow:visible;position:relative}.v77-td span{position:absolute;left:0;bottom:-10px;font-size:11px;font-weight:800;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:99px;padding:0 9px;line-height:17px}
 .v77-td+tr td{padding-top:12px}
 .v77-sum td{border-top:2px solid #0f172a;border-bottom:0;font-weight:800;padding-top:7px}
+/* v77b：總覽壓高度，讓還款時間軸不用捲動就看得到 */
+#v53-debt .v77-h3{padding:7px 16px;gap:18px}
+#v53-debt .v77-h3 .v53-big{font-size:23px}
+#v53-debt .v77-h3 .v53-hl{gap:8px}#v53-debt .v77-h3 .v53-hl>b{font-size:13px}
+#v53-debt .v77-h3 .v53-bar{height:8px;margin:5px 0 4px}
+#v53-debt .v77-h3 .v53-lg{font-size:12px}
+#v53-debt .v77-h3 .v53-kv{grid-template-columns:repeat(4,auto);gap:2px 16px}
+#v53-debt .v77-h3 .v53-kv>div>span{font-size:11px}
+#v53-debt .v77-h3 .v53-kv>div>b{font-size:16px;line-height:1.25}
+#v53-debt .v77-h3 .v53-kv .v15-sub{font-size:11px}
+.v77-mid{margin-top:8px}
+.v77-sc{padding:5px 12px;font-size:12.5px}
+.v77-fbox{margin-top:8px;padding:7px 14px 5px}
+.v77-fh{gap:10px;font-size:12.5px}.v77-ft{font-size:13.5px}
+.v77-cbw{display:flex;align-items:center;gap:14px;margin:5px 0 2px}
+.v77-cbw .v77-cb{flex:1;min-width:160px;margin:0}
+.v77-cbw .v77-lg{flex-wrap:nowrap;white-space:nowrap;font-size:11.5px;gap:12px}
+.v77-cbw .v77-lg .v77-tot{margin-left:6px}
+.v77-tree{margin-top:4px}
+.v77-tree .v54-fx{padding:4px 0;font-size:12px}
+.v77-tree .v54-f1{gap:6px;row-gap:2px}
+.v77-tree .v54-f2{margin-top:1px;font-size:12px;gap:2px 14px}
+.v77-tree .v54-fn{font-size:13px}.v77-tree .v54-fu,.v77-tree .v54-fp{font-size:13px}
+.v77-tree .v54-fa span{padding:1px 5px;font-size:13px}
+.v77-it:before{top:13px}
+/* 兩個帳戶的「每月利息／夠付／維持率／擔保品」上下對齊 */
+.v77-tree .v54-kv{display:grid;grid-template-columns:126px 152px 84px 142px;gap:0 8px}
+.v77-tree .v54-kv>div{justify-content:flex-start;white-space:nowrap}
+.v77-tree .v54-kv b{font-size:13px}
+/* 借款與質押頁：不限用途兩個框已經搬到總覽，這裡不再顯示（保留「＋ 新增不限用途」） */
+#dbpage-pledge #v53-flex .v54-fx{display:none}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22264,7 +22295,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v77';
+const DASH_VER='v79';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24467,12 +24498,12 @@ function v77DebtMid(){
   const lR=loans.reduce((s,l)=>s+calcLoanRemain(l),0),lO=loans.reduce((s,l)=>s+(l.amount||0),0),lPct=lO?(1-lR/lO)*100:0;
   let P=null;try{P=advPledge();}catch(e){}const th=+db.pledgeThreshold||130;
   // 信貸細列
-  const c1=loans.length?`<div class="v77-sc ck" onclick="dbShowPage('loan')">🏦 <b>信貸</b> ${loans.length} 筆 <span class="v15-mono v77-m privacy-mask">${_b6m(lR)}</span><div class="v77-tb"><i style="width:${lPct.toFixed(1)}%;background:#8b5cf6"></i></div><span>已還 ${Math.round(lPct)}%</span><span class="v15-lk">看信貸 ›</span></div>`:'';
+  const c1=loans.length?`<div class="v77-sc ck" onclick="dbShowPage('loan')">🏦 <b>信貸</b> ${loans.length} 筆 <span class="v15-mono v77-m">${_b6m(lR)}</span><div class="v77-tb"><i style="width:${lPct.toFixed(1)}%;background:#8b5cf6"></i></div><span>已還 ${Math.round(lPct)}%</span><span class="v15-lk">看信貸 ›</span></div>`:'';
   // 質押細列：只有彩色條；顯示金額時才有指針；低於警戒線才通知
   let c3='';
   if(P){const g=P.ratio,low=g<th,lots=Object.keys(P.lots||{}).length;
-    c3=`<div class="v77-sc ck${low?' low':''}" onclick="dbShowPage('pledge')">🔒 <b>質押</b> ${lots} 檔<div class="v77-pg"><span class="v77-tk" style="left:${_v77Pos(th).toFixed(1)}%" title="你的警戒線 ${th}%"></span><b class="v77-nd${_v77Pos(g)<10?' lft':_v77Pos(g)>90?' rgt':''}" style="left:${_v77Pos(g).toFixed(1)}%"><em class="v15-mono">${g.toFixed(0)}%</em></b></div>${low?`<span class="v77-al">⚠️ 低於你設的 ${th}%</span>`:''}<span class="v15-lk">借款與質押 ›</span></div>`;}
-  else if((db.pledgeAssets||[]).length||fl.some(f=>f.calcPledge))c3=`<div class="v77-sc ck" onclick="dbShowPage('pledge')">🔒 <b>質押</b><span class="v15-sub">擔保品股價還沒抓到</span><span class="v15-lk">借款與質押 ›</span></div>`;
+    c3=`<div class="v77-sc ck${low?' low':''}" onclick="dbShowPage('pledge')">🔒 <b>質押</b> ${lots} 檔<div class="v77-pg"><span class="v77-tk" style="left:${_v77Pos(th).toFixed(1)}%" title="你的警戒線 ${th}%"></span><b class="v77-nd${_v77Pos(g)<10?' lft':_v77Pos(g)>90?' rgt':''}" style="left:${_v77Pos(g).toFixed(1)}%"><em class="v15-mono">${g.toFixed(0)}%</em></b></div>${low?`<span class="v77-al">⚠️ 低於你設的 ${th}%</span>`:''}<span class="v15-lk">質押維持率 ›</span></div>`;}
+  else if((db.pledgeAssets||[]).length||fl.some(f=>f.calcPledge))c3=`<div class="v77-sc ck" onclick="dbShowPage('pledge')">🔒 <b>質押</b><span class="v15-sub">擔保品股價還沒抓到</span><span class="v15-lk">質押維持率 ›</span></div>`;
   const strip=(c1||c3)?`<div class="v77-strip${c1&&c3?'':' one'}">${c1}${c3}</div>`:'';
   // 不限用途：合計標題＋合併進度條＋兩個帳戶掛在下面（帳戶內容跟「借款與質押」頁一樣）
   let box='';
@@ -24483,9 +24514,9 @@ function v77DebtMid(){
     const d=document.createElement('div');d.innerHTML=v53Flex();
     const rows=[...d.querySelectorAll('.v54-fx')].map(r=>{r.querySelectorAll('[onclick]').forEach(e=>{const o=e.getAttribute('onclick');if(/renderPledgePage\(\)/.test(o))e.setAttribute('onclick',o.replace('renderPledgePage()','renderPledgePage();v53Debt()'));});
       r.classList.remove('v15-card');return`<div class="v77-it">${r.outerHTML}</div>`;}).join('');
-    box=`<div class="v15-card v77-fbox"><div class="v77-fh"><b class="v77-ft">💳 不限用途 ${fl.length} 筆</b><span>已用 <b class="v15-mono">${Math.round(fP)}%</b></span><span>只剩 <b class="v15-mono privacy-mask">${_b6m(fL-fU)}</b></span>${fx&&fx.I&&fx.I.amt>0?`<span>還夠付 ${fx.times} 次利息</span>`:''}<span class="v15-lk" style="margin-left:auto" onclick="dbShowPage('pledge')">借款與質押 ›</span></div>
-      <div class="v77-cb">${seg.map(s=>`<i style="width:${s.w.toFixed(2)}%;background:${s.c}"></i>`).join('')}</div>
-      <div class="v77-lg">${seg.map(s=>`<span style="--c:${s.c}">${_ae(String(s.f.name||s.f.bank||'不限用途').replace(/銀行$/,''))} <b class="v15-mono privacy-mask">${_b6m(s.f.used||0)}</b></span>`).join('')}<span style="--c:#e5e7eb">還能用 <b class="v15-mono privacy-mask">${_b6m(fL-fU)}</b></span><span class="v77-tot">總額度 <b class="v15-mono privacy-mask">${_b6m(fL)}</b></span></div>
+    box=`<div class="v15-card v77-fbox"><div class="v77-fh"><b class="v77-ft">💳 不限用途 ${fl.length} 筆</b><span>已用 <b class="v15-mono">${Math.round(fP)}%</b></span><span>只剩 <b class="v15-mono">${_b6m(fL-fU)}</b></span>${fx&&fx.I&&fx.I.amt>0?`<span>還夠付 ${fx.times} 次利息</span>`:''}<span class="v15-lk" style="margin-left:auto" onclick="openFlexModal()">＋ 新增不限用途</span></div>
+      <div class="v77-cbw"><div class="v77-cb">${seg.map(s=>`<i style="width:${s.w.toFixed(2)}%;background:${s.c}"></i>`).join('')}</div>
+      <div class="v77-lg">${seg.map(s=>`<span style="--c:${s.c}">${_ae(String(s.f.name||s.f.bank||'不限用途').replace(/銀行$/,''))} <b class="v15-mono">${_b6m(s.f.used||0)}</b></span>`).join('')}<span style="--c:#e5e7eb">還能用 <b class="v15-mono">${_b6m(fL-fU)}</b></span><span class="v77-tot">總額度 <b class="v15-mono">${_b6m(fL)}</b></span></div></div>
       <div class="v77-tree">${rows}</div></div>`;}
   return strip+box;
 }
@@ -24521,22 +24552,28 @@ function v77Pass(){
   const lbid=M.lb.id,cur=_b6Bal(M.lb),past=M.ev.filter(e=>e.done&&e.acc===lbid).reduce((s,e)=>s+e.amt,0);let bal=cur-past;const start=bal;
   const rows=v77Rows(M),f=v=>Math.round(Math.abs(v)).toLocaleString(),md=d=>_b6md(d);
   const IC={div:'💰',loan:'🏦',flex:'💳',fund:'📅'};
-  let h=`<tr class="p"><td class="v15-mono">${md(M.ms)}</td><td>月初</td><td></td><td></td><td class="n privacy-mask">${f(start)}</td></tr>`,line=false,outT=0,inT=0,off=false;
+  let h=`<tr class="p"><td class="v15-mono">${md(M.ms)}</td><td>月初</td><td></td><td></td><td class="n">${f(start)}</td></tr>`,line=false,outT=0,inT=0,off=false;
   rows.forEach(r=>{if(!r.done&&!line){h+=`<tr class="v77-td"><td colspan="5"><span>今天 ${md(T)}</span></td></tr>`;line=true;}
     const mine=r.acc===lbid;if(mine)bal+=r.amt;else off=true;if(r.amt<0)outT+=-r.amt;else inT+=r.amt;
     const dt=r.eom?'月底':r.d0===r.d1?md(r.d0):`${md(r.d0)}–${r.d1.slice(8)}`;
     const nm=r.kind==='fund'?`基金 ${r.n} 筆`:r.kind==='loan'?r.names.map(x=>_ae(x)).join('、'):_ae(r.label);
     const sub=r.note?`（${r.note}）`:(!mine&&r.kind==='loan'?`（從 ${_ae(r.accNm||'其他帳戶')} 扣）`:'');
-    h+=`<tr class="${r.done?'p':''}${r.est?' est':''}"><td class="v15-mono">${dt}</td><td>${IC[r.kind]} ${nm}<span class="v77-nt">${sub}</span></td><td class="n o privacy-mask">${r.amt<0?f(r.amt):''}</td><td class="n i privacy-mask">${r.amt>0?f(r.amt):''}</td><td class="n privacy-mask">${mine?f(bal)+(bal<0?' ⚠️':''):''}</td></tr>`;});
+    h+=`<tr class="${r.done?'p':''}${r.est?' est':''}"><td class="v15-mono">${dt}</td><td>${IC[r.kind]} ${nm}<span class="v77-nt">${sub}</span></td><td class="n o">${r.amt<0?f(r.amt):''}</td><td class="n i">${r.amt>0?f(r.amt):''}</td><td class="n">${mine?f(bal)+(bal<0?' ⚠️':''):''}</td></tr>`;});
   if(!line)h+=`<tr class="v77-td"><td colspan="5"><span>今天 ${md(T)}</span></td></tr>`;
   const net=inT-outT;
-  h+=`<tr class="v77-sum"><td colspan="2">合計・本月結餘 <b class="v15-mono privacy-mask" style="color:${net>=0?'#dc2626':'#15803d'}">${net>=0?'+':'−'}${f(net)}</b></td><td class="n o privacy-mask">${f(outT)}</td><td class="n i privacy-mask">${f(inT)}</td><td class="n privacy-mask" style="color:#1d4ed8">${f(bal)}</td></tr>`;
+  h+=`<tr class="v77-sum"><td colspan="2">合計・本月結餘 <b class="v15-mono" style="color:${net>=0?'#dc2626':'#15803d'}">${net>=0?'+':'−'}${f(net)}</b></td><td class="n o">${f(outT)}</td><td class="n i">${f(inT)}</td><td class="n" style="color:#1d4ed8">${f(bal)}</td></tr>`;
   let N=null,R=null;try{R=v13Runway(90);N=_v16Need(_v16Rows(R));}catch(e){}
   return`<div class="v13-mid" style="grid-template-columns:1fr"><div class="v13-card v77-pb"><div class="v13-hd"><b>📒 ${M.mo} 月存摺・Line Bank</b><span class="v11-link" style="margin-left:auto" onclick="dbShowPage('assets');setTimeout(()=>_b6Scroll('b6-runway'),300)">看完整現金跑道 ›</span></div>
     ${N&&R?v16Pre(N,R.safe):''}
     <table class="v77-t"><colgroup><col style="width:92px"><col><col style="width:84px"><col style="width:84px"><col style="width:96px"></colgroup><tr><th>日期</th><th>摘要</th><th class="n">支出</th><th class="n">存入</th><th class="n">餘額</th></tr>${h}</table>
     ${off?'<div class="v11-sub" style="margin-top:6px">利息扣在額度裡（或從別的帳戶扣），算進支出，但不動到 Line Bank 餘額。</div>':''}</div></div>`;}
 (function(){const o=v31TwoWeeks;v31TwoWeeks=function(){try{return v77Pass();}catch(e){console.warn('v77 pass',e);return o.apply(this,arguments);}};})();
+// ③ 不限用途搬到總覽：舊連結、「到上面不限用途」按鈕改成跳到總覽的不限用途框
+(function(){const _sc=_b6Scroll;_b6Scroll=function(id){if(id==='b6-flex'){dbShowPage('debt');setTimeout(()=>{const x=document.querySelector('#v53-debt .v77-fbox');if(x){x.scrollIntoView({behavior:'smooth',block:'center'});x.classList.remove('v15-flash');void x.offsetWidth;x.classList.add('v15-flash');}},250);return;}return _sc.apply(this,arguments);};})();
+(function(){const o=renderPledgePage;renderPledgePage=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#dbpage-pledge button,#dbpage-pledge .v15-lk').forEach(b=>{if(/到上面不限用途/.test(b.textContent)){b.textContent='到總覽的不限用途 ›';b.setAttribute('onclick',"_b6Scroll('b6-flex')");}});}catch(e){}return r;};})();
+// ④ 分頁改名：「💳 借款與質押」→「🔒 質押維持率」（這頁現在只看維持率和擔保品）
+try{V11G.debt.tabs=V11G.debt.tabs.map(t=>t[0]==='pledge'?['pledge','🔒 質押維持率']:t);DB_PAGE_NAMES.pledge='質押維持率';}catch(e){console.warn('v78 tab',e);}
+(function(){const o=v13Index;v13Index=function(){const P=o.apply(this,arguments);try{P.forEach(p=>{if(p.t==='💳 借款與質押'){p.t='🔒 質押維持率';p.k=(p.k||'')+' 借款與質押 擔保品 維持率';}});}catch(e){}return P;};})();
 </script>
 
 </div><!-- /main-content -->
