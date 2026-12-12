@@ -22209,7 +22209,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v69';
+const DASH_VER='v71';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24238,6 +24238,121 @@ v45RvSave=function(code,clear){const r=db.research[code],R=rsRep(r);
   const a='河流圖月收盤：無\n（河流圖月收盤：選填，圖裡每月收盤，例如 2021/01=52｜2021/02=55…；沒有就寫無）';
   const b='河流圖月收盤：2021/01=52｜2021/02=55｜…\n（河流圖月收盤：河流圖裡每個月的月底收盤，從河流圖開頭那個月一路寫到報告那個月，一個月都不要漏）\n河流圖近四季EPS：2021/01=4.15｜2021/05=4.60｜…\n（河流圖近四季EPS：河流圖用來算倍數線的近四季 EPS，只寫有變動的月份，意思是「從這個月開始用這個 EPS」；有依配股調整就寫調整後的）';
   return P.includes(a)?P.replace(a,b):P;};})();
+// ══ v70（2026/12/12）信貸時間軸：點名字／右邊數字＝編輯（利率、原始金額、扣款日、到期日），點進度條＝集點卡 ══
+(function(){const o=v65LoanApply;v65LoanApply=function(){const r=o.apply(this,arguments);try{
+  document.querySelectorAll('#v53-loan-list .v67-tl [onclick^="v66LoanClick("]').forEach(el=>{const id=(el.getAttribute('onclick').match(/v66LoanClick\('([^']+)'/)||[])[1];if(!id)return;
+    const bar=el.classList.contains('v65-tr');el.setAttribute('onclick',bar?`v19Show('${id}',event)`:`editLoan('${id}')`);el.title=bar?'點進度條看集點卡':'點一下編輯（利率、原始金額、扣款日、到期日）';});
+  const n=document.querySelector('#v53-loan-list .v67-tl + .v15-sub');if(n)n.textContent='一格＝一個月的還款・一年一段・實心＝已蓋章・橘框＝下一格・點名字編輯、點進度條看集點卡';
+}catch(e){console.warn('v70 loan',e);}return r;};})();
+
+// ══ v71（2026/12/12）
+//   1. 總覽還款時間軸 O3：同一年還清的合成一個框，框跟框太近會自動往上疊，不會重疊
+//   2. 🤖 AI 回填中心：今天頁右上角入口；財報更新／季報回顧／關於我／河流圖補資料／新報告／定位卡＋📥 萬用貼上
+// ══════════════════════════════════════════════════════════════
+v66TL=function(){
+  const R=cashRunway(),I=R.I,T=_twToday(),tn=_v65Ym(T);
+  const ends=I.loans.map(l=>({l,e:_cfLoanEnd(l)})).filter(x=>x.e).map(x=>({...x,t:_v65Ym(x.e.ym),s:_v65Ym(x.l.start||x.l.startDate||x.l.date)})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);
+  if(!ends.length)return null;
+  const ss=ends.map(x=>x.s).filter(v=>v!=null);const st=ss.length?Math.min(...ss):tn;
+  const a=Math.floor(Math.min(st,tn)/12)*12,b=(Math.floor(ends[ends.length-1].t/12)+1)*12;
+  const W=1260,L=24,RR=W-24,X=v=>L+(v-a)/(b-a)*(RR-L),f=v=>v.toFixed(1);
+  // 先排框：同一年一個框
+  const G={};ends.forEach(x=>{const y=Math.floor(x.t/12);(G[y]=G[y]||[]).push(x);});
+  const BX=[],lanes=[];let top=0;
+  Object.keys(G).sort().forEach(y=>{const L2=G[y],w=Math.max(170,...L2.map(x=>_v53tw(`${x.e.ym.slice(5)}月 ${x.l.bank||'信貸'} +${Math.round(x.l.monthly||0).toLocaleString()}`,11.5)+24)),h=22+L2.length*17;
+    let cx=X(L2.reduce((s,x)=>s+x.t,0)/L2.length);cx=Math.max(L+w/2,Math.min(RR-w/2,cx));let q=0;while(lanes[q]!=null&&cx-w/2<lanes[q]+8)q++;lanes[q]=cx+w/2;BX.push({y,L2,w,h,cx,q});});
+  const laneH=[];BX.forEach(B=>{laneH[B.q]=Math.max(laneH[B.q]||0,B.h);});const off=[0];for(let q=1;q<laneH.length;q++)off[q]=off[q-1]+laneH[q-1]+10;
+  const y0=24+off[off.length-1]+(laneH[laneH.length-1]||0)+28,H=y0+66;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" class="v66-tl">`;const yStep=(b-a)/12>16?2:1;
+  for(let y=a/12;y<=b/12;y++){const x=X(y*12),cur=y===Math.floor(tn/12);s+=`<line x1="${f(x)}" x2="${f(x)}" y1="${y0+10}" y2="${y0+20}" stroke="#94a3b8"/>`;
+    if((y-a/12)%yStep===0)s+=`<text x="${f(x)}" y="${y0+37}" font-size="13.5" font-weight="${cur?800:600}" fill="${cur?'#f97316':'#475569'}" text-anchor="middle">${y}</text>`;
+    for(let q=3;q<12;q+=3){const xq=X(y*12+q);if(xq<RR)s+=`<line x1="${f(xq)}" x2="${f(xq)}" y1="${y0+10}" y2="${y0+14}" stroke="#cbd5e1"/>`;}}
+  s+=`<rect x="${L}" y="${y0-6}" width="${RR-L}" height="12" rx="6" fill="#ede9fe"/><rect x="${f(X(st))}" y="${y0-6}" width="${f(Math.max(0,X(tn)-X(st)))}" height="12" rx="6" fill="#8b5cf6"/>`;
+  if(tn>st)s+=`<text x="${f((X(st)+X(tn))/2)}" y="${y0+58}" font-size="12.5" fill="#7c3aed" text-anchor="middle">已經走了 ${_v66Left(tn-st)}</text>`;
+  s+=`<text x="${f((X(tn)+RR)/2)}" y="${y0+58}" font-size="12.5" fill="#475569" text-anchor="middle">還有 ${_v66Left(ends[ends.length-1].t-tn)} 全部還清</text>`;
+  BX.forEach(B=>{const by=y0-24-B.h-(off[B.q]||0);
+    s+=`<g style="cursor:pointer" onclick="_v53Go('loan','b6-debt')"><title>${B.y} 年還清 ${B.L2.length} 筆，之後每月多 ${_b6m(B.L2.reduce((t,x)=>t+(+x.l.monthly||0),0))}</title>
+      <line x1="${f(B.cx)}" x2="${f(B.cx)}" y1="${f(by+B.h)}" y2="${y0-7}" stroke="#a78bfa" stroke-dasharray="2 3"/>${B.L2.map(x=>`<circle cx="${f(X(x.t))}" cy="${y0}" r="6" fill="#fff" stroke="#7c3aed" stroke-width="2.5"/>`).join('')}
+      <rect x="${f(B.cx-B.w/2)}" y="${f(by)}" width="${B.w}" height="${B.h}" rx="10" fill="#fff" stroke="#c4b5fd"/><text x="${f(B.cx-B.w/2+10)}" y="${f(by+16)}" font-size="12" font-weight="800" fill="#6d28d9">🏁 ${B.y} 還清 ${B.L2.length} 筆</text>
+      ${B.L2.map((x,i)=>`<text x="${f(B.cx-B.w/2+10)}" y="${f(by+33+i*17)}" font-size="11.5" fill="#1e293b">${x.e.ym.slice(5)}月 ${_ae(x.l.bank||'信貸')} <tspan fill="#dc2626" font-weight="700">+${Math.round(x.l.monthly||0).toLocaleString()}</tspan></text>`).join('')}</g>`;});
+  s+=`<path d="M${f(X(tn))},${y0-10} l-7,-12 h14 z" fill="#f97316"/><text x="${f(X(tn))}" y="${y0-26}" font-size="12.5" font-weight="800" fill="#f97316" text-anchor="middle">今天</text>`;
+  const fl=(db.flexLoans||[]).filter(f=>!f.settled).length;
+  return`<div class="v15-card" id="v66-tlc" style="margin-top:14px"><div class="v53-ct">🗓 還款時間軸<span class="v15-sub">紫色＝已經走過的時間・🏁＝哪一年還清幾筆・還清一筆每月就多一筆錢${fl?'・不限用途沒有到期日':''}</span><span class="v15-lk" style="margin-left:auto" onclick="_v53Go('loan','b6-debt')">📉 信貸還款走勢 ›</span></div>${s}</svg></div>`;};
+
+// ══ 🤖 AI 回填中心 ══
+function _aiCopy(t,label){try{advCopy(t,label);}catch(e){try{navigator.clipboard.writeText(t).then(()=>toast('📋 已複製'));}catch(x){prompt('複製這段：',t);}}}
+function aiQKey(){try{const Q=qrQuarters();if(!Q.length)return null;const t=_twToday();return(Q.find(x=>qrRange(x.y,x.q).end<t)||Q[0]).key;}catch(e){return null;}}
+function aiRvMissing(){return Object.keys(db.research||{}).filter(c=>{const r=db.research[c];if(!rsRep(r))return false;let H=null;try{H=v45RvHead(r);}catch(e){}return!(H&&H.px&&H.px.length&&H.eps&&H.eps.length);});}
+const AI_RV_Q='請給我這份研究報告裡河流圖用的兩行資料，照這個格式輸出（數字不要加單位）：\n河流圖月收盤：2021/04=60｜2021/05=63｜…（從河流圖最左邊那個月一路寫到報告那個月，每個月月底收盤，一個月都不要漏）\n河流圖近四季EPS：2021/04=2.30｜2021/10=2.70｜…（河流圖算倍數線用的近四季 EPS，只寫有變動的月份；有依配股調整就寫調整後的）';
+function aiItems(){const T=_twToday(),out=[];
+  // 財報更新
+  let fin=0;try{fin=new Set(v45TodoGroups().map(g=>g.code)).size;}catch(e){}
+  out.push({k:'fin',ic:'📊',bg:'#fef2f2',t:'財報更新',d:'已研究的股票出新財報時，照你追蹤的指標更新（可以一次好幾檔）',st:fin?`${fin} 檔該更新`:'目前不用更新',due:fin>0,
+    btn:[[`📋 一鍵複製${fin?`（${fin} 檔）`:''}`,'aiDo("finC")'],['📥 貼回','aiDo("finP")']]});
+  // 季報回顧
+  const qk=aiQKey(),qd=qk&&(db.quarterReports||{})[qk];
+  out.push({k:'qr',ic:'📝',bg:'#eff6ff',t:'投資季報・AI 回顧',d:`把這季的數字和日誌給 AI 寫回顧${+T.slice(5,7)===12?'・年底可以在季報裡切到「年度」做年度回顧':''}`,st:qk?(qd?`${qk} 已寫好`:`${qk} 還沒寫`):'還沒有資料',due:!!(qk&&!qd),
+    btn:[['📋 複製給 AI','aiDo("qrC")'],['📥 貼回','aiDo("qrP")']]});
+  // 關於我
+  let nj=0,ad='—',days=null;try{nj=abNewJournals().length;const A=db.aboutMe;ad=A&&A.updatedAt||'—';days=A&&A.updatedAt?_dayDiff(T,A.updatedAt):null;}catch(e){}
+  out.push({k:'ab',ic:'🙋',bg:'#f5f3ff',t:'更新關於我',d:'把大事記＋新日誌給 AI 整理成你的投資歷程',st:`新日誌 ${nj} 篇${days!=null?`・${days} 天沒更新`:''}`,due:nj>=5||(days!=null&&days>=30),
+    btn:[['📋 複製給 AI','aiDo("abC")'],['📥 貼回','aiDo("abP")']]});
+  // 河流圖補資料
+  const rv=aiRvMissing();
+  out.push({k:'rv',ic:'📈',bg:'#ecfeff',t:'河流圖補資料（舊報告）',d:`讓報告期間跟報告原圖一樣：回到當初做報告的對話問一次${rv.length?`・還缺：${rv.slice(0,6).map(c=>c+' '+(rsCalc(db.research[c]).S.name||'')).join('、')}${rv.length>6?'…':''}`:''}`,st:rv.length?`${rv.length} 檔還缺`:'都補好了',due:false,
+    btn:[['📋 複製問題','aiDo("rvC")'],['📥 貼回','aiDo("rvP")']]});
+  out.push({k:'rs',ic:'📑',bg:'#f0fdf4',t:'新股票研究報告',d:'想研究新股票時：複製報告指令，填好最上面 3 個【】給 AI 寫完整報告',st:'有需要再用',due:false,
+    btn:[['📋 複製報告指令','aiDo("rsC")'],['📥 匯入報告','aiDo("rsP")']]});
+  let cards=[];try{cards=(advEnsure().cards||[]);}catch(e){}
+  out.push({k:'adv',ic:'🧭',bg:'#fffbeb',t:'定位卡挑毛病',d:'把你的投資定位卡給 AI 找漏洞（只複製，不用貼回）',st:cards.length?`${cards.length} 張定位卡`:'還沒有定位卡',due:false,
+    btn:cards.length?[[`<select id="ai-adv" onclick="event.stopPropagation()">${cards.map(c=>`<option value="${c.id}">${_ae(c.title||c.id)}</option>`).join('')}</select>`,null],['📋 複製給 AI','aiDo("advC")']]:[]});
+  return out;}
+function aiDueN(){try{return aiItems().filter(x=>x.due).length;}catch(e){return 0;}}
+function aiOpen(){const I=aiItems(),n=I.filter(x=>x.due).length;
+  rsModal(`<div style="display:flex;align-items:center;gap:10px"><b style="font-size:20px">🤖 AI 回填中心</b>${n?`<span class="ai-st due">${n} 件該做了</span>`:'<span class="ai-st ok">都做完了 👍</span>'}<span class=rs-mu style="margin-left:auto">流程都一樣：① 複製問題貼給 Claude → ② 把回覆整段貼回來</span></div>
+   <div class="ai-uni"><span style="font-size:26px">📥</span><div style="flex:1"><b>萬用貼上</b><div class=rs-mu>不管是哪一種回覆，整段貼進來，系統會自己認出是財報更新、研究報告、季報回顧、關於我還是河流圖資料，先給你看會改什麼再套用</div></div><button class=rs-btn onclick="aiUni()">📥 貼上 AI 回覆</button></div>
+   ${I.map(x=>`<div class="ai-row"><div class="ai-ic" style="background:${x.bg}">${x.ic}</div><div style="min-width:0"><b style="font-size:15px">${x.t}</b><div class=rs-mu>${x.d}</div></div><span class="ai-st ${x.due?'due':/不用|都補好|已寫好|有需要/.test(x.st)?'ok':'no'}">${x.st}</span><div class="ai-bt">${x.btn.map(([t,f])=>f?`<button class="rs-btn gh" onclick='${f}'>${t}</button>`:t).join('')}</div></div>`).join('')}
+   <div class=rs-mu style="margin-top:12px">原本各頁的按鈕都還在，這裡只是集中起來；背後用的是同一套功能。</div>`,1060);}
+function aiDo(a){const close=()=>{try{rsModalClose();}catch(e){}};
+  if(a==='finC'){close();return v45CopyOpen();}if(a==='finP'){close();return v45PasteOpen();}
+  if(a==='qrC'){const k=aiQKey();if(!k)return toast('還沒有季報資料');_qrKey=k;return qrCopyPrompt();}
+  if(a==='qrP'){const k=aiQKey();if(!k)return toast('還沒有季報資料');close();openQuarterReport(k);setTimeout(()=>{try{qrEditAI();document.getElementById('qr-ai-input')?.focus();}catch(e){}},200);return;}
+  if(a==='abC')return _aiCopy(abPromptText(),'關於我');if(a==='abP'){close();return abUpdateModal();}
+  if(a==='rvC')return _aiCopy(AI_RV_Q,'河流圖問題');
+  if(a==='rvP'){const m=aiRvMissing(),c=m[0]||Object.keys(db.research||{})[0];if(!c)return toast('還沒有研究報告');close();return v45RvEdit(c);}
+  if(a==='rsC')return rsCopyPrompt();if(a==='rsP'){close();return rsPickPdf();}
+  if(a==='advC'){const id=document.getElementById('ai-adv')?.value;if(id)return _aiCopy(advCardPrompt(id),'定位卡');}}
+// 📥 萬用貼上：認出是哪一種，交給原本那個畫面（會先預覽，確認才套用）
+function aiKind(t){t=String(t||'');if(/匯入用摘要\s*開始/.test(t))return'rs';if(/更新摘要\s*開始/.test(t))return'fin';if(/河流圖月收盤|河流圖近四季\s*EPS|河流圖開頭/i.test(t))return'rv';
+  if(/^##\s*\d{4}(?:[–\-]\d{4})?\s*[｜|]/m.test(t)&&/^-\s*\d{4}\/\d{1,2}\/\d{1,2}/m.test(t))return'ab';return t.trim().length>40?'qr':'';}
+const AI_KN={rs:'📑 研究報告（匯入新報告）',fin:'📊 財報更新摘要',rv:'📈 河流圖資料（月收盤／近四季 EPS）',ab:'🙋 關於我',qr:'📝 投資季報回顧'};
+function aiUni(){rsModal(`<div class=rs-h>📥 萬用貼上</div><div class=rs-mu style="margin:6px 0 8px">把 Claude 的回覆整段貼進來，系統會先認出是哪一種，再打開那個功能的預覽，確認後才更新。</div>
+   <textarea id="ai-u" class=rs-in style="width:100%;height:300px;font-size:12.5px;line-height:1.6" placeholder="整段貼在這裡" oninput="aiUniPrev()"></textarea><div id="ai-uk" style="margin-top:8px;font-size:13.5px"></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="rs-btn gh" onclick="aiOpen()">‹ 回到回填中心</button><span style="margin-left:auto"></span><select id="ai-uks" class=rs-in style="width:auto">${Object.entries(AI_KN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class=rs-btn onclick="aiUniGo()">下一步：預覽 ›</button></div>`,820);}
+function aiUniPrev(){const t=document.getElementById('ai-u').value,k=aiKind(t),el=document.getElementById('ai-uk'),sel=document.getElementById('ai-uks');
+  if(k)sel.value=k;el.innerHTML=!t.trim()?'':k?`看起來是 <b>${AI_KN[k]}</b>${k==='qr'?`，會存到 <b>${aiQKey()||'—'}</b>`:''}。不對的話右下角可以改。`:'<span style="color:#b91c1c">認不出來，請在右下角選是哪一種</span>';}
+function aiUniGo(){const t=document.getElementById('ai-u').value;if(!t.trim())return toast('先貼上 AI 的回覆');const k=document.getElementById('ai-uks').value;
+  const later=(fn)=>setTimeout(()=>{try{fn();}catch(e){console.warn('ai uni',e);}},120);
+  if(k==='fin'){v45PasteOpen();later(()=>{const x=document.getElementById('v45-pt');x.value=t;v45PastePrev();});return;}
+  if(k==='rs'){let s=String(t).replace(/\|/g,'｜');const a=s.search(/===\s*匯入用摘要\s*開始/),b=s.search(/匯入用摘要\s*結束\s*===/);if(a>=0&&b>a)s=s.slice(a,s.indexOf('===',b)+3);window._rsPend=null;rsEditor(s,true,null);return;}
+  if(k==='rv'){const m=aiRvMissing(),c=m[0]||Object.keys(db.research||{})[0];if(!c)return toast('還沒有研究報告');v45RvEdit(c);later(()=>{const x=document.getElementById('v45-rv');
+      // 沒寫代號的行：補上第一檔還缺資料的代號
+      x.value=t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^\d{4,6}[A-Z]?\b/.test(l)||!/河流圖/.test(l)?l:c+' '+l).filter(l=>/河流圖|倍|EPS/.test(l)).join('\n');v45RvPrev(c);});return;}
+  if(k==='ab'){abUpdateModal();later(()=>{const x=document.getElementById('ab-paste');x.value=t;try{abPreview();}catch(e){}});return;}
+  if(k==='qr'){const q=aiQKey();if(!q)return toast('還沒有季報資料');rsModalClose();openQuarterReport(q);later(()=>{qrEditAI();const x=document.getElementById('qr-ai-input');if(x){x.value=t;x.focus();}toast(`已貼到 ${q} 回顧，確認沒問題按「💾 儲存回顧」`);});return;}}
+// 今天頁右上角入口
+(function(){const o=v11RenderToday;v11RenderToday=function(){const r=o.apply(this,arguments);try{aiTodayBtn();}catch(e){}return r;};})();
+function aiTodayBtn(){const box=document.getElementById('v11-today');if(!box)return;const row=box.firstElementChild;if(!row||row.querySelector('.ai-tb'))return;const n=aiDueN();
+  row.insertAdjacentHTML('beforeend',`<button class="ai-tb${n?' on':''}" onclick="aiOpen()">🤖 AI 回填${n?`<em>${n}</em>`:''}</button>`);}
+(function(){const st=document.createElement('style');st.textContent=`
+.ai-tb{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;border-radius:12px;padding:7px 14px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;cursor:pointer;align-self:center}
+.ai-tb em{font-style:normal;background:#ea580c;color:#fff;border-radius:20px;font-size:12px;padding:0 7px;line-height:18px}.ai-tb.on{border-color:#fdba74;background:#fff7ed;color:#c2410c}
+.ai-uni{margin-top:14px;border:2px dashed #93c5fd;border-radius:14px;padding:12px 14px;background:#f8fbff;display:flex;gap:12px;align-items:center}
+.ai-row{display:grid;grid-template-columns:44px minmax(0,1fr) 150px auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid #e2e8f0;border-radius:14px;margin-top:10px}
+.ai-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.ai-st{font-size:12.5px;font-weight:800;border-radius:20px;padding:3px 10px;text-align:center}.ai-st.due{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}.ai-st.ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}.ai-st.no{background:#f1f5f9;color:#64748b}
+.ai-bt{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.ai-bt select{max-width:180px;padding:6px;border-radius:8px;border:1px solid #cbd5e1;font-size:12.5px}
+`;document.head.appendChild(st);})();
 </script>
 
 </div><!-- /main-content -->
