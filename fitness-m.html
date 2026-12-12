@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1134</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1135</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1627,6 +1627,30 @@ function cpInfo(){const c=cpD().ch,V=cpCur();if(!V)return;document.getElementByI
 .cp-tb{border-collapse:collapse;font-size:13px;margin-top:8px;white-space:nowrap}.cp-tb th{color:#64748b;font-weight:700;padding:4px 8px}.cp-tb td{padding:5px 8px;text-align:center;border-top:1px solid #f1f5f9}.cp-tb td:first-child{text-align:left}
 `;document.head.appendChild(st);})();
 
+
+// ══ fit_v33（v1135／桌機 v1130）給教練明細：教練課表那天加一行「🎯 教練課表：上肢A（v2）」══
+(function(){const o=rpText;rpText=function(m){const t=o.apply(this,arguments);try{const{a,e}=rpRange(m);const M={};
+  db.sessions.filter(s=>s.prog&&s.date>=a&&s.date<=e&&(s.items||[]).concat(s.cardio||[]).length).forEach(s=>{const k=s.date.replace(/-/g,'/');(M[k]=M[k]||[]).push(`${s.prog.day}（v${s.prog.v}）`);});
+  if(!Object.keys(M).length)return t;
+  return t.split('\n').map(l=>{const x=l.match(/^(\d{4}\/\d{2}\/\d{2})（/);return x&&M[x[1]]?l+'\n🎯 教練課表：'+[...new Set(M[x[1]])].join('、'):l;}).join('\n');}catch(e){console.warn('v33 rp',e);return t;}};})();
+
+// ══ fitm_v33（v1135）挑戰期間鎖住「自己的菜單」：要輸入刪除密碼才解鎖，只限今天（明天自動回教練課表）══
+function cpActive(){const c=cpCh();return c&&today()>=c.start&&today()<=cpEnd(c)?c:null;}
+(function(){const o=cpMode;cpMode=function(){const m=o.apply(this,arguments);try{if(m==='own'&&cpActive()&&cpCur()&&cpD().unlock!==today())return'coach';}catch(e){}return m;};})();
+(function(){const o=cpSetMode;cpSetMode=function(m){try{if(m==='own'&&cpActive()&&cpD().unlock!==today()){cpLock();return;}}catch(e){}return o.apply(this,arguments);};})();
+function cpLock(){const c=cpActive(),V0=cpCur();if(!c||!V0)return;const S=cpStamps(c),W=cpWeekOf(c,today()),got=Object.values(S).reduce((a,s)=>a+s.size,0),left=V0.days.filter(d=>!(S[W]&&S[W].has(d.name)));
+  document.getElementById('cps')?.remove();const el=document.createElement('div');el.id='cps';el.className='cps';el.style.alignItems='center';el.style.padding='18px';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in" style="border-radius:20px;width:100%"><div style="font-size:40px;text-align:center">🔒</div><b style="display:block;text-align:center;font-size:19px">${c.weeks} 週挑戰進行中</b>
+   <div class=mu style="text-align:center;margin:4px 0 12px">第 ${W} 週・已蓋 ${got} / ${c.weeks*V0.days.length} 章${left.length?`・這週還差 <b style="color:#0f172a">${left.length} 練</b>（${left.map(d=>esc(d.name)).join('、')}）`:'・這週已經練滿 🏅'}</div>
+   <button class="btn pri" style="background:#0d9488" onclick="document.getElementById('cps').remove()">🎯 回去照課表練</button>
+   <div style="border-top:1px dashed #e2e8f0;margin:14px 0 10px"></div><div class=mu style="margin-bottom:6px">真的要用自己的菜單？輸入刪除密碼</div>
+   <input id="cp-pw" type="password" inputmode="numeric" autocomplete="off" class="cp-in" placeholder="••••" onkeydown="if(event.key==='Enter')cpUnlock()">
+   <div id="cp-pwe" style="color:#b91c1c;font-size:13px;min-height:18px;margin-top:4px"></div>
+   <div class=mu style="font-size:12.5px">🔓 解鎖後今天可以用自己的菜單，明天打開會自動回到教練課表・自己菜單練的不會蓋章</div>
+   <button class="pks-b" style="width:100%;margin-top:10px" onclick="cpUnlock()">🔓 解鎖</button></div>`;
+  document.body.appendChild(el);}
+function cpUnlock(){const v=(document.getElementById('cp-pw')||{}).value||'';if(v!==EX_DEL_PW){const e=document.getElementById('cp-pwe');if(e)e.textContent='密碼不對';return;}
+  const D=cpD();D.unlock=today();D.mode='own';cpSave();document.getElementById('cps')?.remove();toast('🔓 今天可以用自己的菜單');render();}
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}

@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1129</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1130</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1313,6 +1313,13 @@ function _v29Head(S){return`共 ${S.cnt} 天重訓・${S.sets} 組${S.min?`・�
 (function(){const o=rpYearText;rpYearText=function(y){const t=o.apply(this,arguments);try{const T=today(),e=`${y}-12-31`<T?`${y}-12-31`:T,L=t.split('\n');if(/^共 /.test(L[1]||'')){L[1]=_v29Head(_v29Stat(`${y}-01-01`,e));return L.join('\n');}}catch(x){}return t;};})();
 
 (function(){if(typeof v18YPage!=='function')return;const o=v18YPage;v18YPage=function(y){o.apply(this,arguments);try{const T=today(),e=`${y}-12-31`<T?`${y}-12-31`:T,mu=document.querySelector('.rp .rhd .mu');if(mu)mu.textContent=mu.textContent.replace(/^.*?・產出/,_v29Head(_v29Stat(`${y}-01-01`,e))+'・產出');}catch(x){}};})();
+
+// ══ fit_v33（v1135／桌機 v1130）給教練明細：教練課表那天加一行「🎯 教練課表：上肢A（v2）」══
+(function(){const o=rpText;rpText=function(m){const t=o.apply(this,arguments);try{const{a,e}=rpRange(m);const M={};
+  db.sessions.filter(s=>s.prog&&s.date>=a&&s.date<=e&&(s.items||[]).concat(s.cardio||[]).length).forEach(s=>{const k=s.date.replace(/-/g,'/');(M[k]=M[k]||[]).push(`${s.prog.day}（v${s.prog.v}）`);});
+  if(!Object.keys(M).length)return t;
+  return t.split('\n').map(l=>{const x=l.match(/^(\d{4}\/\d{2}\/\d{2})（/);return x&&M[x[1]]?l+'\n🎯 教練課表：'+[...new Set(M[x[1]])].join('、'):l;}).join('\n');}catch(e){console.warn('v33 rp',e);return t;}};})();
+
 </script>
 </body>
 </html>
