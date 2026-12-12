@@ -22217,7 +22217,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v72';
+const DASH_VER='v75';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24361,6 +24361,21 @@ function aiTodayBtn(){const box=document.getElementById('v11-today');if(!box)ret
 .ai-st{font-size:12.5px;font-weight:800;border-radius:20px;padding:3px 10px;text-align:center}.ai-st.due{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}.ai-st.ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}.ai-st.no{background:#f1f5f9;color:#64748b}
 .ai-bt{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.ai-bt select{max-width:180px;padding:6px;border-radius:8px;border:1px solid #cbd5e1;font-size:12.5px}
 `;document.head.appendChild(st);})();
+// ══ v73（2026/12/12）河流圖補資料的問題：寫清楚是哪幾檔（代號＋名稱＋報告日期），要 AI 每行前面加代號，貼回來會自動分到各檔 ══
+function aiRvQuestion(codes){const L=(codes&&codes.length?codes:aiRvMissing()).map(c=>{const r=db.research[c],S=rsCalc(r).S;return`・${c} ${S.name||r.name||''}（報告日期 ${String(S.date||'').replace(/-/g,'/')}）`;});
+  const ex=(codes&&codes[0])||aiRvMissing()[0]||'2211';
+  return`請從我的研究報告裡找出下面${L.length>1?'這幾檔':'這一檔'}的報告，各給我「河流圖」用的兩行資料：\n${L.join('\n')}\n\n格式（每行最前面寫代號，數字不要加單位）：\n${ex} 河流圖月收盤：2021/04=60｜2021/05=63｜…\n${ex} 河流圖近四季EPS：2021/04=2.30｜2021/10=2.70｜…\n\n規則：\n1. 河流圖月收盤：從那份報告河流圖最左邊那個月，一路寫到報告那個月，每個月的月底收盤，一個月都不要漏。\n2. 河流圖近四季EPS：河流圖算倍數線用的近四季 EPS，只寫有變動的月份（意思是「從這個月開始用這個 EPS」）；有依配股調整就寫調整後的。\n3. 找不到某一檔的報告，就寫「代號 找不到報告」，其他檔照樣給。\n4. 最後把全部的行集中放在一個程式碼區塊裡，方便我整段複製。`;}
+(function(){const o=aiDo;aiDo=function(a){if(a==='rvC'){const m=aiRvMissing();if(!m.length)return toast('河流圖資料都補好了');return _aiCopy(aiRvQuestion(m),'河流圖問題（'+m.length+' 檔）');}return o.apply(this,arguments);};})();
+// ✏️ 改開頭視窗也放一顆「複製這檔的問題」
+(function(){const o=v45RvEdit;v45RvEdit=function(code){const r=o.apply(this,arguments);try{const tip=[...document.querySelectorAll('.rs-mu')].find(e=>/最左邊那個月/.test(e.textContent));
+  if(tip&&!tip.querySelector('.v73-q'))tip.insertAdjacentHTML('beforeend',`<br><button class="rs-btn gh v73-q" style="margin-top:6px" onclick="_aiCopy(aiRvQuestion(['${code}']),'河流圖問題')">📋 複製要問 AI 的問題（這一檔）</button>`);}catch(e){}return r;};})();
+// 貼回時：「代號 找不到報告」這種行略過，不算錯
+(function(){const o=v45RvPlan;v45RvPlan=function(code){const el=document.getElementById('v45-rv');if(el)el.value=el.value.split('\n').filter(l=>!/找不到報告/.test(l)).map(l=>l.replace(/^```.*$/,'')).join('\n');return o.apply(this,arguments);};})();
+// 給 AI 的資料：日誌內文是網頁格式（<p>…</p>），轉成純文字再複製，AI 讀得比較清楚
+function aiPlain(t){return String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h\d)>\s*/gi,'\n').replace(/<li[^>]*>/gi,'・').replace(/<\/?[a-z][^>]*>/gi,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').replace(/內容：\s*\n/g,'內容：');}
+['qrPromptText','abPromptText','advCardPrompt'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){return aiPlain(o.apply(this,arguments));};}catch(e){}});
+// 年度回顧：小標「本季數字」改成「本年數字」
+(function(){const o=window.qrPromptText;if(typeof o!=='function')return;window.qrPromptText=function(){const t=o.apply(this,arguments);return /^你是我的投資教練。以下是我 \d{4} 全年/.test(t)?t.replace('【本季數字】','【本年數字】'):t;};})();
 </script>
 
 </div><!-- /main-content -->
