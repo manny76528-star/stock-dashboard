@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1130</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1131</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1319,6 +1319,92 @@ function _v29Head(S){return`共 ${S.cnt} 天重訓・${S.sets} 組${S.min?`・�
   db.sessions.filter(s=>s.prog&&s.date>=a&&s.date<=e&&(s.items||[]).concat(s.cardio||[]).length).forEach(s=>{const k=s.date.replace(/-/g,'/');(M[k]=M[k]||[]).push(`${s.prog.day}（v${s.prog.v}）`);});
   if(!Object.keys(M).length)return t;
   return t.split('\n').map(l=>{const x=l.match(/^(\d{4}\/\d{2}\/\d{2})（/);return x&&M[x[1]]?l+'\n🎯 教練課表：'+[...new Set(M[x[1]])].join('、'):l;}).join('\n');}catch(e){console.warn('v33 rp',e);return t;}};})();
+
+
+// ══ fitd_v34（桌機 v1131）「進步」＋「動作」合併成一頁（I1）：上方七大類・器材照片・進步數字・管理收進 ⋯ ══
+(function(){const i=TABS.findIndex(t=>t[0]==='mgr');if(i>=0)TABS.splice(i,1);const j=TABS.findIndex(t=>t[0]==='ex');if(j>=0)TABS[j][1]='💪 動作';
+  TAB_ROWS[0][1]=TAB_ROWS[0][1].filter(k=>k!=='mgr');TAB_SHORT.ex='💪 動作';if(TAB==='mgr')TAB='ex';})();
+if(typeof toast!=='function'){window.toast=function(t){let el=document.getElementById('v34-toast');if(!el){el=document.createElement('div');el.id='v34-toast';document.body.appendChild(el);}el.textContent=t;el.className='on';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2200);};}
+let EXG=localStorage.getItem('ft_exg')||'chest';
+function exgSet(g){EXG=g;SEL_EX=null;try{localStorage.setItem('ft_exg',g);}catch(e){}render();}
+// ── 器材照片（跟手機共用：加密存在雲端 fitness-photos/eq*.json）──
+const _eqCache={};
+function _eqShrink(file,max){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+  c.toBlob(b=>b?b.arrayBuffer().then(a=>ok({bytes:new Uint8Array(a),w,h,thumb:(()=>{const t=document.createElement('canvas'),q=Math.min(1,160/Math.max(w,h));t.width=Math.round(w*q);t.height=Math.round(h*q);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.7);})()})):no(new Error('壓縮失敗')),'image/jpeg',0.8);};img.onerror=()=>no(new Error('讀不到這張照片'));img.src=url;});}
+async function eqUpload(file,exId){const ek=window.encGetKey&&window.encGetKey();if(!ek)throw new Error('這台電腦還沒輸入資料密碼，照片不能上傳');
+  const {bytes,w,h,thumb}=await _eqShrink(file,900),pid='eq'+uid(),path=PH_DIR+pid+'.json';
+  const env=await encSeal(bytes,ek),body={message:'fitness equipment photo',content:_b64(new TextEncoder().encode(env))};
+  let ok=false,last='';for(let k=0;k<4&&!ok;k++){if(k)await new Promise(r=>setTimeout(r,1000*k));try{const r=await fetch(CF_WORKER+'/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});ok=r.ok;last=r.status;}catch(e){last='連線失敗';}}
+  if(!ok)throw new Error('上傳失敗（'+last+'），等一下再試');
+  const e=db.ex[exId],note=(e.ph&&e.ph.note)||'';db.ex[exId]=touch({...e,ph:{id:pid,path,w,h,note,d:today()}});save();
+  _eqCache[pid]=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));try{localStorage.setItem('ft_eqt_'+pid,thumb);}catch(x){}return pid;}
+async function eqUrl(ph){if(!ph)return null;if(_eqCache[ph.id])return _eqCache[ph.id];const ek=window.encGetKey&&window.encGetKey();if(!ek)return null;
+  try{const g=await fetch(CF_WORKER+'/'+ph.path+'?t='+Date.now());if(!g.ok)return null;const j=await g.json();const env=JSON.parse(new TextDecoder().decode(_unb64(j.content)));const b=await encOpen(env,ek);
+    const u=_eqCache[ph.id]=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));
+    try{if(!localStorage.getItem('ft_eqt_'+ph.id)){const im=new Image();im.onload=()=>{try{const t=document.createElement('canvas'),q=Math.min(1,160/Math.max(im.width,im.height));t.width=Math.round(im.width*q);t.height=Math.round(im.height*q);t.getContext('2d').drawImage(im,0,0,t.width,t.height);localStorage.setItem('ft_eqt_'+ph.id,t.toDataURL('image/jpeg',.7));}catch(x){}};im.src=u;}}catch(x){}
+    return u;}catch(e){return null;}}
+function _eqThumb(ph){if(!ph)return null;try{return localStorage.getItem('ft_eqt_'+ph.id)||_eqCache[ph.id]||null;}catch(e){return _eqCache[ph.id]||null;}}
+function eqPick(exId){const ek=window.encGetKey&&window.encGetKey();if(!ek){alert('這台電腦還沒輸入「資料密碼」，器材照片要加密才能存。');return;}
+  const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);
+  f.onchange=async()=>{const file=f.files&&f.files[0];f.remove();if(!file)return;try{toast('⏳ 上傳器材照片…');await eqUpload(file,exId);toast('✅ 器材照片已存');document.getElementById('v34-ph')?.remove();render();}catch(e){alert(e.message||'上傳失敗');}};f.click();}
+function eqNote(exId){const e=db.ex[exId];if(!e)return;const v=prompt('器材備註（例如：二樓最裡面那台、插銷第 6 格）',(e.ph&&e.ph.note)||'');if(v==null)return;if(!e.ph){alert('先拍／上傳器材照片才能寫備註');return;}db.ex[exId]=touch({...e,ph:{...e.ph,note:v.trim()}});save();document.getElementById('v34-ph')?.remove();render();}
+function eqDel(exId){const e=db.ex[exId];if(!e||!e.ph)return;if(!confirm('刪除「'+e.n+'」的器材照片？'))return;const x={...e};delete x.ph;db.ex[exId]=touch(x);save();document.getElementById('v34-ph')?.remove();render();}
+async function eqView(exId){const e=db.ex[exId];if(!e)return;if(!e.ph)return eqPick(exId);document.getElementById('v34-ph')?.remove();
+  const d=document.createElement('div');d.id='v34-ph';d.onclick=ev=>{if(ev.target===d)d.remove();};
+  d.innerHTML=`<div class="v34-pb"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:17px">${esc(e.n)}・器材照片</b><span class="v34-x" style="margin-left:auto" onclick="document.getElementById('v34-ph').remove()">✕</span></div>
+   <div class="v34-big"><img id="v34-img" src="${_eqThumb(e.ph)||''}" alt=""></div>${e.ph.note?`<div class=mu style="margin:6px 0">📍 ${esc(e.ph.note)}</div>`:''}
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="tb" onclick="eqPick('${exId}')">📷 換照片</button><button class="tb" onclick="eqNote('${exId}')">📍 備註</button><button class="tb" style="color:#dc2626" onclick="eqDel('${exId}')">🗑 刪照片</button></div></div>`;
+  document.body.appendChild(d);const u=await eqUrl(e.ph);const im=document.getElementById('v34-img');if(u&&im)im.src=u;}
+// ── ⋯ 管理選單 ──
+function exMenu(id,ev){ev.stopPropagation();document.getElementById('v34-mn')?.remove();const e=db.ex[id];if(!e)return;const r=ev.currentTarget.getBoundingClientRect();
+  const m=document.createElement('div');m.id='v34-mn';m.style.top=(r.bottom+window.scrollY+4)+'px';m.style.left=(r.right+window.scrollX-190)+'px';
+  const it=(t,f,c)=>`<div class="v34-mi"${c?` style="color:${c}"`:''} onclick="document.getElementById('v34-mn').remove();${f}">${t}</div>`;
+  m.innerHTML=it('✏️ 改名',`renEx('${id}')`)+it(e.bw?'🏋️ 改一般（填重量）':'🤸 改自重',`bwEx('${id}')`)+it(e.off?'✅ 啟用':'⏸ 停用',`togEx('${id}')`)+
+    it(e.ph?'📷 換照片':'📷 拍／上傳器材照片',`eqPick('${id}')`)+(e.ph?it('📍 器材備註',`eqNote('${id}')`)+it('🗑 刪除照片',`eqDel('${id}')`,'#dc2626'):'')+
+    (exUsed(id)?'':it('🗑 刪除動作（要密碼）',`delEx('${id}')`,'#dc2626'));
+  document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',function h(){m.remove();document.removeEventListener('click',h);},{once:true}),0);}
+// ── 主畫面 ──
+function _v34MonSets(g){const T=today(),a=T.slice(0,8)+'01';let n=0;db.sessions.forEach(s=>{if(s.date<a||s.date>T)return;(s.items||[]).forEach(it=>{const e=db.ex[it.ex];if(e&&e.g===g)n+=(it.sets||[]).filter(x=>+x.r).length;});});return n;}
+vEx=function(){absEnsureEx();if(!GROUPS_ALL.some(g=>g[0]===EXG))EXG='chest';const T=today(),G=GROUPS_ALL.find(g=>g[0]===EXG);
+  const all=Object.entries(db.ex).filter(([id,e])=>e.g===EXG).sort((a,b)=>(a[1].o||0)-(b[1].o||0)).map(([id,e])=>({id,e,...exRowInfo(id)}));
+  const ex=[...all.filter(x=>!x.e.off),...all.filter(x=>x.e.off)],done=ex.filter(x=>x.H.length),lastD=done.map(x=>x.last.date).sort().pop(),up=done.filter(x=>x.chg>0.05).length;
+  const tabs=`<div class="v34-tabs">${GROUPS_ALL.map(g=>{const n=Object.values(db.ex).filter(e=>e.g===g[0]&&!e.off).length;return`<span class="${g[0]===EXG?'on':''}" style="${g[0]===EXG?`background:${g[2]};border-color:${g[2]}`:''}" onclick="exgSet('${g[0]}')">${g[1]} <em>${n}</em></span>`;}).join('')}</div>`;
+  const side=`<div class="v34-side"><div style="display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;background:${G[2]};display:inline-block"></i><b style="font-size:20px">${G[1]}</b></div>
+    <div class="v34-big2" style="color:${G[2]}">${_v34MonSets(EXG)}<span> 組</span></div><div class=mu>${+T.slice(5,7)} 月練的組數</div>
+    <div class=mu style="margin-top:6px">${lastD?`上次 ${md(lastD)}（${dayDiff(T,lastD)} 天前）`:'還沒練過'}</div>${up?`<div class="up" style="margin-top:6px;font-weight:800">${up} 個動作進步中 ▲</div>`:''}
+    <div class="v34-gl">${GROUPS_ALL.map(g=>`<div class="${g[0]===EXG?'on':''}" onclick="exgSet('${g[0]}')"><i style="background:${g[2]}"></i>${g[1]}<b>${_v34MonSets(g[0])} 組</b></div>`).join('')}</div><div class=mu style="font-size:11.5px">本月各部位組數・點一下切換</div></div>`;
+  const hd=`<div class="v34-r v34-h"><span></span><span>動作</span><span>最近 8 次</span><span class=num>目前 1RM</span><span class=num>最佳</span><span class=num>近 8 週</span><span class=num>上次</span><span class=num>管理</span></div>`;
+  const rows=ex.map(x=>{const t=_eqThumb(x.e.ph);return`<div class="v34-r${SEL_EX===x.id?' on':''}${x.e.off?' off':''}" onclick="SEL_EX=SEL_EX==='${x.id}'?null:'${x.id}';render()">
+    <div class="v34-th" data-ph="${x.e.ph?x.id:''}" onclick="event.stopPropagation();eqView('${x.id}')" title="${x.e.ph?'看大圖／換照片':'拍／上傳器材照片'}">${t?`<img src="${t}" alt="">`:`<span class="v34-ic" style="color:${G[2]}">${G[1].slice(0,1)}</span><span class="v34-cam">📷</span>`}</div>
+    <div style="min-width:0"><b>${esc(x.e.n)}</b>${x.e.sub?` <span class=mu>（${esc(x.e.sub)}）</span>`:''}${x.e.bw?' <span class=mu>自重</span>':''}${x.e.u==='lb'?' <span class=mu>P</span>':''}${x.e.off?' <span class="v34-off">已停用</span>':''}${x.e.ph&&x.e.ph.note?`<div class=mu>📍 ${esc(x.e.ph.note)}</div>`:''}</div>
+    <div>${spark(x.spk,G[2])}</div><div class=num>${x.last&&x.last.best?x.last.best.toFixed(1):'—'}</div><div class=num style="font-weight:600">${x.best?x.best.toFixed(1):'—'}</div>
+    <div class=num>${x.chg==null?'<span class=mu>—</span>':Math.abs(x.chg)<0.05?'<span class=dn>持平</span>':`<span class="${x.chg>0?'up':'dn'}">${x.chg>0?'▲ +':'▼ '}${x.chg.toFixed(1)} kg</span>`}</div>
+    <div class=num style="font-weight:600">${x.last?md(x.last.date):'—'}</div><div class=num><span class="v34-dot" onclick="exMenu('${x.id}',event)">⋯</span></div></div>
+    ${SEL_EX===x.id?`<div class="v34-det">${exDetail(x.id)}</div>`:''}`;}).join('');
+  $('app').innerHTML=`<div class="card"><div class="ct">💪 動作<span class=mu>點動作看大圖＆每次紀錄・點照片看器材・⋯ 改名／自重／停用／照片｜1RM＝用重量×次數估算的最大重量</span></div>${tabs}
+    <div class="v34-g">${side}<div>${hd}${rows||'<div class="empty">這個部位還沒有動作</div>'}<div class="v34-add"><button class="lk" onclick="addEx('${EXG}')">＋ 新增${G[1]}動作</button><span class=mu>停用的動作不會出現在手機訓練畫面，但舊紀錄和進步圖會保留</span></div></div></div></div>`;
+  if(SEL_EX&&db.ex[SEL_EX]&&db.ex[SEL_EX].g===EXG)try{drawExChart(SEL_EX);}catch(e){console.warn('v34 chart',e);}
+  document.querySelectorAll('.v34-th[data-ph]').forEach(async el=>{const id=el.dataset.ph;if(!id||el.querySelector('img'))return;const u=await eqUrl(db.ex[id]&&db.ex[id].ph);if(u)el.innerHTML=`<img src="${u}" alt="">`;});};
+(function(){const st=document.createElement('style');st.textContent=`
+.v34-tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}.v34-tabs span{padding:8px 18px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;font-size:14px;color:#334155;cursor:pointer}.v34-tabs span em{font-style:normal;font-size:12px;opacity:.75}.v34-tabs span.on{color:#fff}
+.v34-g{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+.v34-side{background:#f8fafc;border-radius:14px;padding:14px;position:sticky;top:10px}.v34-big2{font-size:40px;font-weight:900;line-height:1.1;margin-top:10px;font-family:ui-monospace,monospace}.v34-big2 span{font-size:16px}
+.v34-gl{margin:12px 0 4px;border-top:1px solid #e2e8f0;padding-top:8px}.v34-gl div{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;font-size:13px;cursor:pointer}.v34-gl div.on{background:#fff;font-weight:800}.v34-gl i{width:9px;height:9px;border-radius:50%}.v34-gl b{margin-left:auto;font-family:ui-monospace,monospace;font-size:12.5px}
+.v34-r{display:grid;grid-template-columns:56px minmax(0,1fr) 120px 86px 80px 116px 64px 56px;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid #f1f5f9;cursor:pointer;border-radius:10px}
+.v34-r:hover{background:#f8fafc}.v34-r.on{background:#eff6ff}.v34-r.off{opacity:.55}.v34-h{font-size:12px;color:#64748b;font-weight:700;border-top:0;cursor:default}.v34-h:hover{background:none}.v34-r .num{text-align:right}
+.v34-th{width:52px;height:52px;border-radius:10px;overflow:hidden;background:#f1f5f9;display:flex;align-items:center;justify-content:center;position:relative}.v34-th img{width:100%;height:100%;object-fit:cover}.v34-th:hover{outline:2px solid #93c5fd}
+.v34-ic{font-size:20px;font-weight:900;opacity:.55}.v34-cam{position:absolute;right:1px;bottom:-1px;font-size:11px}
+.v34-off{font-size:11px;color:#64748b;background:#f1f5f9;border-radius:6px;padding:0 6px}
+.v34-dot{font-size:20px;color:#94a3b8;padding:2px 10px;border-radius:8px}.v34-dot:hover{background:#e2e8f0;color:#334155}
+.v34-det{padding:10px 6px 14px;border-top:1px dashed #e2e8f0}.v34-add{display:flex;align-items:center;gap:14px;padding:12px 6px;border-top:1px solid #f1f5f9}
+#v34-mn{position:absolute;z-index:9999;width:190px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:6px}.v34-mi{padding:8px 10px;border-radius:8px;font-size:13.5px;cursor:pointer}.v34-mi:hover{background:#f1f5f9}
+#v34-ph{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9998;display:flex;align-items:center;justify-content:center}.v34-pb{background:#fff;border-radius:16px;padding:16px;width:min(560px,92vw)}.v34-big{margin-top:10px;background:#f1f5f9;border-radius:12px;overflow:hidden;min-height:200px;display:flex;align-items:center;justify-content:center}.v34-big img{max-width:100%;max-height:60vh;display:block}
+.v34-x{width:30px;height:30px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#v34-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;z-index:10000;pointer-events:none}#v34-toast.on{opacity:1}
+`;document.head.appendChild(st);})();
+vMgr=function(){TAB='ex';try{tabs();}catch(e){}vEx();};// 舊的「動作」分頁已併進「💪 動作」
+try{render();}catch(e){}
 
 </script>
 </body>
