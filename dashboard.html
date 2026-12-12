@@ -1422,6 +1422,15 @@ body.privacy .v77-mid .privacy-mask,body.privacy .v77-pb .privacy-mask{filter:no
 .v77-tree .v54-kv b{font-size:13px}
 /* 借款與質押頁：不限用途兩個框已經搬到總覽，這裡不再顯示（保留「＋ 新增不限用途」） */
 #dbpage-pledge #v53-flex .v54-fx{display:none}
+/* v80：今天頁存摺壓矮，一頁看完 */
+.v77-pb .v13-hd{margin-bottom:2px}
+.v77-t{font-size:12.5px;margin-top:2px}
+.v77-t th{padding:3px 6px}
+.v77-t td{padding:3px 6px;line-height:1.35}
+.v77-td td{height:6px}.v77-td+tr td{padding-top:9px}
+.v77-sum td{padding-top:5px;padding-bottom:2px}
+.v77-pb .v16-pre{padding-top:8px;padding-bottom:8px;margin:4px 0 6px}
+.v77-pb>.v11-sub:last-child{margin-top:3px!important;font-size:11px}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22295,7 +22304,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v79';
+const DASH_VER='v80';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24540,7 +24549,7 @@ function v77MonthEvents(){
   const funds=(db.settings?.fundDeductions||[]).filter(f=>f.enabled!==false),logs=db.fundDeductionLogs||[];
   for(let d=ms;d<=me;d=_addDays(d,1)){const w=_dowOf(d);if(w<1||w>5)continue;funds.forEach(f=>{if(!(f.days||[]).includes(w))return;
     ev.push({date:d,amt:-(+f.amount||0),kind:'fund',label:f.name||'基金',acc:lb&&lb.id,done:d<T||(d===T&&logs.some(x=>x.fundId===f.id&&x.date===d))});});}
-  const ord={div:0,loan:1,flex:2,fund:3};ev.sort((a,b)=>(b.done-a.done)||a.date.localeCompare(b.date)||ord[a.kind]-ord[b.kind]);
+  const ord={div:0,loan:1,flex:2,fund:3};ev.sort((a,b)=>(b.done-a.done)||((a.eom?1:0)-(b.eom?1:0))||a.date.localeCompare(b.date)||ord[a.kind]-ord[b.kind]);
   return{T,ym,mo,ms,me,lb,ev};}
 function _v77Wk(d){const w=(_dowOf(d)+6)%7;return _addDays(d,-w);}
 function v77Rows(M){const out=[];M.ev.forEach(e=>{const L=out[out.length-1];
