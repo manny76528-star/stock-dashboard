@@ -22209,7 +22209,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v68';
+const DASH_VER='v69';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22284,7 +22284,7 @@ function fqbPctSet(p1){p1=Math.max(0,Math.min(100,+p1||0));_fqbPct=[p1,100-p1];f
 (function(){const _u=updateFqbTotal;updateFqbTotal=function(){const r=_u.apply(this,arguments);if(document.getElementById('fqb-pctrow'))fqbPctApply();return r;};})();
 // 版本號（左下角）
 (function(){function put(){const host=document.querySelector('.db-sidebar-footer')||document.querySelector('.db-sidebar');if(!host||document.getElementById('dash-ver'))return;
-  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/11</div>`);}
+  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/12</div>`);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500);})();
 
 // ══ v38（2026/11/11）：① 研究報告「匯入用摘要」指令一鍵複製  ② 琁＆軒買入前確認比例 ══
@@ -24157,6 +24157,87 @@ function _v68Ty(a,m){const n=String(a.bank||a.name||'');return /券|證/.test(n)
   chips.forEach((c,i)=>{const a=rows[i],m=a===lbA,t=V68_TH[i%V68_TH.length];
     c.className='v68-pb'+(m?' m':'');c.innerHTML=`<i class="sp" style="background:${t[0]}"></i><div class="bd"><div class="t"><b>${_ae(a.bank||a.name||'帳戶')}</b><em>${_v68Ty(a,m)}</em></div><div class="v"><span>餘額</span><b class="v15-mono">${_v53m(_b6Bal(a))}</b></div></div><span class="st">${m?'主要':'存'}</span>`;});
 }catch(e){console.warn('v68 acc',e);}return r;};})();
+
+// ══ v69（2026/12/12）河流圖：報告期間照報告原圖畫（每月收盤＋近四季 EPS 換季跳一階），報告之後接每天收盤
+//   資料從報告來：摘要兩行「河流圖月收盤：2021/04=60｜…」「河流圖近四季EPS：2021/04=2.30｜2021/10=2.70｜…」
+//   舊報告：在 ✏️ 改開頭 貼這兩行（可以一次貼好幾檔，每行前面寫代號）
+// ══════════════════════════════════════════════════════════════
+function v69Eps(txt){const o=[];const t=String(txt||'').normalize('NFKC');let m;
+  const re=/(\d{4})\s*(?:[\/\-](\d{1,2})|[Qq]([1-4]))\s*[=＝:]\s*(-?\d+(?:\.\d+)?)/g;
+  while((m=re.exec(t))){let y=+m[1],mo;if(m[2])mo=+m[2];else{const q=+m[3];mo=[0,5,8,11,3][q];if(q===4)y++;}o.push([`${y}-${String(mo).padStart(2,'0')}`,+m[4]]);}
+  const u=new Map();o.forEach(x=>u.set(x[0],x[1]));return[...u.entries()].sort((a,b)=>a[0].localeCompare(b[0]));}
+function _v69Sum(r){const R=rsRep(r);const s=String((R&&R.sum)||'').replace(/\|/g,'｜');
+  const p=s.match(/河流圖月收盤\s*[：:]\s*([^\n]+)/),e=s.match(/河流圖近四季\s*EPS\s*[：:]\s*([^\n]+)/i);return{px:p?v45RvPx(p[1]):[],eps:e?v69Eps(e[1]):[]};}
+(function(){const o=v45RvHead;v45RvHead=function(r){let h=null;try{h=o.apply(this,arguments);}catch(e){}const R=rsRep(r);if(!R)return h;
+  const X=(r.rvX||{})[R.id]||{},S=_v69Sum(r);const px=(X.px&&X.px.length?X.px:null)||(h&&h.px&&h.px.length?h.px:null)||S.px,eps=(X.eps&&X.eps.length?X.eps:null)||S.eps;
+  if(!h){if(!eps.length)return null;h={ym:eps[0][0],base:eps[0][1]};}
+  return{...h,px,eps};};})();
+(function(){const o=v45RvPaint;v45RvPaint=function(code,H){if(H&&H.eps&&H.eps.length)return v69Paint(code,H);return o.apply(this,arguments);};})();
+function v69Paint(code,H){const box=document.getElementById('rs-ch-'+code);const r=(db.research||{})[code];if(!box||!r)return;const C=rsCalc(r),S=C.S,T=_twToday();
+  const L=rsRiverLines(r);if(L.length<2)throw new Error('沒有倍數線');
+  const d0=H.ym+'-01',dR=S.date,dE=_dayDiff(T,dR)<30?_addDays(dR,30):T;
+  const after=(m,p)=>{const b=C.bands.find(x=>Math.abs(x.m-m)<1e-6);return b?b.p:p;};
+  const E=H.eps.slice().sort((a,b)=>a[0].localeCompare(b[0]));const epsAt=ym=>{let v=null;E.forEach(x=>{if(x[0]<=ym)v=x[1];});return v==null?(H.base||E[0][1]):v;};
+  const ms=[];{let [y,m]=H.ym.split('-').map(Number);const end=dR.slice(0,7);while(`${y}-${String(m).padStart(2,'0')}`<=end&&ms.length<400){ms.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++;}}}
+  const nx=ym=>{let [y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++;}return`${y}-${String(m).padStart(2,'0')}-01`;};
+  const lines=L.map(x=>({m:x.m,t:x.p,a:after(x.m,x.p)}));
+  const pts=[[S.date,S.price]].concat((r.px||[]).filter(x=>x[0]>S.date)).filter(x=>x[1]!=null);if(C.p&&(!pts.length||pts[pts.length-1][0]<T))pts.push([T,C.p]);
+  const gp=(H.px||[]).filter(x=>x[0]>=d0&&x[0]<=dR);
+  const al=(r.alerts||[]).filter(a=>a.on).map(a=>({p:rsMprice(C,a.m,a.v),a})).filter(x=>x.p);
+  const bandV=lines.flatMap(l=>ms.map(ym=>l.m*epsAt(ym)).concat([l.t,l.a]));
+  const vs=bandV.concat(pts.map(x=>x[1]),gp.map(x=>x[1]));let mn=Math.min(...vs),mx=Math.max(...vs);al.forEach(x=>{if(x.p>=mn*.7&&x.p<=mx*1.3){mn=Math.min(mn,x.p);mx=Math.max(mx,x.p);}});
+  const pad=(mx-mn)*.08;mn=Math.max(0,mn-pad);mx+=pad;
+  const W=900,Hh=310,L0=46,R0=790,Tp=30,B0=272,spanA=Math.max(1,_dayDiff(dR,d0)),spanB=Math.max(1,_dayDiff(dE,dR)),fb=Math.min(.4,Math.max(.22,spanB/(spanA+spanB))),XR=L0+(1-fb)*(R0-L0);
+  const X=d=>d<=dR?L0+Math.max(0,_dayDiff(d,d0))/spanA*(XR-L0):XR+Math.min(spanB,_dayDiff(d,dR))/spanB*(R0-XR),Y=v=>Tp+(1-(v-mn)/(mx-mn))*(B0-Tp);
+  const f=v=>v.toFixed(1);let s='';
+  const FILL=['#dcfce7','#fef9c3','#ffedd5','#fee2e2','#fce7f3','#ede9fe'];
+  // 每條倍數線：報告期間一個月一段（EPS 換了就跳一階）→ 報告日 → 報告之後
+  const path=l=>{const P=[];ms.forEach(ym=>{const v=l.m*epsAt(ym),a=ym+'-01'<d0?d0:ym+'-01',b=nx(ym)>dR?dR:nx(ym);P.push([X(a),v],[X(b),v]);});P.push([XR,l.t],[R0,l.a]);return P;};
+  const PP=lines.map(path);
+  PP.forEach((hi,i)=>{const lo=i?PP[i-1]:hi.map(p=>[p[0],mn]);s+=`<polygon fill="${FILL[Math.min(i,FILL.length-1)]}" points="${hi.map(p=>f(p[0])+','+f(Y(p[1]))).join(' ')} ${lo.slice().reverse().map(p=>f(p[0])+','+f(Y(p[1]))).join(' ')}"/>`;});
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;s+=`<text x="${L0-6}" y="${Y(v)+4}" font-size="11" fill="#94a3b8" text-anchor="end">${rsFmt(v)}</text>`;}
+  PP.forEach(P=>{s+=`<polyline fill="none" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.1" points="${P.map(p=>f(p[0])+','+f(Y(p[1]))).join(' ')}"/>`;});
+  const lab=lines.map(l=>({y:Y(l.a),t:`${rsFmt(l.m,l.m%1?1:0)} 倍 ${rsFmt(l.a)}`}));lab.sort((a,b)=>b.y-a.y).reduce((prev,x)=>{if(prev-x.y<13)x.y=prev-13;s+=`<text x="${R0+5}" y="${x.y+4}" font-size="11.5" fill="#475569" font-family="JetBrains Mono,monospace">${_ae(x.t)}</text>`;return x.y;},9e9);
+  al.forEach(x=>{if(x.p<mn||x.p>mx)return;s+=`<line x1="${L0}" x2="${R0}" y1="${f(Y(x.p))}" y2="${f(Y(x.p))}" stroke="#dc2626" stroke-width="1.4"/><text x="${L0+6}" y="${Y(x.p)-5}" font-size="11.5" fill="#dc2626" font-weight="800">🔔 你的提醒 ${rsFmt(x.p)}</text>`;});
+  // 月收盤（藍）接到報告日，再接每天收盤
+  const mp=gp.concat(gp.length&&gp[gp.length-1][0]<S.date?[[S.date,S.price]]:[]);
+  if(mp.length>1){s+=`<polyline fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" points="${mp.map(x=>f(X(x[0]))+','+f(Y(x[1]))).join(' ')}"/>`;
+    const hi=gp.reduce((a,b)=>b[1]>a[1]?b:a,gp[0]);s+=`<text x="${f(X(hi[0]))}" y="${f(Y(hi[1])-8)}" font-size="11" fill="#2563eb" font-weight="800" text-anchor="middle">高點 ${rsFmt(hi[1])}（${hi[0].slice(0,7).replace('-','/')}）</text>`;}
+  s+=`<line x1="${XR}" x2="${XR}" y1="${Tp-14}" y2="${B0}" stroke="#0f172a" stroke-dasharray="2 3"/><text x="${XR-6}" y="${Tp-16}" font-size="11" fill="#64748b" font-weight="700" text-anchor="end">報告期間（${gp.length>1?'月收盤・':''}近四季 EPS 換季就跳一階）</text><text x="${XR+6}" y="${Tp-16}" font-size="11" fill="#2563eb" font-weight="800">報告之後・每天收盤</text>`;
+  if(pts.length>1)s+=`<polyline fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" points="${pts.map(x=>f(X(x[0]))+','+f(Y(x[1]))).join(' ')}"/>`;
+  s+=`<circle cx="${XR}" cy="${f(Y(S.price))}" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
+  const lp=pts[pts.length-1];if(pts.length>1){const bx=X(lp[0])-72<L0?X(lp[0])+8:X(lp[0])-72;s+=`<circle cx="${f(X(lp[0]))}" cy="${f(Y(lp[1]))}" r="5.5" fill="#2563eb"/><rect x="${f(bx)}" y="${f(Y(lp[1])-29)}" width="64" height="19" rx="6" fill="#0f172a"/><text x="${f(bx+32)}" y="${f(Y(lp[1])-15)}" font-size="12" fill="#fff" font-weight="800" text-anchor="middle">今天 ${rsFmt(lp[1])}</text>`;}
+  const ym=d=>d.slice(0,7).replace('-','/');s+=[[d0,ym(d0),'start'],[_addDays(d0,Math.round(spanA/2)),ym(_addDays(d0,Math.round(spanA/2))),'middle'],[dR,ym(dR)+' 報告','middle'],[dE,rsMD(dE),'end']].map(x=>`<text x="${f(X(x[0]))}" y="${B0+18}" font-size="11" fill="#64748b" text-anchor="${x[2]}">${x[1]}</text>`).join('');
+  const sum=`河流圖開頭：${H.ym.replace('-','/')}｜${lines.map(l=>`${rsFmt(l.m,l.m%1?1:0)}倍=${rsFmt(l.m*epsAt(H.ym))}`).join('｜')}`;
+  box.innerHTML=`<div class="v45-rvh"><span class=mono>${_ae(sum)}</span><a class=rs-a onclick="v45RvEdit('${code}')">✏️ 改開頭／月收盤／EPS</a></div><svg viewBox="0 0 ${W} ${Hh}" width="100%" style="display:block">${s}</svg><div class=rs-mu style="margin-top:-2px">報告期間照報告原圖：${gp.length>1?'藍線＝每月收盤、':''}色帶＝近四季 EPS × 倍數（${E.length} 次 EPS 變動，換季就跳一階）${gp.length>1?'':'・還沒有月收盤，貼「河流圖月收盤」就會畫出走勢'}；報告之後每天打開系統會記一筆收盤接下去。</div>`;}
+// ── ✏️ 改開頭：也可以貼「河流圖月收盤」「河流圖近四季EPS」 ──
+v45RvPlan=function(code){const t=document.getElementById('v45-rv')?.value||'';const out=[];
+  t.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=l.match(/^(\d{4,6}[A-Z]?)\b\s*(.*)$/);let c=code,body=l;if(m&&/倍|EPS|基準|淨值|河流|收盤/i.test(m[2])){c=m[1];body=m[2];}
+    if(/月收盤/.test(body)){const px=v45RvPx(body.replace(/^.*?月收盤\s*[：:]?/,''));out.push({c,kind:'px',px,ok:!!(px.length&&db.research[c])});return;}
+    if(/近四季\s*EPS/i.test(body)){const eps=v69Eps(body.replace(/^.*?近四季\s*EPS\s*[：:]?/i,''));out.push({c,kind:'eps',eps,ok:!!(eps.length&&db.research[c])});return;}
+    const h=v45RvParse(body.replace(/^.*?河流圖開頭\s*[：:]/,''));out.push({c,kind:'head',h,ok:!!(h&&db.research[c])});});return out;};
+v45RvPrev=function(code){const P=v45RvPlan(code),el=document.getElementById('v45-rvp');if(!el)return;
+  el.innerHTML=P.length?P.map(x=>{const r=db.research[x.c],L=r?rsRiverLines(r):[];const nm=r?_ae(rsCalc(r).S.name||''):'<span style="color:#b91c1c">沒有這檔的研究報告，會略過</span>';
+    let d='';if(x.kind==='px')d=x.px.length?`月收盤 ${x.px.length} 個月（${x.px[0][0].slice(0,7).replace('-','/')}～${x.px[x.px.length-1][0].slice(0,7).replace('-','/')}）`:'<span style="color:#b91c1c">讀不到「2021/04=60」這種月收盤</span>';
+    else if(x.kind==='eps')d=x.eps.length?`近四季 EPS ${x.eps.length} 次變動（${x.eps.map(e=>e[0].replace('-','/')+'='+e[1]).slice(0,4).join('、')}${x.eps.length>4?'…':''}）`:'<span style="color:#b91c1c">讀不到「2021/04=2.30」這種 EPS</span>';
+    else d=x.h?`開頭 <span class=mono>${x.h.ym.replace('-','/')}｜${L.map(l=>`${rsFmt(l.m,l.m%1?1:0)}倍≈${rsFmt(l.m*x.h.base)}`).join('｜')||'EPS='+x.h.base.toFixed(2)}</span>`:'<span style="color:#b91c1c">讀不到日期或數字</span>';
+    return`<div style="padding:4px 0;border-top:1px dashed #e2e8f0">${x.ok?'✅':'⚠️'} <b>${_ae(x.c)}</b> ${nm}　${d}</div>`;}).join(''):'<div class=rs-mu>還沒填</div>';};
+v45RvSave=function(code,clear){const r=db.research[code],R=rsRep(r);
+  if(clear){if(r.rvHead)delete r.rvHead[R.id];if(r.rvX)delete r.rvX[R.id];save();rsModalClose();rsChartPaint(code);return toast('已清除，用回報告摘要裡的資料');}
+  const P=v45RvPlan(code).filter(x=>x.ok);if(!P.length)return toast('沒有讀到可以存的內容');const cs=new Set();
+  P.forEach(x=>{const rr=db.research[x.c],RR=rsRep(rr);cs.add(x.c);
+    if(x.kind==='head'){rr.rvHead=rr.rvHead||{};rr.rvHead[RR.id]={ym:x.h.ym,base:Math.round(x.h.base*10000)/10000};}
+    else{rr.rvX=rr.rvX||{};const o=rr.rvX[RR.id]=rr.rvX[RR.id]||{};o[x.kind]=x.kind==='px'?x.px:x.eps;}});
+  save();rsModalClose();try{rsRender();}catch(e){}setTimeout(()=>{try{rsChartPaint(code);}catch(e){}},50);toast(`✓ 已存 ${cs.size} 檔的河流圖資料`);};
+(function(){const o=v45RvEdit;v45RvEdit=function(code){const r=o.apply(this,arguments);try{
+  const tip=document.querySelector('.rs-mu')&&[...document.querySelectorAll('.rs-mu')].find(e=>/最左邊那個月/.test(e.textContent));
+  if(tip)tip.insertAdjacentHTML('beforeend',`<br><b>想讓報告期間跟報告原圖一樣：</b>再貼兩行，<span class=mono>河流圖月收盤：2021/04=60｜2021/05=63…</span>、<span class=mono>河流圖近四季EPS：2021/04=2.30｜2021/10=2.70…</span>（只寫 EPS 有變的月份）。前面一樣可以寫代號。`);
+  const h=document.querySelector('.rs-h');if(h)h.firstChild.textContent='✏️ 河流圖開頭／月收盤／近四季 EPS　';}catch(e){}return r;};})();
+// ── 新報告的提問範本：多要「月收盤（每個月）」和「近四季 EPS（有變的月份）」 ──
+(function(){const o=v45RsPrompt;v45RsPrompt=function(){let P=o.apply(this,arguments);
+  const a='河流圖月收盤：無\n（河流圖月收盤：選填，圖裡每月收盤，例如 2021/01=52｜2021/02=55…；沒有就寫無）';
+  const b='河流圖月收盤：2021/01=52｜2021/02=55｜…\n（河流圖月收盤：河流圖裡每個月的月底收盤，從河流圖開頭那個月一路寫到報告那個月，一個月都不要漏）\n河流圖近四季EPS：2021/01=4.15｜2021/05=4.60｜…\n（河流圖近四季EPS：河流圖用來算倍數線的近四季 EPS，只寫有變動的月份，意思是「從這個月開始用這個 EPS」；有依配股調整就寫調整後的）';
+  return P.includes(a)?P.replace(a,b):P;};})();
 </script>
 
 </div><!-- /main-content -->
