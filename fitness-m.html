@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1133</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1134</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1627,6 +1627,9 @@ function cpInfo(){const c=cpD().ch,V=cpCur();if(!V)return;document.getElementByI
 .cp-tb{border-collapse:collapse;font-size:13px;margin-top:8px;white-space:nowrap}.cp-tb th{color:#64748b;font-weight:700;padding:4px 8px}.cp-tb td{padding:5px 8px;text-align:center;border-top:1px solid #f1f5f9}.cp-tb td:first-child{text-align:left}
 `;document.head.appendChild(st);})();
 
+
+// 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
+try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
 </body>
 </html>
