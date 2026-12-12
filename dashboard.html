@@ -22217,7 +22217,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v75';
+const DASH_VER='v76';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24376,6 +24376,42 @@ function aiPlain(t){return String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<
 ['qrPromptText','abPromptText','advCardPrompt'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){return aiPlain(o.apply(this,arguments));};}catch(e){}});
 // 年度回顧：小標「本季數字」改成「本年數字」
 (function(){const o=window.qrPromptText;if(typeof o!=='function')return;window.qrPromptText=function(){const t=o.apply(this,arguments);return /^你是我的投資教練。以下是我 \d{4} 全年/.test(t)?t.replace('【本季數字】','【本年數字】'):t;};})();
+// ══ v76（2026/12/12）實際模擬 AI 回覆、貼回自測後修正 ══
+// 1) 河流圖問題：每檔寫清楚期間；看不到報告時改查公開資料，不再只回「找不到」
+function aiRvPeriod(c){const r=db.research[c],S=rsCalc(r).S,end=String(S.date||'').slice(0,7);let st='';
+  try{const h=v45RvHead(r);if(h&&h.ym)st=h.ym;}catch(e){}
+  if(!st&&end){const y=+end.slice(0,4)-5;st=y+end.slice(4);}return{st:st.replace('-','/'),end:end.replace('-','/')};}
+function aiRvQuestion(codes){const C=(codes&&codes.length?codes:aiRvMissing());
+  const L=C.map(c=>{const r=db.research[c],S=rsCalc(r).S,P=aiRvPeriod(c);return`・${c} ${S.name||r.name||''}｜報告日期 ${String(S.date||'').replace(/-/g,'/')}｜河流圖期間 ${P.st} ～ ${P.end}`;});
+  const ex=C[0]||'2211';
+  return`我要補「本益比河流圖」的資料，${L.length>1?`共 ${L.length} 檔`:'這一檔'}：\n${L.join('\n')}\n\n每一檔給我兩行，格式照這樣（每行最前面寫代號，數字不要加單位）：\n${ex} 河流圖月收盤：2021/04=60｜2021/05=63｜…\n${ex} 河流圖近四季EPS：2021/04=2.30｜2021/10=2.70｜…\n\n規則：\n1. 資料來源：這個對話裡如果有這檔的研究報告，就用報告河流圖的數字；沒有的話，請直接上網查公開資料，不要因為沒有報告就不給（例如 Goodinfo 個股的「本益比河流圖（月線）」頁面，就有每個月的收盤價和近四季 EPS）。\n2. 河流圖月收盤：上面寫的期間內，每個月最後一個交易日的收盤價，從第一個月寫到最後一個月，一個月都不要漏。\n3. 河流圖近四季EPS：近四季累計 EPS，依財報公布月份更新，只寫有變動的月份（意思是「從這個月開始用這個 EPS」）；有配股就寫還原後的。\n4. 真的查不到的那一檔，寫「代號 找不到資料」，其他檔照樣給。\n5. 全部的行集中放在一個程式碼區塊裡，不要加粗、不要加項目符號，方便我整段複製。`;}
+// 2) 貼回整理：AI 常用「**1215 卜蜂**」當標題、下面的行不寫代號 → 自動補上代號；前後的說明文字不當成資料
+function aiRvClean(t,first){const known=new Set(Object.keys(db.research||{}));let cur=first||'';const miss=[],out=[];
+  String(t||'').split('\n').forEach(raw=>{let l=raw.replace(/^```.*$/,'').replace(/\*\*|__|`/g,'').replace(/^\s*(?:[-*•・>]|\d+[.)、])\s+/,'').trim();if(!l)return;
+    const m=l.match(/^(\d{4,6}[A-Z]?)\b\s*(.*)$/);const hasData=/\d{4}\s*[\/\-年.]\s*\d{1,2}/.test(l)&&(/倍\s*[=＝:]\s*\d/.test(l)||/(?:基準|EPS|每股淨值|BVPS)\s*[=＝:]\s*\d/i.test(l)||/\d{4}\s*[\/\-]\s*\d{1,2}\s*[=＝]\s*\d/.test(l));
+    if(/找不到(?:報告|資料)/.test(l)){const c=m&&known.has(m[1])?m[1]:cur;if(c&&!miss.includes(c))miss.push(c);return;}
+    if(!hasData){const h=l.match(/(?:^|[^\d])(\d{4,6}[A-Z]?)(?![\d\/])/);if(h&&known.has(h[1])&&l.length<=40)cur=h[1];return;}
+    if(m&&known.has(m[1])){cur=m[1];out.push(l);return;}
+    const n=l.match(/^(?:[^\d\s：:]{1,8}\s*)?(\d{4,6}[A-Z]?)\s+(.*河流圖.*)$/);if(n&&known.has(n[1])){cur=n[1];out.push(n[1]+' '+n[2]);return;}
+    out.push((cur?cur+' ':'')+l.replace(/^.*?(河流圖)/,'$1'));});
+  return{text:out.join('\n'),miss};}
+(function(){const o=v45RvPlan;v45RvPlan=function(code){const el=document.getElementById('v45-rv');if(!el||!/\S/.test(el.value))return o.apply(this,arguments);
+    const raw=el.value,R=aiRvClean(raw,code);window._aiRvMiss=R.miss;el.value=R.text;try{return o.apply(this,arguments);}finally{el.value=raw;}};})();
+(function(){const o=v45RvPrev;v45RvPrev=function(code){const r=o.apply(this,arguments);try{const M=window._aiRvMiss||[],el=document.getElementById('v45-rvp');
+    if(el&&M.length)el.insertAdjacentHTML('beforeend',`<div style="padding:6px 0;border-top:1px dashed #e2e8f0;color:#b45309">⚠️ AI 說這幾檔找不到資料，這次不會改：${M.map(c=>`<b>${c}</b> ${_ae(rsCalc(db.research[c]||{}).S.name||'')}`).join('、')}<br><span class=rs-mu>可以晚點再按「📋 複製問題」問一次。</span></div>`);}catch(e){}return r;};})();
+// 3) 萬用貼上：只有「找不到」的回覆也認成河流圖（不會被當成季報存進去）；年度回顧存到「全年」，不會蓋掉季報
+(function(){const o=aiKind;aiKind=function(t){const k=o.apply(this,arguments);if(k==='qr'&&/^\s*`*\s*\d{4,6}[A-Z]?\s+找不到(?:報告|資料)/m.test(String(t||'')))return'rv';return k;};})();
+function aiIsYear(t){return /^##\s*[一二三四五]、\s*本年|明年給自己/m.test(String(t||''));}
+function aiYKey(){const k=aiQKey();if(!k)return null;const t=_twToday(),y=+t.slice(0,4),m=+t.slice(5,7);return (m<=1?y-1:y)+'Y';}
+(function(){const o=aiUniGo;aiUniGo=function(){const t=document.getElementById('ai-u')?.value||'',k=document.getElementById('ai-uks')?.value;
+  if(k==='rv'){if(!t.trim())return toast('先貼上 AI 的回覆');window._aiRvMiss=[];const R=aiRvClean(t,'');const c=(R.text.match(/^(\d{4,6}[A-Z]?)\b/)||[])[1]||R.miss[0]||aiRvMissing()[0]||Object.keys(db.research||{})[0];if(!c)return toast('還沒有研究報告');
+    v45RvEdit(c);setTimeout(()=>{try{const x=document.getElementById('v45-rv');x.value=t;v45RvPrev(c);}catch(e){console.warn('ai rv',e);}},120);return;}
+  if(k==='qr'&&aiIsYear(t)){const q=aiYKey();if(!q)return toast('還沒有季報資料');rsModalClose();openQuarterReport(q);setTimeout(()=>{try{qrEditAI();const x=document.getElementById('qr-ai-input');if(x){x.value=t;x.focus();}toast(`已貼到 ${q.slice(0,4)} 全年回顧，確認沒問題按「💾 儲存回顧」`);}catch(e){}},120);return;}
+  return o.apply(this,arguments);};})();
+(function(){const o=aiUniPrev;aiUniPrev=function(){const r=o.apply(this,arguments);try{const t=document.getElementById('ai-u').value,el=document.getElementById('ai-uk');
+  if(document.getElementById('ai-uks').value==='qr'&&aiIsYear(t)&&el)el.innerHTML=el.innerHTML.replace(/會存到 <b>[^<]*<\/b>/,`會存到 <b>${(aiYKey()||'').slice(0,4)} 全年</b>`);}catch(e){}return r;};})();
+// 回填中心的說明：不用再回到當初的對話，開新對話問也可以
+(function(){const o=aiItems;aiItems=function(){const I=o.apply(this,arguments);try{const x=I.find(i=>i.k==='rv');if(x)x.d=x.d.replace('回到當初做報告的對話問一次','複製問題貼給 Claude（有報告就照報告，沒有會自己查公開資料）');}catch(e){}return I;};})();
 </script>
 
 </div><!-- /main-content -->
