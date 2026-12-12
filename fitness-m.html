@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1135</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1138</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1353,7 +1353,8 @@ function cpGuessG(n){n=String(n);if(/腹/.test(n))return'abs';if(/股二頭|股�
   if(/胸|臥推|夾胸|飛鳥/.test(n))return'chest';if(/蹲|腿|臀|硬舉|小腿|股|外夾|內收|弓箭/.test(n))return'legs';if(/背|划船|下拉|引體/.test(n))return'back';return null;}
 function cpBig(n){return /槓鈴|深蹲|硬舉|臥推|肩推|臀推|划船|下拉|雙槓|腿推/.test(n)&&!/直臂/.test(n);}
 const CP_KEY=['直臂','單臂','反向','上胸','下胸','V型','面拉','前平舉','後勾','伸展','外夾','內收','坐姿','站姿','上斜','下斜','窄握','寬握','錘式','集中'];
-function cpMatch(n){const g=cpGuessG(n);let id=null;try{id=findEx(n);}catch(e){}if(id&&g&&db.ex[id]&&db.ex[id].g!==g)id=null;
+function cpMatch(n){{const ST=x=>String(x||'').replace(/（[^）]*）|\([^)]*\)/g,'').replace(/[\s_＿]/g,'');const c=Object.entries(db.ex).filter(([id,x])=>!x.off&&ST(x.n)===ST(n)).sort((a,b)=>exUsed(b[0])-exUsed(a[0]))[0];if(c)return c[0];}
+  const g=cpGuessG(n);let id=null;try{id=findEx(n);}catch(e){}if(id&&g&&db.ex[id]&&db.ex[id].g!==g)id=null;
   if(id&&db.ex[id]){const a=_exNorm(n),b=_exNorm(db.ex[id].n);if(CP_KEY.some(k=>a.includes(k)!==b.includes(k)))id=null;}if(id&&db.ex[id]&&db.ex[id].off)id=null;return id;}
 // ── 拆課表 ──
 function cpParse(text){
@@ -1448,7 +1449,7 @@ function cpHomeCoach(){const V=cpCur(),o=openSess(),N=cpNext(),c=cpCh(),T=today(
 function cpPickDay(){const V=cpCur(),N=cpNext();const p=localStorage.getItem('cp_pick');return(p&&V.days.find(d=>d.name===p))||(N&&N.d);}
 (function(){const _h=vHome;vHome=function(){const r=_h.apply(this,arguments);try{
   const app=$('app');const c=cpCh();
-  if(cpMode()==='coach'){app.innerHTML=cpToggle()+'<div data-cp>'+cpHomeCoach()+'</div>';const d=cpPickDay(),o=openSess();
+  if(cpMode()==='coach'){const _oth=cpGrabOther(app);app.innerHTML=cpToggle()+'<div data-cp>'+cpHomeCoach()+'</div>';cpPutOther(app,_oth);const d=cpPickDay(),o=openSess();
     bar(o?`<button class="btn pri" style="background:#0d9488" onclick="go('sess','${o.id}')">▶ 繼續${o.prog?'任務':'訓練'}</button>`:d?`<button class="btn pri" style="background:#0d9488" onclick="cpStart('${esc(d.name)}')">▶ 開始 ${esc(d.name)}（${d.items.length} 關）</button>`:'');}
   else{let pre=cpToggle();if(c){const S=cpStamps(c),W=Math.max(1,Math.min(c.weeks,cpWeekOf(c,today()))),V=cpCur(),got=Object.values(S).reduce((a,s)=>a+s.size,0),left=V?V.days.filter(d=>!(S[W]&&S[W].has(d.name))).length:0;
       pre+=`<div class="card cp-pause" onclick="cpSetMode('coach')"><span style="font-size:24px">⏸</span><div style="flex:1"><b>${c.weeks} 週挑戰暫停中</b><div class=mu>第 ${W} 週・已蓋 ${got}/${c.weeks*(V?V.days.length:4)} 章${left?`・這週還差 ${left} 練`:''}</div></div><span class="cp-pill">回來 ›</span></div>`;}
@@ -1456,6 +1457,10 @@ function cpPickDay(){const V=cpCur(),N=cpNext();const p=localStorage.getItem('cp
 }catch(e){console.warn('cp home',e);}return r;};})();
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'){const app=$('app'),m=app&&app.querySelector('.cp-mode');if(m){const ps=app.querySelector('.cp-pause');if(ps)app.prepend(ps);app.prepend(m);}}}catch(e){console.warn('cp top',e);}return r;};})();
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'&&cpMode()==='coach'){const app=$('app');if(app&&app.querySelector('.cp-mode'))[...app.children].forEach(e=>{if(!e.matches('.cp-mode,.cp-pause,.phn,.abc,.rpnag')&&!e.hasAttribute('data-cp'))e.remove();});}}catch(e){console.warn('cp home2',e);}return r;};})();
+
+// 教練課表首頁：保留「其他」（體重、InBody、訓練紀錄、動作清單、給教練、身形照）和「最近 N 天」
+function cpGrabOther(app){const C=[...app.children];const i=C.findIndex(e=>e.classList.contains('h')&&/^其他/.test((e.textContent||'').trim()));return i<0?[]:C.slice(i);}
+function cpPutOther(app,L){if(!L.length)return;const box=document.createElement('div');box.setAttribute('data-cp','');box.className='cp-oth';L.forEach(n=>box.appendChild(n));app.appendChild(box);}
 function cpStart(name){const V=cpCur();const d=V&&V.days.find(x=>x.name===name);if(!d)return;
   const o=openSess();if(o&&!confirm('還有一場訓練沒按「練完了」，要另外開始新的任務嗎？'))return go('sess',o.id);
   const gs=[...new Set(d.items.filter(it=>!it.cardio&&it.ex&&db.ex[it.ex]).map(it=>db.ex[it.ex].g))];
@@ -1651,6 +1656,56 @@ function cpLock(){const c=cpActive(),V0=cpCur();if(!c||!V0)return;const S=cpStam
   document.body.appendChild(el);}
 function cpUnlock(){const v=(document.getElementById('cp-pw')||{}).value||'';if(v!==EX_DEL_PW){const e=document.getElementById('cp-pwe');if(e)e.textContent='密碼不對';return;}
   const D=cpD();D.unlock=today();D.mode='own';cpSave();document.getElementById('cps')?.remove();toast('🔓 今天可以用自己的菜單');render();}
+
+// ══ fitm_v35（v1137）一次性整理：匯入教練課表時多建的重複動作 → 併回原本有紀錄的動作，名稱改成教練課表的寫法 ══
+const CP_MERGE1=[['闊背_滑輪下拉','闊背滑輪下拉'],['繩索_ V 型划船','繩索V型划船'],['闊背_雙繩直臂下拉','闊背直臂下拉'],['股四頭坐姿腿部伸展','股四頭腿伸展'],
+  ['股二頭_機器後勾','股二頭後勾'],['繩索後三角（面拉）','繩索面拉'],['機器_二頭','機器二頭'],['機器上下腹_負重卷腹','機器上下腹捲腹'],['羅馬尼亞硬舉','羅馬尼亞硬舉']];
+function _cpN(x){return String(x||'').replace(/\s/g,'');}
+function cpMergeEx(dup,keep){let moved=0;
+  db.sessions.forEach(s=>{let ch=false;(s.items||[]).forEach(it=>{if(it.ex===dup){it.ex=keep;ch=true;moved++;}});
+    if(ch){const seen={};s.items=(s.items||[]).filter(it=>{if(it.ex!==keep)return true;if(!seen[keep]){seen[keep]=it;return true;}seen[keep].sets=(seen[keep].sets||[]).concat(it.sets||[]);return false;});touch(s);}
+    if(s.prog&&s.prog.sub)Object.keys(s.prog.sub).forEach(k=>{if(s.prog.sub[k]===dup){s.prog.sub[k]=keep;touch(s);}});});
+  cpD().vers.forEach(v=>v.days.forEach(d=>d.items.forEach(it=>{if(it.ex===dup)it.ex=keep;})));
+  (db._del.ex=db._del.ex||{})[dup]=Date.now();delete db.ex[dup];return moved;}
+function cpMigrate1(){try{if(!db.cfg||db.cfg.cpMig1||!cpCur())return;let mg=0,rn=0;
+  CP_MERGE1.forEach(([on,nn])=>{const A=Object.entries(db.ex).filter(([id,e])=>_cpN(e.n)===_cpN(on)),B=Object.entries(db.ex).filter(([id,e])=>_cpN(e.n)===_cpN(nn));
+    const all=[...new Map([...A,...B]).entries()].map(([id,e])=>({id,e,u:exUsed(id)}));if(all.length<2)return;
+    // 留：原本名字＋有紀錄的；同名（羅馬尼亞硬舉）就留腿、紀錄多的
+    let keep=all.filter(x=>_cpN(x.e.n)===_cpN(on)&&on!==nn).sort((a,b)=>b.u-a.u)[0];
+    if(!keep)keep=all.slice().sort((a,b)=>(b.u-a.u)||((b.e.g==='legs')-(a.e.g==='legs')))[0];
+    all.forEach(x=>{if(x.id===keep.id)return;if(on!==nn&&_cpN(x.e.n)===_cpN(on))return;cpMergeEx(x.id,keep.id);mg++;});
+    if(db.ex[keep.id]&&db.ex[keep.id].n!==nn){db.ex[keep.id].n=nn;touch(db.ex[keep.id]);rn++;}});
+  // 其他已對到的：名字去掉底線、空白、括號後一樣才改（例如 機器_肩推→機器肩推；啞鈴肩推（單手）不會被改）；對錯的改指向名字相符的那個
+  const ST=x=>String(x||'').replace(/（[^）]*）|\([^)]*\)/g,'').replace(/[\s_＿]/g,'');
+  cpD().vers.forEach((V,vi,VS)=>V.days.forEach(d=>d.items.forEach(it=>{if(it.cardio||!it.ex)return;let e=db.ex[it.ex];
+    if(!e||ST(e.n)!==ST(it.n)){const c=Object.entries(db.ex).filter(([id,x])=>!x.off&&ST(x.n)===ST(it.n)).sort((a,b)=>exUsed(b[0])-exUsed(a[0]))[0];if(c){it.ex=c[0];e=c[1];}}
+    if(vi===VS.length-1&&e&&ST(e.n)===ST(it.n)&&e.n!==it.n){e.n=it.n;touch(e);rn++;}})));
+  db.cfg.cpMig1=today();cpSave();if(mg||rn)toast(`🔧 動作整理好了：合併 ${mg} 個重複・改名 ${rn} 個`);render();}catch(e){console.warn('cp mig',e);}}
+setTimeout(async()=>{try{await pull();}catch(e){}cpMigrate1();},1200);
+
+// ══ fitm_v36（v1138）動作清單：上方七大類切換＋每個動作顯示器材照片（沒拍的顯示小人）══
+let MGRG=localStorage.getItem('ft_mgrg')||'chest';
+function mgrG(g){MGRG=g;try{localStorage.setItem('ft_mgrg',g);}catch(e){}render();window.scrollTo(0,0);}
+(function(){const o=vMgr;vMgr=function(){const r=o.apply(this,arguments);try{
+  if(!GROUPS_ALL.some(g=>g[0]===MGRG))MGRG='chest';
+  const app=$('app');const hs=[...app.querySelectorAll('.gh2')];
+  const cnt=g=>exList(g,true).filter(e=>!e.off).length;
+  hs.forEach((h,i)=>{const g=GROUPS_ALL[i]&&GROUPS_ALL[i][0],card=h.nextElementSibling;if(g!==MGRG){h.remove();card&&card.remove();return;}
+    card&&card.querySelectorAll('.mgr').forEach(row=>{const b=row.querySelector('button[onclick^="renEx("]');if(!b)return;const id=(b.getAttribute('onclick').match(/renEx\('([^']+)'/)||[])[1];const e=db.ex[id];if(!e)return;
+      const t=_eqThumb(e.ph);const th=document.createElement('div');th.className='mg-th';th.innerHTML=t?`<img src="${t}" alt="">`:pkFig(e.g);if(!t&&e.ph)eqUrl(e.ph).then(u=>{if(u)th.innerHTML=`<img src="${u}" alt="">`;}).catch(()=>{});
+      th.onclick=ev=>{ev.stopPropagation();try{e.ph?eqSheet(id):eqPick(id);}catch(x){}};th.title=e.ph?'看大圖／重拍／備註':'拍器材照片';if(!e.ph)th.insertAdjacentHTML('beforeend','<span class="mg-cam">📷</span>');
+      row.classList.add('mg-r');row.prepend(th);
+      if(e.ph&&e.ph.note){const sp=row.querySelector('span');sp&&sp.insertAdjacentHTML('beforeend',`<div class="mg-nt">📍 ${esc(e.ph.note)}</div>`);}});});
+  app.insertAdjacentHTML('afterbegin',`<div class="mg-tabs">${GROUPS_ALL.map(g=>`<span class="${g[0]===MGRG?'on':''}" style="${g[0]===MGRG?`background:${g[2]};border-color:${g[2]}`:''}" onclick="mgrG('${g[0]}')">${g[1]} <em>${cnt(g[0])}</em></span>`).join('')}</div>`);
+}catch(e){console.warn('v36 mgr',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.mg-tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:8px 0 10px;margin:-4px 0 4px;background:var(--bg,#f1f5f9)}
+.mg-tabs span{padding:7px 0 5px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;font-size:14.5px;color:#334155;cursor:pointer;text-align:center;line-height:1.15}
+.mg-tabs span em{display:block;font-style:normal;font-size:11px;opacity:.75;font-weight:700}.mg-tabs span.on{color:#fff}
+.mgr.mg-r{align-items:center;gap:10px}.mg-th{width:52px;height:52px;border-radius:10px;overflow:hidden;background:#f1f5f9;flex:none;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mg-th img{width:100%;height:100%;object-fit:cover}.mg-th svg{width:44px;height:44px}.mg-cam{position:absolute;right:1px;bottom:0;font-size:12px}
+.mg-nt{font-size:11.5px;color:#64748b;margin-top:2px}
+`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
