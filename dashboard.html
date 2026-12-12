@@ -1336,6 +1336,14 @@ body.privacy .v68-m{visibility:hidden}
 .v68-pb .v{display:flex;align-items:baseline;gap:6px;margin-top:1px}.v68-pb .v span{font-size:11px;color:#94a3b8}.v68-pb .v b{font-size:18px;color:#0f172a}.v68-pb.m .v b{font-size:19px}
 .v68-pb .st{align-self:center;margin-right:10px;width:30px;height:30px;border-radius:50%;border:2px solid #dc2626;color:#dc2626;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:.3;flex:none}
 .v68-pb.m .st{opacity:1}
+/* v72（2026/12/12）縮高度（寬度不變）＋質押卡隱藏金額時直接消失 */
+#v53-acc.v54-strip{padding:6px 12px;margin-bottom:9px}
+.v68-pb .bd{padding:4px 10px 4px 12px}.v68-pb .v b{font-size:16.5px}.v68-pb.m .v b{font-size:17.5px}.v68-pb .st{width:26px;height:26px;font-size:10px}
+.v55-ka .v54-k{padding:6px 12px}
+#v53-debt .v53-hero{padding:9px 18px;gap:20px}#v53-debt .v53-big{font-size:27px}
+#v53-debt .v53-k4{gap:10px;margin-bottom:10px}#v53-debt .v53-k{padding:7px 12px}#v53-debt .v53-k>b{font-size:20px;margin:0}
+#v53-debt .v53-g3{gap:12px;margin-top:10px}#v53-debt .v53-g3>.v15-card{padding-top:10px!important;padding-bottom:10px!important}
+body.privacy #v53-debt .v53-cv.privacy-mask{display:none!important}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22209,7 +22217,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v71';
+const DASH_VER='v72';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
