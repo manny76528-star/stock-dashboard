@@ -22321,7 +22321,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v81';
+const DASH_VER='v83';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24623,9 +24623,53 @@ function v81Pass(){
   card.classList.add('v81');
   const anchor=card.querySelector('.v16-pre')||card.querySelector('.v13-hd');anchor.insertAdjacentHTML('afterend',kpi);
   const wrap=document.createElement('div');wrap.className='v81-g';tbl.replaceWith(wrap);wrap.appendChild(tbl);wrap.insertAdjacentHTML('beforeend',v81Side(M));
+  card.querySelector('.v77-sum')?.remove();
   card.querySelectorAll('.v77-t td:nth-child(2)').forEach(td=>td.title=td.textContent.trim());
   return d.innerHTML;}
 (function(){const o=v31TwoWeeks;v31TwoWeeks=function(){try{return v81Pass();}catch(e){console.warn('v81 pass',e);return o.apply(this,arguments);}};})();
+// ══ v83（2026/12/13）手機版改版用的資料：上傳時一起算好放進 mobile_v2.v83（手機版直接讀）══
+function v83Pass(){const M=v77MonthEvents();if(!M.lb)return null;
+  const lbid=M.lb.id,cur=_b6Bal(M.lb),past=M.ev.filter(e=>e.done&&e.acc===lbid).reduce((s,e)=>s+e.amt,0);let bal=cur-past;const start=bal,md=d=>_b6md(d);
+  const rows=v77Rows(M).map(r=>{const mine=r.acc===lbid;if(mine)bal+=r.amt;
+    const nm=r.kind==='fund'?`基金 ${r.n} 筆`:r.kind==='loan'?r.names.join('、'):r.label;
+    return{d:r.eom?'月底':r.d0===r.d1?md(r.d0):`${md(r.d0)}–${r.d1.slice(8)}`,k:r.kind,s:nm,a:Math.round(r.amt),b:mine?Math.round(bal):null,done:!!r.done,est:!!r.est,
+      nt:r.note||(!mine&&r.kind==='loan'?`從 ${r.accNm||'其他帳戶'} 扣`:'')};});
+  const E=M.ev,inT=E.filter(e=>e.amt>0).reduce((s,e)=>s+e.amt,0),outT=-E.filter(e=>e.amt<0).reduce((s,e)=>s+e.amt,0);
+  const fu=E.filter(e=>e.kind==='fund'),by={};fu.forEach(e=>{(by[e.label]=by[e.label]||{n:0,a:0}).n++;by[e.label].a+=-e.amt;});
+  const dd=[...new Set(fu.map(e=>e.date))],dDone=dd.filter(d=>fu.some(e=>e.date===d&&e.done)),W='日一二三四五六';
+  const li=k=>E.filter(e=>e.kind===k).map(e=>({n:e.label.replace(/ 股息|（預估）| 利息$/g,''),d:e.eom?'月底':md(e.date),a:Math.round(Math.abs(e.amt)),done:!!e.done}));
+  return{mo:M.mo,lb:M.lb.bank||'Line Bank',start:Math.round(start),rows,inT:Math.round(inT),outT:Math.round(outT),end:Math.round(bal),
+    cat:{div:li('div'),loan:li('loan'),flex:li('flex'),fund:{by:Object.entries(by).map(([n,v])=>({n,c:v.n,a:Math.round(v.a)})),wd:[...new Set(fu.map(e=>_dowOf(e.date)))].sort().map(w=>W[w]).join('、'),
+      dn:dDone.length,da:Math.round(-fu.filter(e=>e.done).reduce((s,e)=>s+e.amt,0)),ln:dd.length-dDone.length,la:Math.round(-fu.filter(e=>!e.done).reduce((s,e)=>s+e.amt,0))}}};}
+function v83Debt(){const R=cashRunway(45),I=R.I,loans=I.loans,fl=(db.flexLoans||[]).filter(f=>!f.settled);if(!loans.length&&!fl.length)return null;
+  const T=_twToday(),lR=loans.reduce((s,l)=>s+calcLoanRemain(l),0),lO=loans.reduce((s,l)=>s+(l.amount||0),0),fU=fl.reduce((s,f)=>s+(f.used||f.remain||0),0),fL=fl.reduce((s,f)=>s+(f.limit||0),0);
+  const ends=loans.map(l=>({l,e:_cfLoanEnd(l)})).filter(x=>x.e).sort((a,b)=>a.e.ym.localeCompare(b.e.ym)),lastYm=ends.length?ends[ends.length-1].e.ym:'';
+  let fM=I.flexM;try{fM=fl.reduce((a,f)=>a+v45FlexInt(f).amt,0);}catch(e){}const nx=R.evs.find(e=>e.kind==='loan');
+  const mdiff=ym=>{const[y,m]=ym.split(/[\/-]/).map(Number);return(y*12+m)-(+T.slice(0,4)*12+ +T.slice(5,7));},yl=k=>k>=12?`${Math.floor(k/12)} 年${k%12?' '+(k%12)+' 個月':''}`:`${k} 個月`;
+  let chk=[];try{chk=v45FlexChk();}catch(e){}
+  const flex=fl.map(f=>{const c=chk.find(x=>x.f===f||x.f?.id===f.id)||{};let it=+f.monthly||0;try{it=v45FlexInt(f).amt||it;}catch(e){}
+    let nd=null;if(+f.deductDay){const dd=+f.deductDay,d=+T.slice(8,10);let y=+T.slice(0,4),m=+T.slice(5,7);if(d>dd){m++;if(m>12){m=1;y++;}}nd=`${String(m).padStart(2,'0')}/${String(Math.min(dd,_b6Dim(y,m))).padStart(2,'0')}`;}
+    return{n:f.name||f.bank||'不限用途',u:Math.round(f.used||f.remain||0),l:Math.round(f.limit||0),r:+f.rate||0,dd:+f.deductDay||0,nd,it:Math.round(it),t:c.times??null,pl:!!f.calcPledge};});
+  let P=null;try{const p=advPledge();if(p)P={ratio:Math.round(p.ratio*10)/10,lots:Object.keys(p.lots||{}).length};}catch(e){}
+  const Y={};ends.forEach(x=>{const[y,m]=x.e.ym.split('/');(Y[y]=Y[y]||[]).push({m,bank:x.l.bank||'信貸',a:Math.round(x.l.monthly||0)});});
+  const st=loans.map(l=>l.start).filter(Boolean).sort()[0];
+  return{tot:Math.round(lR+fU),lR:Math.round(lR),fU:Math.round(fU),fL:Math.round(fL),nL:loans.length,nF:fl.length,lPct:lO?Math.round((1-lR/lO)*100):0,
+    mon:Math.round(I.loanM+fM),loanM:Math.round(I.loanM),fM:Math.round(fM),
+    next:nx?{d:_b6md(nx.date),l:String(nx.label||''),a:Math.round(-nx.amt),after:nx.after==null?null:Math.round(nx.after)}:null,
+    lastYm,left:lastYm?(mdiff(lastYm)>0?'還 '+yl(mdiff(lastYm)):'這個月'):'',freed:Math.round(I.loanM),
+    th:+db.pledgeThreshold||130,pledge:P,flex,years:Object.keys(Y).sort().map(y=>({y,items:Y[y]})),elapsed:st?yl(-mdiff(st.slice(0,7))):''};}
+function v83Assets(){let R=null;try{R=v13Runway(90);}catch(e){}
+  const cash=(db.cashAccounts||[]).map(c=>({n:c.bank||c.name||'帳戶',b:Math.round(_b6Bal(c)),lb:/line/i.test(c.bank||c.name||'')}));
+  const S=(db.snapshots||[]).filter(s=>s&&s.ym&&s.net!=null).slice(-20).map(s=>({d:s.ym,v:Math.round(s.net)}));
+  return{cash,run:R?{s:(R.series||[]).map(x=>({d:x.date,b:Math.round(x.bal)})),safe:Math.round(R.safe||0),min:R.min?{d:R.min.date,b:Math.round(R.min.bal)}:null,
+    evs:(R.evs||[]).slice(0,12).map(e=>({d:_b6md(e.date),k:e.kind,l:String(e.label||'').replace(/^💰\s*/,''),a:Math.round(e.amt),after:e.after==null?null:Math.round(e.after)}))}:null,trend:S};}
+(function(){const o=buildMobileV2;buildMobileV2=function(){const r=o.apply(this,arguments);
+  try{r.v83={pass:v83Pass()};}catch(e){console.warn('m v83 pass',e);r.v83={};}
+  try{r.v83.debt=v83Debt();}catch(e){console.warn('m v83 debt',e);}
+  try{r.v83.assets=v83Assets();}catch(e){console.warn('m v83 assets',e);}
+  return r;};})();
+// 電腦版右上「📱 手機版」：帶 ?m=1，電腦按了也會留在手機版（不會被自動跳回電腦版）
+(function(){const fx=()=>document.querySelectorAll('a[href="mobile.html"]').forEach(a=>a.setAttribute('href','mobile.html?m=1'));fx();document.addEventListener('DOMContentLoaded',fx);setTimeout(fx,1500);})();
 </script>
 
 </div><!-- /main-content -->
