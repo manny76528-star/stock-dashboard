@@ -1431,6 +1431,23 @@ body.privacy .v77-mid .privacy-mask,body.privacy .v77-pb .privacy-mask{filter:no
 .v77-sum td{padding-top:5px;padding-bottom:2px}
 .v77-pb .v16-pre{padding-top:8px;padding-bottom:8px;margin:4px 0 6px}
 .v77-pb>.v11-sub:last-child{margin-top:3px!important;font-size:11px}
+/* v81 今天頁存摺 E3 */
+.v81-k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.v81-k3>div{border-radius:10px;padding:5px 11px;font-size:12px;font-weight:700;line-height:1.3}
+.v81-k3 b{display:block;font-size:18px;font-weight:800}.v81-k3 span{display:block;font-size:11px;font-weight:500;opacity:.85}
+.v81-in{background:#fef2f2;color:#991b1b}.v81-in b{color:#dc2626}
+.v81-out{background:#f0fdf4;color:#166534}.v81-out b{color:#15803d}
+.v81-net{background:#eff6ff;color:#1e40af}
+.v81-g{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:12px;align-items:start}
+.v81 .v77-t col:nth-child(1){width:80px!important}.v81 .v77-t col:nth-child(3),.v81 .v77-t col:nth-child(4){width:70px!important}.v81 .v77-t col:nth-child(5){width:78px!important}
+.v81 .v77-t td,.v81 .v77-t th{padding-left:4px;padding-right:4px}
+.v81-side{border-left:1px solid #eef0f4;padding-left:11px;font-size:12px;color:#475569}
+.v81-sec+.v81-sec{margin-top:7px}
+.v81-sh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:#0f172a;font-size:12.5px;border-bottom:1px solid #f1f5f9;padding-bottom:1px;margin-bottom:2px}
+.v81-sh b.R{color:#dc2626}.v81-sh b.G{color:#15803d}
+.v81-ln{display:flex;justify-content:space-between;gap:6px;padding:1px 0;line-height:1.35}.v81-ln span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v81-ln b{font-weight:600;color:#0f172a}
+.v81-ln.p span,.v81-ln.p b{color:#a0aec0}
+.v81-nt{font-size:11px;color:#94a3b8;line-height:1.35;margin-top:1px}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22304,7 +22321,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v80';
+const DASH_VER='v81';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24583,6 +24600,32 @@ function v77Pass(){
 // ④ 分頁改名：「💳 借款與質押」→「🔒 質押維持率」（這頁現在只看維持率和擔保品）
 try{V11G.debt.tabs=V11G.debt.tabs.map(t=>t[0]==='pledge'?['pledge','🔒 質押維持率']:t);DB_PAGE_NAMES.pledge='質押維持率';}catch(e){console.warn('v78 tab',e);}
 (function(){const o=v13Index;v13Index=function(){const P=o.apply(this,arguments);try{P.forEach(p=>{if(p.t==='💳 借款與質押'){p.t='🔒 質押維持率';p.k=(p.k||'')+' 借款與質押 擔保品 維持率';}});}catch(e){}return P;};})();
+// ══ v81（2026/12/13）今天頁存摺 E3：上面「進來｜出去｜結餘」三格，右邊細項欄（股息／信貸／基金／利息）══
+function v81Side(M){const md=d=>_b6md(d),f=v=>Math.round(Math.abs(v)).toLocaleString(),E=M.ev;
+  const sec=(ic,nm,cls,tot,lines)=>lines.length?`<div class="v81-sec"><div class="v81-sh"><span>${ic} ${nm}</span><b class="v15-mono ${cls}">${f(tot)}</b></div>${lines.join('')}</div>`:'';
+  const ln=(a,b,done,cls)=>`<div class="v81-ln${done?' p':''}"><span>${a}</span><b class="v15-mono${cls?' '+cls:''}">${b}</b></div>`;
+  const dv=E.filter(e=>e.kind==='div'),lo=E.filter(e=>e.kind==='loan'),fi=E.filter(e=>e.kind==='flex'),fu=E.filter(e=>e.kind==='fund');
+  const s1=sec('💰','進來','R',dv.reduce((s,e)=>s+e.amt,0),dv.map(e=>ln(`${e.done?'✓ ':''}${_ae(e.label.replace(/ 股息/,''))} ${md(e.date)}`,f(e.amt),e.done)));
+  const s2=sec('🏦','信貸','G',-lo.reduce((s,e)=>s+e.amt,0),lo.map(e=>ln(`${e.done?'✓ ':''}${_ae(e.label)} ${md(e.date)}`,f(e.amt),e.done)));
+  let s3='';if(fu.length){const by={};fu.forEach(e=>{(by[e.label]=by[e.label]||{n:0,a:0}).n++;by[e.label].a+=-e.amt;});
+    const dd=[...new Set(fu.map(e=>e.date))],dDone=dd.filter(d=>fu.some(e=>e.date===d&&e.done)),aDone=-fu.filter(e=>e.done).reduce((s,e)=>s+e.amt,0),aLeft=-fu.filter(e=>!e.done).reduce((s,e)=>s+e.amt,0);
+    const W='日一二三四五六',wd=[...new Set(fu.map(e=>_dowOf(e.date)))].sort().map(w=>W[w]).join('、');
+    s3=sec('📅','基金','G',aDone+aLeft,[...Object.entries(by).map(([k,v])=>ln(`${_ae(k)} × ${v.n}`,f(v.a))),`<div class="v81-nt">每週${wd}・已扣 ${dDone.length} 次 ${f(aDone)}・還有 ${dd.length-dDone.length} 次 ${f(aLeft)}</div>`]);}
+  const s4=sec('💳','利息','G',-fi.reduce((s,e)=>s+e.amt,0),fi.map(e=>ln(`${e.done?'✓ ':''}${_ae(e.label.replace(/ 利息$/,''))} ${e.eom?'月底':md(e.date)}`,f(e.amt),e.done)));
+  return`<div class="v81-side">${s1}${s2}${s3}${s4}</div>`;}
+function v81Pass(){
+  const html=v77Pass(),M=v77MonthEvents();if(!M.lb)return html;
+  const lbid=M.lb.id,inT=M.ev.filter(e=>e.amt>0).reduce((s,e)=>s+e.amt,0),outT=-M.ev.filter(e=>e.amt<0).reduce((s,e)=>s+e.amt,0),net=inT-outT;
+  const cur=_b6Bal(M.lb),past=M.ev.filter(e=>e.done&&e.acc===lbid).reduce((s,e)=>s+e.amt,0),end=cur-past+M.ev.filter(e=>e.acc===lbid).reduce((s,e)=>s+e.amt,0);
+  const f=v=>Math.round(Math.abs(v)).toLocaleString(),nDiv=M.ev.filter(e=>e.kind==='div').length;
+  const kpi=`<div class="v81-k3"><div class="v81-in">💰 進來<b class="v15-mono">+${f(inT)}</b><span>股息 ${nDiv} 筆</span></div><div class="v81-out">💸 出去<b class="v15-mono">−${f(outT)}</b><span>信貸・基金・利息</span></div><div class="v81-net">💵 結餘<b class="v15-mono" style="color:${net>=0?'#dc2626':'#15803d'}">${net>=0?'+':'−'}${f(net)}</b><span>月底 Line Bank 剩 ${f(end)}</span></div></div>`;
+  const d=document.createElement('div');d.innerHTML=html;const card=d.querySelector('.v77-pb'),tbl=card&&card.querySelector('.v77-t');if(!tbl)return html;
+  card.classList.add('v81');
+  const anchor=card.querySelector('.v16-pre')||card.querySelector('.v13-hd');anchor.insertAdjacentHTML('afterend',kpi);
+  const wrap=document.createElement('div');wrap.className='v81-g';tbl.replaceWith(wrap);wrap.appendChild(tbl);wrap.insertAdjacentHTML('beforeend',v81Side(M));
+  card.querySelectorAll('.v77-t td:nth-child(2)').forEach(td=>td.title=td.textContent.trim());
+  return d.innerHTML;}
+(function(){const o=v31TwoWeeks;v31TwoWeeks=function(){try{return v81Pass();}catch(e){console.warn('v81 pass',e);return o.apply(this,arguments);}};})();
 </script>
 
 </div><!-- /main-content -->
