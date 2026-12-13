@@ -110,6 +110,12 @@ body.priv .pm{filter:blur(7px);color:#94a3b8!important;user-select:none}
 .m8y .y{width:44px;font-family:'JetBrains Mono',monospace;font-weight:900;color:#6d28d9;font-size:14.5px;flex:none}.m8y .x{flex:1;font-size:13.5px;line-height:1.6;color:#334155}.m8y .x b{color:#dc2626;font-family:'JetBrains Mono',monospace}
 .m8svg{width:100%;display:block}
 .m8warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:10px}
+/* 信貸 L2 */
+.m8loans .v19-row{padding:0!important;background:none!important;border-radius:0;border-top:1px solid #f1f5f9}.m8loans .v19-row:first-of-type{border-top:0}
+.m8loans .v19-row[open]{background:#faf5ff!important;border-radius:12px;padding:0 6px 6px!important}
+.m8lr{display:flex;align-items:center;gap:11px;padding:9px 2px}.m8ring{width:42px;height:42px;flex:none}
+.m8lr .l{flex:1;min-width:0}.m8lr .l b{font-size:14.5px;font-weight:800;color:#0f172a;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m8lr .l div{font-size:12px;color:#64748b;font-weight:600}
+.m8lr .r{text-align:right;flex:none}.m8lr .r b{display:block;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:800;color:#15803d}.m8lr .r span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#94a3b8}
 </style>
 </head>
 <body class="priv">
@@ -532,8 +538,16 @@ function m8Assets(){const A=M8().assets;if(!A)return null;const tot=A.cash.reduc
   else h+=`<div class="m8c"><h3>📊 資產趨勢</h3><div class="muted">每週五快照累積兩週以上，這裡就會畫出淨資產的線。</div></div>`;
   return h;}
 
+// ── 借貸頁的信貸：L2 進度圈＋兩層文字（點一筆一樣打開還款集點卡）──
+function m8Ring(p){const c=2*Math.PI*15,v=Math.max(0,Math.min(100,+p||0));return`<svg class="m8ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#ede9fe" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c*v/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/><text x="18" y="21.3" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6d28d9" font-family="JetBrains Mono,monospace">${Math.round(v)}%</text></svg>`;}
+function m8Loans(card){const L=(M.assets&&M.assets.loans)||[];card.classList.add('m8loans');const h=card.querySelector('h3');if(h)h.innerHTML=`🏦 信貸 ${L.length} 筆<span class="muted" style="margin-left:auto;font-weight:500;font-size:12px">點一筆看集點卡 🎫</span>`;
+  card.querySelectorAll('details.v19-row').forEach((d,i)=>{const l=L[i];if(!l)return;const s=d.querySelector('summary');if(!s)return;
+    s.innerHTML=`<div class="m8lr">${m8Ring(l.pct)}<div class="l"><b>${E(l.bank)}</b><div>${l.day?'每月 '+l.day+' 號':''}${l.day&&l.left!=null?'・':''}${l.left!=null?'還剩 '+l.left+' 期':''}</div></div><div class="r"><b>−${fm(l.monthly)}</b><span>剩 ${fm(l.rem)}</span></div></div>`;});}
 // ── 每次畫面更新後：把各頁內容搬到新位置 ──
-(function(){const _r=render;render=function(){_r.apply(this,arguments);try{m8After();}catch(e){console.warn('m50',e);}};})();
+// 擔保品：同一檔（同代號）合併成一行，張數加總，張數多的排前面
+function m8MergePledge(){try{const A=M&&M.pledge&&M.pledge.assets;if(!A||A._m)return;const by={};A.forEach(a=>{const k=String(a.code||'').trim();if(!by[k])by[k]={code:k,lots:0,price:a.price??null};by[k].lots+=+a.lots||0;if(by[k].price==null&&a.price!=null)by[k].price=a.price;});
+  const L=Object.values(by).sort((a,b)=>b.lots-a.lots);L._m=1;M.pledge.assets=L;}catch(e){console.warn('m8 merge',e);}}
+(function(){const _r=render;render=function(){m8MergePledge();_r.apply(this,arguments);try{m8After();}catch(e){console.warn('m50',e);}};})();
 function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getElementById('pg-ast'),today=document.getElementById('pg-today'),debt=document.getElementById('pg-debt');
   // 今天：現金列＋下次信貸扣款提醒（從原本的投資頁搬過來）＋本月存摺
   const cbar=inv.querySelector('.cbar'),pop=[...inv.querySelectorAll(':scope>.card')].find(c=>/下次信貸扣款/.test(c.textContent));
@@ -541,11 +555,11 @@ function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getE
   today.insertAdjacentHTML('beforeend',m8Pass());
   // 借貸：新總覽＋原本的信貸還款卡
   const loans=[...ast.querySelectorAll('.card')].find(c=>/🏦 信貸/.test(c.querySelector('h3')?.textContent||''));
-  debt.innerHTML=m8Debt();const slot=debt.querySelector('#m8-loans');if(loans&&slot){loans.style.marginTop='10px';slot.replaceWith(loans);}else if(loans)debt.appendChild(loans);
+  debt.innerHTML=m8Debt();if(loans)m8Loans(loans);const slot=debt.querySelector('#m8-loans');if(loans&&slot){loans.style.marginTop='10px';slot.replaceWith(loans);}else if(loans)debt.appendChild(loans);
   // 資產：有新資料就換新版，沒有就留原本的
   const a=m8Assets();if(a!=null)ast.innerHTML=a;
   // 版本
-  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v50');}
+  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v51');}
 </script>
 </body>
 </html>
