@@ -549,7 +549,14 @@ function m8MergePledge(){try{const A=M&&M.pledge&&M.pledge.assets;if(!A||A._m)re
   const L=Object.values(by).sort((a,b)=>b.lots-a.lots);L._m=1;M.pledge.assets=L;}catch(e){console.warn('m8 merge',e);}}
 // ── 手機自己補算：電腦版同步之後、到今天為止該扣的信貸／基金、該入帳的股息，先算進 Line Bank（只改手機上看到的數字，不動雲端資料）──
 let _m8cu=[];
-function m8Catchup(){try{const P=M&&M.v83&&M.v83.pass;if(!P||M._cu)return;M._cu=1;_m8cu=[];const T=today(),Y=(M.date||T).slice(0,4),mo=String(P.mo).padStart(2,'0');
+function m8CatchupOld(){// 沒有 v83 存摺資料時：用每筆信貸的扣款日推算「同步那天之後～今天」該扣的（基金沒資料，先不算）
+  const T=today(),S=M.date||T,L=(M.assets&&M.assets.loans)||[];if(S>=T||!M.lb)return;let delta=0;
+  for(let d=S;d<T;){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10);
+    L.forEach(l=>{if(+l.day===+d.slice(8,10)){const a=-Math.round(l.monthly||0);delta+=a;_m8cu.push({d:d.slice(5).replace('-','/'),s:l.bank,a,k:'loan'});}});}
+  if(!_m8cu.length)return;M.lb.bal=Math.round((M.lb.bal||0)+delta);
+  if(M.pop&&M.pop.date<=T){let best=null;L.forEach(l=>{if(!l.day)return;let y=+T.slice(0,4),m=+T.slice(5,7);if(l.day<=+T.slice(8,10)){m++;if(m>12){m=1;y++;}}const ds=`${y}-${String(m).padStart(2,'0')}-${String(l.day).padStart(2,'0')}`;if(!best||ds<best.date)best={date:ds,label:l.bank,amt:-Math.round(l.monthly)};});
+    if(best)M.pop={date:best.date,label:best.label,amt:best.amt,pre:M.lb.bal,after:M.lb.bal+best.amt,level:M.lb.bal+best.amt<0?'red':'green'};}}
+function m8Catchup(){try{if(!M||M._cu)return;M._cu=1;_m8cu=[];const P=M.v83&&M.v83.pass;if(!P){m8CatchupOld();return;}const T=today(),Y=(M.date||T).slice(0,4),mo=String(P.mo).padStart(2,'0');
   const W='日一二三四五六',wd=new Set(((P.cat.fund||{}).wd||'').split('、').map(x=>W.indexOf(x)).filter(x=>x>=0));
   const dt=(m,d)=>`${Y}-${m}-${String(d).padStart(2,'0')}`,dow=s=>new Date(s+'T12:00:00Z').getUTCDay(),dim=new Date(Date.UTC(+Y,+mo,0)).getUTCDate();
   const out=[];let delta=0;
@@ -590,7 +597,7 @@ function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getE
   // 資產：有新資料就換新版，沒有就留原本的
   const a=m8Assets();if(a!=null)ast.innerHTML=a;
   // 版本
-  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v52');}
+  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v53');}
 </script>
 </body>
 </html>
