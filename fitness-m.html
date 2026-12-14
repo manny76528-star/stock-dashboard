@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1142</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1143</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1785,7 +1785,9 @@ function vExd(){const id=EXD,e=db.ex[id];if(!e){V='mgr';render();return;}$('ttl'
   const tags=`${M.p.length?`<span class="ex-tg p">主要：${M.p.map(k=>MUS_N[k]).join('、')}</span>`:''}${M.s.length?`<span class="ex-tg s">輔助：${M.s.map(k=>MUS_N[k]).join('、')}</span>`:''}`;
   const t=_eqThumb(e.ph),ph=e.ph?`<div class="ex-ph" onclick="eqSheet('${id}')">${t?`<img src="${t}" alt="">`:'📷'}</div>`:`<div class="ex-ph add" onclick="eqPick('${id}')">📷<small>拍器材</small></div>`;
   if(e.ph&&!t)setTimeout(()=>eqUrl(e.ph).then(u=>{const x=document.querySelector('.ex-ph');if(u&&x)x.innerHTML=`<img src="${u}" alt="">`;}).catch(()=>{}),0);
-  let h=`<div class="card ex-hd">${musSvg(M)}<div class="ex-hi"><div>${tags}</div>${S.n?`<div class=mu>上次 ${md(S.last.s.date)}・${exSetTxt(e,S.last.top)}</div><div class=mu>總共練了 ${S.n} 次</div>`:'<div class=mu>還沒練過</div>'}${e.off?'<div class=mu style="color:#b45309">⛔ 已停用</div>':''}</div>${ph}</div>`;
+  let h=e.ph?`<div class="ex-big" onclick="eqSheet('${id}')">${t?`<img src="${t}" alt="">`:''}${e.ph.note?`<span>📍 ${esc(e.ph.note)}</span>`:''}</div>`:'';
+  if(e.ph)setTimeout(()=>eqUrl(e.ph).then(u=>{const x=document.querySelector('.ex-big');if(u&&x){const sp=x.querySelector('span');x.innerHTML=`<img src="${u}" alt="">`+(sp?sp.outerHTML:'');}}).catch(()=>{}),0);
+  h+=`<div class="card ex-hd${e.ph?' sm':''}">${musSvg(M)}<div class="ex-hi"><div>${tags}</div>${S.n?`<div class=mu>上次 ${md(S.last.s.date)}・${exSetTxt(e,S.last.top)}</div><div class=mu>總共練了 ${S.n} 次</div>`:'<div class=mu>還沒練過</div>'}${e.off?'<div class=mu style="color:#b45309">⛔ 已停用</div>':''}</div>${e.ph?'':ph}</div>`;
   if(S.n){const best=S.best,chT=S.ch==null?'—':`${S.ch>=0?'+':''}${S.ch.toFixed(0)}%`;
     h+=`<div class="ex-k3"><div>最佳<b>${exSetTxt(e,best.top)}</b><small>${md(best.s.date)}</small></div><div>估 1RM<b>${S.rm?f1(S.rm)+(e.bw?'':' kg'):'—'}</b><small>${e.bw?'含體重':'最重一下'}</small></div><div>8 週<b style="color:${S.ch==null?'#94a3b8':S.ch>=0?'#dc2626':'#15803d'}">${chT}</b><small>估 1RM 變化</small></div></div>`;
     const P=S.H.slice(-20).map(x=>x.rm||x.reps);if(P.length>=2){const lo=Math.min(...P),hi=Math.max(...P),W=300,Hh=64,y=v=>(Hh-6-(hi===lo?.5:(v-lo)/(hi-lo))*(Hh-14)).toFixed(1),x=i=>(i/(P.length-1)*W).toFixed(1);
@@ -1805,14 +1807,14 @@ function ex_sh_do(fn,id){document.getElementById('ex-sh')?.remove();try{window[f
 
 // ── E3 動作清單圖鑑：每個動作一格（肌肉圖、上次、8 週變化），點了進詳細頁 ──
 (function(){const o=vMgr;vMgr=function(){const r=o.apply(this,arguments);try{const app=$('app'),tabs=app.querySelector('.mg-tabs');if(!tabs)return r;
-  const g=MGRG,L=exList(g,true),on=L.filter(e=>!e.off),off=L.filter(e=>e.off);
-  const card=e=>{const S=exStats(e.id),M=exMus(e),t=_eqThumb(e.ph);return`<div class="ex-gi${e.off?' off':''}" onclick="exOpen('${e.id}')">${musSvg(M,musView(M))}${e.ph?`<span class="ex-cam">📷</span>`:''}<b>${esc(e.n)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}
+  const g=MGRG,L=exList(g,true),on=L.filter(e=>!e.off),off=L.filter(e=>e.off),_exLazy=[];
+  const card=e=>{const S=exStats(e.id),M=exMus(e),t=_eqThumb(e.ph);if(e.ph&&!t)_exLazy.push(e);return`<div class="ex-gi${e.off?' off':''}" onclick="exOpen('${e.id}')">${e.ph?`<div class="ex-pic" data-ph="${e.id}">${t?`<img src="${t}" alt="">`:''}</div>`:`<div class="ex-pic none">${musSvg(M,musView(M))}<span>還沒拍照</span></div>`}<b>${esc(e.n)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}
       <small>${S.n?exSetTxt(e,S.last.top)+(S.ch!=null?` <span style="color:${S.ch>=0?'#dc2626':'#15803d'}">${S.ch>=0?'↑':'↓'}${Math.abs(S.ch).toFixed(0)}%</span>`:''):'還沒練過'}</small></div>`;};
   const gn=(GROUPS_ALL.find(x=>x[0]===g)||[])[1]||'';
   let h=`<div class="ex-grid">${on.map(card).join('')}<div class="ex-gi add" onclick="addEx('${g}')"><span>＋</span><b>新增${gn}動作</b></div></div>`;
   if(off.length)h+=`<details class="ex-off"><summary>⛔ 停用的 ${off.length} 個</summary><div class="ex-grid">${off.map(card).join('')}</div></details>`;
   h+=`<div class="mu" style="margin:8px 4px">點一個動作看紀錄；改名、自重、停用、器材照片在詳細頁的「✏️ 管理」。</div>`;
-  [...app.children].forEach(c=>{if(c!==tabs)c.remove();});tabs.insertAdjacentHTML('afterend',h);}catch(e){console.warn('v1142 mgr',e);}return r;};})();
+  [...app.children].forEach(c=>{if(c!==tabs)c.remove();});tabs.insertAdjacentHTML('afterend',h);_exLazy.forEach(e=>eqUrl(e.ph).then(u=>{const x=document.querySelector(`.ex-pic[data-ph="${e.id}"]`);if(u&&x)x.innerHTML=`<img src="${u}" alt="">`;}).catch(()=>{}));}catch(e){console.warn('v1142 mgr',e);}return r;};})();
 
 // ── 訓練紀錄：每一列裡的動作名稱可以點，直接看那個動作的紀錄 ──
 (function(){const o=vHist;vHist=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#app .hr[onclick^="go(\'sess\'"]').forEach(row=>{const sid=(row.getAttribute('onclick').match(/go\('sess','([^']+)'/)||[])[1],s=sess(sid),tx=row.querySelector('.tx');if(!s||!tx||/🏃/.test(tx.textContent))return;
@@ -1830,7 +1832,10 @@ function ex_sh_do(fn,id){document.getElementById('ex-sh')?.remove();try{window[f
 .ex-tr svg{width:100%;height:64px;display:block}.ex-hl{padding:4px 12px}.ex-r{padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer}.ex-r:last-of-type{border-bottom:0}.ex-r .d{font-size:12px;color:#94a3b8;font-weight:700}.ex-r .s{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;color:#0f172a;font-weight:700;line-height:1.5}
 .ex-pr{color:#dc2626;font-weight:800}
 .ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ex-gi{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:8px 8px 9px;text-align:center;cursor:pointer;min-width:0}
-.ex-gi .mus{width:56px;height:118px;margin:0 auto 2px}.ex-gi b{display:block;font-size:14px;color:#0f172a;line-height:1.3}.ex-gi small{display:block;font-size:11.5px;color:#64748b;font-weight:600;font-family:'JetBrains Mono',ui-monospace,monospace}
+.ex-pic{width:100%;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#f1f5f9;margin-bottom:6px;display:flex;align-items:center;justify-content:center;position:relative}.ex-pic img{width:100%;height:100%;object-fit:cover}
+.ex-pic.none{flex-direction:column;background:#f8fafc;border:1px dashed #e2e8f0}.ex-pic.none .mus{width:46px;height:96px}.ex-pic.none span{font-size:10.5px;color:#94a3b8;margin-top:2px}
+.ex-big{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#e2e8f0;margin-bottom:10px;cursor:pointer}.ex-big img{width:100%;height:100%;object-fit:cover}.ex-big span{position:absolute;left:8px;bottom:8px;background:rgba(15,23,42,.6);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+.ex-hd.sm .mus{width:84px;height:72px}.ex-gi b{display:block;font-size:14px;color:#0f172a;line-height:1.3}.ex-gi small{display:block;font-size:11.5px;color:#64748b;font-weight:600;font-family:'JetBrains Mono',ui-monospace,monospace}
 .ex-gi.off{opacity:.55}.ex-gi.add{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0d9488;min-height:150px}.ex-gi.add span{font-size:30px;line-height:1}.ex-gi.add b{color:#0d9488}
 .ex-cam{position:absolute;top:6px;right:8px;font-size:13px}.ex-off{margin-top:12px}.ex-off summary{font-weight:800;color:#64748b;padding:6px 2px;cursor:pointer}
 .ex-lk{text-decoration:underline dotted #0d9488;text-underline-offset:3px;color:inherit}.ex-lk2{color:#0d9488;font-weight:800;margin-left:6px;cursor:pointer;white-space:nowrap}
