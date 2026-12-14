@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1139</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1141</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1523,7 +1523,7 @@ function cpShare(){const t=cpReport(sess(CUR));if(navigator.share)navigator.shar
     const pg=cpProg(s,it);
     if(isCur){const k=ok.length;let body='';
       if(it.cardio)body=`<div class="cp-tg">${esc(it.cardio)} ${it.min} 分</div><div style="display:flex;gap:8px"><button class="btn pri" style="flex:2" onclick="cpCardio(${i},${it.min})">✓ 記錄 ${it.min} 分</button><button class="btn gh" style="flex:1" onclick="cpCardio(${i})">其他分鐘</button></div>`;
-      else body=`<div class="cp-tg">${k<it.sets?`第 ${k+1} 組：${_cpR(it)} 下${cpTgtW(it,k)?' @ '+cpTgtW(it,k):''}`:`${it.sets} 組都做完了 👍 按「這個動作結束」過關`}</div><div class=mu style="margin:-4px 0 6px">留 1～2 下餘力，不要做到力竭</div>${OPEN===id&&e?exRow(s,{id,...e}):''}`;
+      else body=`<div class="cp-tg">${k<it.sets?`第 ${k+1} 組：${_cpR(it)} 下${cpTgtW(it,k)?' @ '+cpTgtW(it,k):''}`:`${it.sets} 組都做完了 👍 停一下就自動過關`}</div><div class=mu style="margin:-4px 0 6px">留 1～2 下餘力，不要做到力竭</div>${OPEN===id&&e?exRow(s,{id,...e}):''}`;
       h+=`<div class="cp-n cur"><span class="cp-dot cur">${i+1}</span><div class="cp-cd"><b style="font-size:17px">${esc(nm)}</b>${id&&id!==it.ex?` <span class=mu>（代替 ${esc(it.n)}）</span>`:''}${rec?`<div class=mu style="font-size:11.5px">記錄在「${esc(rec)}」</div>`:''}
         <div class=mu>${[it.pre&&'🧤 '+esc(it.pre),it.cardio?'':it.big?'大動作休 2 分':'孤立動作休 90 秒',it.note&&'📝 '+esc(it.note)].filter(Boolean).join('・')}</div>${pg?`<div class="cp-up">${pg}</div>`:''}${body}
         <div class="cp-act"><span onclick="cpSkip(${i})">⏭ 跳過這關</span>${it.cardio?'':`<span class="red" onclick="cpElbow(${i})">💢 手肘痛</span>`}</div></div></div>`;}
@@ -1709,6 +1709,28 @@ function mgrG(g){MGRG=g;try{localStorage.setItem('ft_mgrg',g);}catch(e){}render(
 
 // 動作清單頁拍完／改完器材照片也要重畫
 (function(){const o=pkList;pkList=function(){if(V==='mgr'){render();return;}return o.apply(this,arguments);};})();
+
+// ══ v1140（2026/12/14）教練課表：做到課表的組數，自動結束這個動作、跳到下一關 ══
+//   打完次數後停 1.8 秒（或鍵盤收起來）才結束，打兩位數的次數不會被中途打斷；想補做就點已過關的那一關再打開
+let _cpAutoT=null,_cpReopen=null;
+(function(){const o=openEx;openEx=function(id){try{const s=sess(CUR);_cpReopen=null;if(s&&s.prog){const P=cpItemFor(s,id),it=(s.items||[]).find(x=>x.ex===id),n=it?(it.sets||[]).filter(z=>+z.r).length:0;if(P&&+P.sets&&n>=+P.sets)_cpReopen={s:s.id,ex:id,n};}}catch(e){}clearTimeout(_cpAutoT);_cpAutoT=null;return o.apply(this,arguments);};})();
+function cpAutoCheck(ms){clearTimeout(_cpAutoT);_cpAutoT=null;try{const s=sess(CUR);if(!s||!s.prog||s.end||s.prog.free||!OPEN)return;
+  const P=cpItemFor(s,OPEN);if(!P||P.cardio||!(+P.sets))return;const ex=OPEN,it=(s.items||[]).find(x=>x.ex===ex);if(!it||it.done)return;
+  const nOk=(it.sets||[]).filter(z=>+z.r).length;if(nOk<+P.sets)return;
+  if(_cpReopen&&_cpReopen.ex===ex&&_cpReopen.s===s.id&&nOk<=_cpReopen.n)return;// 重新打開補做：要真的多記一組才自動過關
+  _cpAutoT=setTimeout(()=>{_cpAutoT=null;try{const s2=sess(CUR);if(!s2||OPEN!==ex||V!=='sess')return;const it2=(s2.items||[]).find(x=>x.ex===ex);if(!it2||it2.done)return;
+    if((it2.sets||[]).filter(z=>+z.r).length<+P.sets)return;const a=document.activeElement;if(a&&a.blur)a.blur();doneEx();
+    }catch(e){console.warn('cp auto',e);}},ms);}catch(e){}}
+(function(){const o=setR;setR=function(){const r=o.apply(this,arguments);cpAutoCheck(1800);return r;};})();
+(function(){const o=stepW;stepW=function(){const r=o.apply(this,arguments);if(_cpAutoT)cpAutoCheck(1800);return r;};})();
+(function(){const o=rmSet;rmSet=function(){clearTimeout(_cpAutoT);_cpAutoT=null;return o.apply(this,arguments);};})();
+document.addEventListener('focusout',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('r-in'))setTimeout(()=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('r-in'))return;cpAutoCheck(500);},50);},true);
+
+// ══ v1141（2026/12/14）不用按「▶ 開始訓練」：今天的訓練，第 1 組填完次數＝這組做完 → 自動開始算組間休息 ══
+(function(){const o=setR;setR=function(i,v){try{const[s,it]=curIt();if(s&&it&&!it.go&&+v>0&&s.date===today()){it.go=Date.now();touch(s);}}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=v18RestPaint;v18RestPaint=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('.ed button.v20-go').forEach(b=>{const s=sess(CUR);const today_=s&&s.date===today();
+    b.outerHTML=today_?'<div class="v20-go v41-hint">⏱ 填完第 1 組的次數，就開始算組間休息<small>休息完按「＋下一組」</small></div>':'';});}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent='.v41-hint{background:#f8fafc!important;border:1px dashed #cbd5e1!important;color:#475569!important;cursor:default!important;font-weight:700;font-size:13px}';document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
