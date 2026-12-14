@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1141</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1142</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1731,6 +1731,112 @@ document.addEventListener('focusout',e=>{if(e.target&&e.target.classList&&e.targ
 (function(){const o=v18RestPaint;v18RestPaint=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('.ed button.v20-go').forEach(b=>{const s=sess(CUR);const today_=s&&s.date===today();
     b.outerHTML=today_?'<div class="v20-go v41-hint">⏱ 填完第 1 組的次數，就開始算組間休息<small>休息完按「＋下一組」</small></div>':'';});}catch(e){}return r;};})();
 (function(){const st=document.createElement('style');st.textContent='.v41-hint{background:#f8fafc!important;border:1px dashed #cbd5e1!important;color:#475569!important;cursor:default!important;font-weight:700;font-size:13px}';document.head.appendChild(st);})();
+
+// ══ v1142（2026/12/14）E3 動作清單圖鑑＋E2 動作詳細頁（肌肉圖、最佳、估 1RM、8 週變化、趨勢線、每次紀錄）══
+// ── 肌肉圖：正面＋背面，主要＝深橘、輔助＝淺橘 ──
+const MUS_N={chest:'胸',dfront:'肩前',dside:'肩中',drear:'肩後',traps:'斜方',rhomb:'中背',lats:'背闊',bi:'二頭',tri:'三頭',forearm:'前臂',abs:'腹肌',obl:'側腹',lowback:'下背',glutes:'臀',quads:'股四頭',hams:'腿後',adduct:'大腿內側',calves:'小腿'};
+const MUS_BACK=new Set(['drear','traps','rhomb','lats','tri','lowback','glutes','hams','calves']);
+// 左半邊的形狀（右半邊用鏡像）；正面中心 x=50、背面中心 x=150
+const MUS_F={dside:'M31 28 Q21 29 20 41 L24 42 Q25 33 32 30 Z',dfront:'M33 30 Q26 32 25 42 L29 44 Q31 36 37 33 Z',chest:'M38 33 Q48 31 49 34 L49 46 Q42 49 36 45 Q35 38 38 33 Z',
+  bi:'M24 45 L30 46 L29 61 L23 60 Z',forearm:'M23 63 L29 63 L27 82 L21 81 Z',abs:'M44 49 L49 49 L49 73 L45 73 Z',obl:'M37 48 L43 50 L44 72 L39 70 Q36 59 37 48 Z',
+  quads:'M37 78 L47 80 L46 110 L40 110 Q35 93 37 78 Z',adduct:'M47 80 L49 81 L49 100 L46 104 Z',calves:'M40 116 L46 116 L45 138 L41 138 Z'};
+const MUS_B={traps:'M141 23 L150 22 L150 40 L136 31 Z',drear:'M131 28 Q121 30 121 41 L126 42 Q127 34 134 31 Z',rhomb:'M142 33 L150 32 L150 47 L144 46 Z',lats:'M136 39 L144 46 L149 49 L149 64 Q140 63 137 56 Q135 47 136 39 Z',
+  tri:'M124 45 L130 46 L129 61 L123 60 Z',forearm:'M123 63 L129 63 L127 82 L121 81 Z',lowback:'M143 63 L150 64 L150 75 L144 75 Z',glutes:'M137 77 L150 78 L150 93 Q141 95 137 87 Z',
+  hams:'M137 95 L149 96 L148 118 L140 118 Q136 106 137 95 Z',calves:'M140 120 L148 120 L147 140 L141 140 Z'};
+const MUS_BODY=cx=>`<ellipse cx="${cx}" cy="12" rx="8" ry="10"/><rect x="${cx-4}" y="20" width="8" height="7" rx="2"/><path d="M${cx-19} 28 Q${cx} 23 ${cx+19} 28 L${cx+18} 76 Q${cx} 80 ${cx-18} 76 Z"/>
+  <path d="M${cx-19} 29 Q${cx-30} 30 ${cx-30} 42 L${cx-29} 82 L${cx-22} 82 L${cx-19} 46 Z"/><path d="M${cx+19} 29 Q${cx+30} 30 ${cx+30} 42 L${cx+29} 82 L${cx+22} 82 L${cx+19} 46 Z"/>
+  <path d="M${cx-14} 76 L${cx-13} 140 L${cx-4} 140 L${cx-1} 80 Z"/><path d="M${cx+14} 76 L${cx+13} 140 L${cx+4} 140 L${cx+1} 80 Z"/>`;
+function exMus(e){if(!e)return{p:[],s:[]};const n=String((e.n||'')+' '+(e.sub||'')),g=e.g;
+  const R=[[/反向飛鳥|後三角|面拉|後束/,['drear'],['traps','rhomb']],[/直立划船/,['dside','traps'],['dfront']],[/側平舉/,['dside'],['traps']],[/前平舉/,['dfront'],['dside']],
+    [/肩推|推舉|肩上推/,['dfront','dside'],['tri','traps']],[/雙槓|下胸/,['chest','tri'],['dfront']],[/臥推|胸推|伏地挺身|上胸|推胸/,['chest'],['dfront','tri']],[/夾胸|飛鳥|蝴蝶|胸飛/,['chest'],['dfront']],
+    [/聳肩/,['traps'],[]],[/下拉|引體|擴背/,['lats'],['bi','rhomb','drear']],[/划船/,['lats','rhomb'],['bi','drear','traps']],
+    [/硬舉|羅馬尼亞|早安/,['hams','glutes'],['lowback']],[/臀推|臀橋|外夾|外展|後踢/,['glutes'],['hams']],[/內夾|內收/,['adduct'],[]],
+    [/股二頭|腿彎舉|腿後|勾腿/,['hams'],['calves']],[/腿部伸展|腿伸展|股四頭/,['quads'],[]],[/深蹲|腿推|弓箭|分腿|保加利亞|哈克/,['quads','glutes'],['hams','adduct']],
+    [/小腿|提踵/,['calves'],[]],[/錘式/,['bi','forearm'],[]],[/彎舉|二頭/,['bi'],['forearm']],[/三頭|下壓|屈伸|窄握|過頭/,['tri'],[]],
+    [/轉體|側彎|側棒/,['obl'],['abs']],[/腹|捲|棒式|抬腿|核心|仰臥起坐/,['abs'],['obl']],[/背伸|山羊挺身/,['lowback'],['glutes','hams']]];
+  for(const[re,p,s]of R)if(re.test(n))return{p,s};
+  return({chest:{p:['chest'],s:['dfront','tri']},back:{p:['lats','rhomb'],s:['bi']},legs:{p:['quads','glutes'],s:['hams']},shoulder:{p:['dfront','dside'],s:['tri']},bi:{p:['bi'],s:['forearm']},tri:{p:['tri'],s:[]},abs:{p:['abs'],s:['obl']}})[g]||{p:[],s:[]};}
+function musSvg(M,view){const P=new Set(M.p),S=new Set(M.s),fill=k=>P.has(k)?'#f97316':S.has(k)?'#fdba74':'#e9eef5';
+  const side=(D,cx)=>Object.entries(D).map(([k,d])=>`<path d="${d}" fill="${fill(k)}"/><path d="${d}" fill="${fill(k)}" transform="translate(${cx*2},0) scale(-1,1)"/>`).join('');
+  const F=`<g fill="#f8fafc" stroke="#cbd5e1" stroke-width="1">${MUS_BODY(50)}</g><g stroke="#fff" stroke-width=".6">${side(MUS_F,50)}</g>`,B=`<g fill="#f8fafc" stroke="#cbd5e1" stroke-width="1">${MUS_BODY(150)}</g><g stroke="#fff" stroke-width=".6">${side(MUS_B,150)}</g>`;
+  if(view==='f')return`<svg viewBox="18 0 64 144" class="mus">${F}</svg>`;if(view==='b')return`<svg viewBox="118 0 64 144" class="mus">${B}</svg>`;
+  return`<svg viewBox="16 0 168 144" class="mus">${F}${B}</svg>`;}
+function musView(M){const all=[...M.p];return all.length&&all.filter(k=>MUS_BACK.has(k)).length>all.length/2?'b':'f';}
+
+// ── 一個動作的所有紀錄：每次訓練一筆（最重那組、估 1RM）──
+function exHistory(id){const e=db.ex[id],out=[];(db.sessions||[]).forEach(s=>{(s.items||[]).forEach(it=>{if(it.ex!==id)return;const ok=(it.sets||[]).filter(x=>+x.r);if(!ok.length)return;
+    let top=null,tv=-1;ok.forEach(x=>{const v=e1rm(setLoad(e,x,s.date),x.r);const k=v||(+x.r)/1000;if(k>tv){tv=k;top=x;}});
+    out.push({s,sets:ok,top,rm:e1rm(setLoad(e,top,s.date),top.r),reps:Math.max(...ok.map(x=>+x.r))});});});
+  out.sort((a,b)=>(a.s.date+(a.s.start||'')).localeCompare(b.s.date+(b.s.start||'')));let best=0;out.forEach(h=>{const k=h.rm||h.reps/1000;h.pr=k>best&&best>0;if(k>best)best=k;});return out;}
+function exWt(e,x){return e&&e.bw&&!(+x.w)?'自重':`${+x.w}${x.u==='lb'?'磅':''}`;}
+function exSetTxt(e,x){return`${exWt(e,x)}×${+x.r}`;}
+function exStats(id){const e=db.ex[id],H=exHistory(id);if(!H.length)return{H,n:0};const last=H[H.length-1];
+  const bestH=H.reduce((a,h)=>(h.rm||h.reps/1000)>(a.rm||a.reps/1000)?h:a,H[0]);const rm=Math.max(...H.map(h=>h.rm));
+  const cut=addDays(today(),-56),W=H.filter(h=>h.s.date>=cut);let ch=null;if(W.length>=2){const a=W[0].rm||W[0].reps,b=W[W.length-1].rm||W[W.length-1].reps;if(a)ch=(b-a)/a*100;}
+  return{H,n:H.length,last,best:bestH,rm,ch,unit:e&&e.bw?'':'kg'};}
+
+// ── E2 動作詳細頁 ──
+let EXD=null,_exdAll=false;
+function exOpen(id){if(!db.ex[id])return;_exdAll=false;go('exd',id);}
+(function(){const og=go;go=function(v,arg,_pop){if(v==='exd'){EXD=arg;const keep=OPEN;OPEN=null;try{return og.apply(this,arguments);}finally{OPEN=keep;}}return og.apply(this,arguments);};})();// 從訓練中打開紀錄：不要把正在做的動作當成做完
+(function(){const orr=render;render=function(){if(V==='exd'){vExd();return;}return orr.apply(this,arguments);};})();
+function vExd(){const id=EXD,e=db.ex[id];if(!e){V='mgr';render();return;}$('ttl').textContent='💪 '+e.n;
+  const M=exMus(e),S=exStats(id),f1=v=>Math.round(v*2)/2;
+  const tags=`${M.p.length?`<span class="ex-tg p">主要：${M.p.map(k=>MUS_N[k]).join('、')}</span>`:''}${M.s.length?`<span class="ex-tg s">輔助：${M.s.map(k=>MUS_N[k]).join('、')}</span>`:''}`;
+  const t=_eqThumb(e.ph),ph=e.ph?`<div class="ex-ph" onclick="eqSheet('${id}')">${t?`<img src="${t}" alt="">`:'📷'}</div>`:`<div class="ex-ph add" onclick="eqPick('${id}')">📷<small>拍器材</small></div>`;
+  if(e.ph&&!t)setTimeout(()=>eqUrl(e.ph).then(u=>{const x=document.querySelector('.ex-ph');if(u&&x)x.innerHTML=`<img src="${u}" alt="">`;}).catch(()=>{}),0);
+  let h=`<div class="card ex-hd">${musSvg(M)}<div class="ex-hi"><div>${tags}</div>${S.n?`<div class=mu>上次 ${md(S.last.s.date)}・${exSetTxt(e,S.last.top)}</div><div class=mu>總共練了 ${S.n} 次</div>`:'<div class=mu>還沒練過</div>'}${e.off?'<div class=mu style="color:#b45309">⛔ 已停用</div>':''}</div>${ph}</div>`;
+  if(S.n){const best=S.best,chT=S.ch==null?'—':`${S.ch>=0?'+':''}${S.ch.toFixed(0)}%`;
+    h+=`<div class="ex-k3"><div>最佳<b>${exSetTxt(e,best.top)}</b><small>${md(best.s.date)}</small></div><div>估 1RM<b>${S.rm?f1(S.rm)+(e.bw?'':' kg'):'—'}</b><small>${e.bw?'含體重':'最重一下'}</small></div><div>8 週<b style="color:${S.ch==null?'#94a3b8':S.ch>=0?'#dc2626':'#15803d'}">${chT}</b><small>估 1RM 變化</small></div></div>`;
+    const P=S.H.slice(-20).map(x=>x.rm||x.reps);if(P.length>=2){const lo=Math.min(...P),hi=Math.max(...P),W=300,Hh=64,y=v=>(Hh-6-(hi===lo?.5:(v-lo)/(hi-lo))*(Hh-14)).toFixed(1),x=i=>(i/(P.length-1)*W).toFixed(1);
+      h+=`<div class="card ex-tr"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><polyline points="${P.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#0d9488" stroke-width="2.4" vector-effect="non-scaling-stroke"/><circle cx="${x(P.length-1)}" cy="${y(P[P.length-1])}" r="3.5" fill="#0d9488"/></svg><div class=mu>${S.rm?'估 1RM':'最多次數'}・最近 ${P.length} 次</div></div>`;}
+    const L=S.H.slice().reverse(),show=_exdAll?L:L.slice(0,12);
+    h+=`<div class="card ex-hl">${show.map(x=>{const nm=x.s.prog?(cpDay(x.s)||{}).name:sessTitle(x.s);return`<div class="ex-r" onclick="go('sess','${x.s.id}')"><div class="d">${md(x.s.date)} ${wd(x.s.date)}${nm?'・'+esc(nm):''}${x.pr?' <span class="ex-pr">🏆 破紀錄</span>':''}</div><div class="s">${x.sets.map(z=>exSetTxt(e,z)).join('・')}</div></div>`;}).join('')}
+      ${L.length>show.length?`<button class="btn gh" style="width:100%;margin-top:6px" onclick="_exdAll=true;render()">看全部 ${L.length} 次 ▾</button>`:''}</div>`;}
+  $('app').innerHTML=h;
+  bar(`<button class="btn gh" onclick="history.back()">← 返回</button><button class="btn gh" onclick="exMenu('${id}')">✏️ 管理</button>`);}
+function exMenu(id){const e=db.ex[id];if(!e)return;document.getElementById('ex-sh')?.remove();const used=exUsed(id);
+  document.body.insertAdjacentHTML('beforeend',`<div id="ex-sh" class="ex-sh" onclick="if(event.target===this)this.remove()"><div><b>${esc(e.n)}</b>
+    <button onclick="ex_sh_do('renEx','${id}')">✏️ 改名</button><button onclick="ex_sh_do('bwEx','${id}')">${e.bw?'改成一般（有重量）':'改成自重'}</button>
+    <button onclick="ex_sh_do('${e.ph?'eqSheet':'eqPick'}','${id}')">📷 ${e.ph?'器材照片（看大圖／重拍／備註）':'拍器材照片'}</button>
+    <button onclick="ex_sh_do('togEx','${id}')">${e.off?'▶ 重新啟用':'⛔ 停用（舊紀錄會留著）'}</button>${used?'':`<button class="del" onclick="ex_sh_do('delEx','${id}')">🗑 刪除（還沒練過才能刪）</button>`}
+    <button class="cx" onclick="document.getElementById('ex-sh').remove()">取消</button></div></div>`);}
+function ex_sh_do(fn,id){document.getElementById('ex-sh')?.remove();try{window[fn](id);}catch(e){console.warn(e);}setTimeout(()=>{if(V==='exd'&&!db.ex[EXD]){history.back();}},300);}
+
+// ── E3 動作清單圖鑑：每個動作一格（肌肉圖、上次、8 週變化），點了進詳細頁 ──
+(function(){const o=vMgr;vMgr=function(){const r=o.apply(this,arguments);try{const app=$('app'),tabs=app.querySelector('.mg-tabs');if(!tabs)return r;
+  const g=MGRG,L=exList(g,true),on=L.filter(e=>!e.off),off=L.filter(e=>e.off);
+  const card=e=>{const S=exStats(e.id),M=exMus(e),t=_eqThumb(e.ph);return`<div class="ex-gi${e.off?' off':''}" onclick="exOpen('${e.id}')">${musSvg(M,musView(M))}${e.ph?`<span class="ex-cam">📷</span>`:''}<b>${esc(e.n)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}
+      <small>${S.n?exSetTxt(e,S.last.top)+(S.ch!=null?` <span style="color:${S.ch>=0?'#dc2626':'#15803d'}">${S.ch>=0?'↑':'↓'}${Math.abs(S.ch).toFixed(0)}%</span>`:''):'還沒練過'}</small></div>`;};
+  const gn=(GROUPS_ALL.find(x=>x[0]===g)||[])[1]||'';
+  let h=`<div class="ex-grid">${on.map(card).join('')}<div class="ex-gi add" onclick="addEx('${g}')"><span>＋</span><b>新增${gn}動作</b></div></div>`;
+  if(off.length)h+=`<details class="ex-off"><summary>⛔ 停用的 ${off.length} 個</summary><div class="ex-grid">${off.map(card).join('')}</div></details>`;
+  h+=`<div class="mu" style="margin:8px 4px">點一個動作看紀錄；改名、自重、停用、器材照片在詳細頁的「✏️ 管理」。</div>`;
+  [...app.children].forEach(c=>{if(c!==tabs)c.remove();});tabs.insertAdjacentHTML('afterend',h);}catch(e){console.warn('v1142 mgr',e);}return r;};})();
+
+// ── 訓練紀錄：每一列裡的動作名稱可以點，直接看那個動作的紀錄 ──
+(function(){const o=vHist;vHist=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#app .hr[onclick^="go(\'sess\'"]').forEach(row=>{const sid=(row.getAttribute('onclick').match(/go\('sess','([^']+)'/)||[])[1],s=sess(sid),tx=row.querySelector('.tx');if(!s||!tx||/🏃/.test(tx.textContent))return;
+    tx.innerHTML=tx.innerHTML.split('・').map(seg=>{const m=seg.match(/^(.*) (\d+組)$/);if(!m)return seg;const nm=m[1],it=(s.items||[]).find(x=>db.ex[x.ex]&&esc(db.ex[x.ex].n)===nm);return it?`<u class="ex-lk" onclick="event.stopPropagation();exOpen('${it.ex}')">${nm}</u> ${m[2]}`:seg;}).join('・');});}catch(e){console.warn('v1142 hist',e);}return r;};})();
+
+// ── 訓練中：打開的動作「上次…」那行後面加「📊 紀錄」──
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='sess'&&OPEN){const l=document.querySelector('.ed .last');if(l&&!l.querySelector('.ex-lk2'))l.insertAdjacentHTML('beforeend',` <span class="ex-lk2" onclick="event.stopPropagation();exOpen('${OPEN}')">📊 紀錄 ›</span>`);}}catch(e){}return r;};})();
+
+(function(){const st=document.createElement('style');st.textContent=`
+.mus{display:block}.ex-hd{display:flex;align-items:center;gap:10px;background:#f0fdfa;border-color:#ccfbf1}.ex-hd .mus{width:118px;height:101px;flex:none}
+.ex-hi{flex:1;min-width:0;font-size:12.5px;line-height:1.6}.ex-tg{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin:0 4px 4px 0}.ex-tg.p{background:#ffedd5;color:#9a3412}.ex-tg.s{background:#fff7ed;color:#c2410c}
+.ex-ph{width:58px;height:58px;border-radius:12px;overflow:hidden;flex:none;background:#fff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex-direction:column}.ex-ph img{width:100%;height:100%;object-fit:cover}.ex-ph small{font-size:10px;color:#94a3b8}.ex-ph.add{border-style:dashed}
+.ex-k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.ex-k3>div{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;font-size:12px;font-weight:700;color:#0f766e}
+.ex-k3 b{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:17px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ex-k3 small{display:block;font-size:10.5px;color:#94a3b8;font-weight:600}
+.ex-tr svg{width:100%;height:64px;display:block}.ex-hl{padding:4px 12px}.ex-r{padding:8px 0;border-bottom:1px solid #f1f5f9;cursor:pointer}.ex-r:last-of-type{border-bottom:0}.ex-r .d{font-size:12px;color:#94a3b8;font-weight:700}.ex-r .s{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;color:#0f172a;font-weight:700;line-height:1.5}
+.ex-pr{color:#dc2626;font-weight:800}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ex-gi{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:8px 8px 9px;text-align:center;cursor:pointer;min-width:0}
+.ex-gi .mus{width:56px;height:118px;margin:0 auto 2px}.ex-gi b{display:block;font-size:14px;color:#0f172a;line-height:1.3}.ex-gi small{display:block;font-size:11.5px;color:#64748b;font-weight:600;font-family:'JetBrains Mono',ui-monospace,monospace}
+.ex-gi.off{opacity:.55}.ex-gi.add{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0d9488;min-height:150px}.ex-gi.add span{font-size:30px;line-height:1}.ex-gi.add b{color:#0d9488}
+.ex-cam{position:absolute;top:6px;right:8px;font-size:13px}.ex-off{margin-top:12px}.ex-off summary{font-weight:800;color:#64748b;padding:6px 2px;cursor:pointer}
+.ex-lk{text-decoration:underline dotted #0d9488;text-underline-offset:3px;color:inherit}.ex-lk2{color:#0d9488;font-weight:800;margin-left:6px;cursor:pointer;white-space:nowrap}
+.ex-sh{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:flex-end}.ex-sh>div{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.ex-sh b{font-size:16px;padding:2px 4px 4px}.ex-sh button{border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:12px;font-size:15px;font-weight:700;text-align:left;font-family:inherit}.ex-sh .del{color:#dc2626}.ex-sh .cx{text-align:center;background:#fff}
+`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
