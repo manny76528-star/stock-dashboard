@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1148</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1150</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2021,15 +2021,16 @@ function cpBA(c){const st=c.start,en=cpWEnd(c),IB=(db.inbody||[]).slice().sort((
 function cpBAHtml(c,cls){const B=cpBA(c),n=(cpWaves().find(w=>w.c===c)||{}).n||1,cert=cls==='in-cert';
   if(!B.ib0&&!B.ib1&&!B.p0&&!B.p1&&cert)return`<div class="pl-ba ${cls}"><b>📸 結業前後對照</b><div class=mu style="margin-top:4px">這一波沒有開始照、結業照和 InBody</div></div>`;
   const dd=d=>d===0?'當天':d<0?`早 ${-d} 天`:`晚 ${d} 天`;
-  const ph=(o,k)=>{const t=k?'結業':'開始';const img=o?`<img data-ph="${o.p.id}" alt="" onclick="event.stopPropagation();phZoom('${o.p.id}')">`:`<div class="phe">還沒拍${t}照</div>`;
-    const sub=!o?'':o.own?`<em class="own">本波專用${o.d?'・'+dd(o.d):''}</em>`:`<em class="fb">用 ${mLab(o.p.month)}身形照代替・${dd(o.d)}</em>`;
-    return`<div>${img}<span>${t}・${md(o?o.p.date:(k?B.en:c.start))}</span>${sub}</div>`;};
-  const R=[['wt','體重','kg',1,-1],['mm','肌肉量','kg',1,1],['fat','體脂','%',1,-1],['bmr','代謝','',0,1]].map(([k,nm,u,f,good])=>{const a=B.ib0&&B.ib0[k]!==''&&B.ib0[k]!=null?+B.ib0[k]:null,b=B.ib1&&B.ib1[k]!==''&&B.ib1[k]!=null?+B.ib1[k]:null;
-    if(a==null&&b==null)return'';const d=a!=null&&b!=null?b-a:null,ok=d!=null&&Math.abs(d)>=(f?0.05:1)&&Math.sign(d)===good;
-    return`<tr><td>${nm}</td><td class=mono>${a!=null?a.toFixed(f)+u:'—'}</td><td class=mono>→ <b>${b!=null?b.toFixed(f)+u:'—'}</b></td><td class="mono ${ok?'gd':''}">${d==null?'':(d>0?'＋':d<0?'−':'±')+Math.abs(d).toFixed(f)}${ok?' 👍':''}</td></tr>`;}).join('');
+  const lab=(o,k)=>{const t=k?'結業':'開始';if(!o)return`${t}：<i class="no">還沒拍</i>`;return`${t}：${o.own?`<em class="own">本波專用・${md(o.p.date)}</em>`:`<em class="fb">用 ${mLab(o.p.month)}身形照代替・${dd(o.d)}</em>`}`;};
+  const im=(o,st)=>`<img class="phi" data-ph="${o.p.id}" alt="" style="${st||''}">`;
+  let pic;if(B.p0&&B.p1)pic=`<div class="phsl pl-sl">${im(B.p0)}${im(B.p1,'clip-path:inset(0 0 0 50%)')}<div class="phln" style="left:50%"></div><span class="phtg l">開始 ${md(B.p0.p.date)}</span><span class="phtg r">結業 ${md(B.p1.p.date)}</span>
+      <input type="range" min="0" max="100" value="50" oninput="const s=this.parentNode;s.querySelectorAll('img')[1].style.clipPath='inset(0 0 0 '+this.value+'%)';s.querySelector('.phln').style.left=this.value+'%'"></div><div class=mu style="text-align:center;margin:4px 0 2px;font-size:12px">左右拖，看哪裡變了</div>`;
+  else{const o=B.p0||B.p1;pic=o?`<div class="phsl pl-sl">${im(o)}<span class="phtg ${B.p0?'l':'r'}">${B.p0?'開始':'結業'} ${md(o.p.date)}</span></div><div class=mu style="text-align:center;margin:4px 0 2px;font-size:12px">${B.p0?'結業照拍了之後，這裡就能左右拖來比':'沒有開始照，沒辦法比'}</div>`:'';}
+  const R=[['wt','體重','kg',1,-1],['mm','肌肉','kg',1,1],['fat','體脂','%',1,-1]].map(([k,nm,u,f,good])=>{const a=B.ib0&&B.ib0[k]!==''&&B.ib0[k]!=null?+B.ib0[k]:null,b=B.ib1&&B.ib1[k]!==''&&B.ib1[k]!=null?+B.ib1[k]:null;
+    if(a==null||b==null)return'';const d=b-a,ok=Math.abs(d)>=0.05&&Math.sign(d)===good;return`${nm} ${a.toFixed(f)} → <b>${b.toFixed(f)}${u}</b>（<span class="${ok?'gd':''}">${d>0?'＋':d<0?'−':'±'}${Math.abs(d).toFixed(f)}</span>）`;}).filter(Boolean);
   const bt=cert?'':`<div class="pl-pbs">${cpWPhBtn(n,0,c.ph0?'換開始照':'📸 補開始照')}${cpWPhBtn(n,1,c.ph1?'換結業照':'📸 拍結業照')}</div>`;
-  return`<div class="pl-ba ${cls||''}"><b>📸 結業前後對照</b><div class="pl-ph">${ph(B.p0,0)}${ph(B.p1,1)}</div>${bt}
-    ${R?`<table class="pl-ib"><tr><th></th><th>開始${B.ib0?' '+md(B.ib0.date):''}</th><th>結業${B.ib1?' '+md(B.ib1.date):''}</th><th></th></tr>${R}</table>`:`<div class=mu style="margin-top:6px;font-size:12px">還沒有這一波前後的 InBody</div>`}</div>`;}
+  return`<div class="pl-ba ${cls||''}"><b>📸 結業前後對照</b>${pic}<div class="pl-lab">${lab(B.p0,0)}<br>${lab(B.p1,1)}</div>${bt}
+    <div class="pl-ibl">${R.length?`📊 InBody（${md(B.ib0.date)} → ${md(B.ib1.date)}）<br>${R.join('・')}`:'<span class=mu>還沒有這一波前後的 InBody</span>'}</div></div>`;}
 function cpBALoad(root){(root||document).querySelectorAll('.pl-ba img[data-ph]').forEach(async im=>{const id=im.dataset.ph,p=(db.photos||[]).find(x=>x.id===id)||(cpWPhFind(id)||{}).x;try{const u=await phUrl(p);if(u)im.src=u;else im.replaceWith(Object.assign(document.createElement('div'),{className:'phe',textContent:'讀不到（要資料密碼）'}));}catch(e){}});}
 // 點照片放大：本波專用的照片也能放大
 (function(){const o=phZoom;phZoom=function(id){if((db.photos||[]).some(x=>x.id===id))return o.apply(this,arguments);const F=cpWPhFind(id);if(!F)return;
@@ -2042,14 +2043,14 @@ function cpBARemind(){const c=cpCh();if(!c||cpWState(c)!=='run')return null;cons
 function cpBARemindHtml(){const R=cpBARemind();if(!R)return'';
   if(R.start){const T=today(),first=T===R.c.start;return`<div class="pl-rm" data-cp><span style="font-size:22px">📸</span><div style="flex:1;min-width:0"><b>${first?`第 ${R.n} 波第 1 天：先拍開始照`:`第 ${R.n} 波還沒有開始照`}</b><div class=mu>${first?'結業時跟結業照並排對照':'從相簿選第 1 天前後拍的也可以'}・不會動到每月身形照</div></div><span class="pl-rb">${cpWPhBtn(R.n,0,'拍照','pl-rbt')}</span><span class="pl-x" title="改用月份身形照" onclick="event.stopPropagation();if(confirm('這一波不拍開始照？結業時會改用最接近的月份身形照代替')){cpD().ch.ph0skip=1;cpSave();render();}">✕</span></div>`;}
   const t=R.L.map(x=>x==='ib'?'量 InBody':'拍結業照').join('、');
-  return`<div class="pl-rm" data-cp><span style="font-size:22px">📸</span><div style="flex:1;min-width:0"><b>${R.d?`再 ${R.d} 天結業！`:'今天結業！'}</b><div class=mu>記得${t}，結業證書會放前後對照</div></div><span class="pl-rb">${R.L.map(x=>x==='ib'?`<button onclick="event.stopPropagation();go('inbody')">InBody</button>`:cpWPhBtn(R.n,1,'結業照','pl-rbt')).join('')}</span></div>`;}
+  return`<div class="pl-rm" data-cp><span style="font-size:22px">📸</span><div style="flex:1;min-width:0"><b>${R.d?`再 ${R.d} 天結業！`:'今天結業！'}</b><div class=mu>記得${t}，結業後在「第 ${R.n} 波紀錄」左右拖來比</div></div><span class="pl-rb">${R.L.map(x=>x==='ib'?`<button onclick="event.stopPropagation();go('inbody')">InBody</button>`:cpWPhBtn(R.n,1,'結業照','pl-rbt')).join('')}</span></div>`;}
 // ── 證書：可以看任何一波；修 v1146 課表更新紀錄沒列出變動（cpDiff 回的是 {out}）；第 2 頁加前後對照 ──
 (function(){const o=certData;certData=function(){const D=o.apply(this,arguments);try{if(D){D.ups=(D.ups||[]).filter(u=>u.v<=D.vN);D.ups.forEach(u=>{if(u.L&&!Array.isArray(u.L))u.L=u.L.out||[];});}}catch(e){}return D;};})();
 (function(){const o=certShow;certShow=function(celebrate,wn){const W=cpWaves(),w=wn?W[wn-1]:W[W.length-1];if(!w)return o.apply(this,arguments);
   const r=cpWithWave(w.c,()=>o.call(this,celebrate));
   try{const el=document.getElementById('cert');if(el){const en=el.querySelector('.cert-en');if(en&&W.length>1)en.textContent+=` · 第 ${w.n} 波`;
     el.querySelectorAll('[onclick="certCopy()"]').forEach(b=>b.setAttribute('onclick',`certCopy(${w.n})`));
-    const k=el.querySelector('.cert-k.sm');if(k){k.insertAdjacentHTML('afterend',cpBAHtml(w.c,'in-cert'));cpBALoad(el);}}}catch(e){console.warn('cert w',e);}return r;};})();
+    }}catch(e){console.warn('cert w',e);}return r;};})();
 (function(){const o=certCopy;certCopy=function(wn){const W=cpWaves(),w=wn?W[wn-1]:null;if(!w)return o.apply(this,arguments);return cpWithWave(w.c,()=>o.call(this));};})();
 // ── 📜 這一波的課表：每一版（日期、第幾週、改了什麼、原文）──
 function cpWVerSheet(n){const w=cpWaves()[n-1];if(!w)return;const c=w.c,v0=cpWV0(c),vN=(cpWVer(c)||{}).v||v0,vs=cpD().vers.filter(x=>x.v>=v0&&x.v<=vN).sort((a,b)=>a.v-b.v);
@@ -2105,6 +2106,8 @@ function plHome(){const app=$('app');if(!app)return;const q=app.querySelector('.
 .pl-go{flex:none;background:#d4a72c;color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:7px 11px;cursor:pointer}.pl-x{flex:none;color:#a8873a;font-size:15px;padding:4px;cursor:pointer}
 .pl-rm{display:flex;align-items:center;gap:10px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;padding:10px 12px;margin-bottom:10px}.pl-rm b{color:#0f766e}
 .pl-rb{display:flex;gap:6px;flex:none}.pl-rb button{border:none;background:#0d9488;color:#fff;font-weight:800;font-family:inherit;font-size:13px;border-radius:10px;padding:7px 9px;cursor:pointer}
+.pl-sl{max-width:300px;margin:8px auto 0}.pl-lab{font-size:12px;line-height:1.7;color:#475569;margin-top:4px}.pl-lab em{font-style:normal;font-weight:800}.pl-lab em.own{color:#0f766e}.pl-lab em.fb{color:#b45309}.pl-lab i.no{font-style:normal;color:#94a3b8}
+.pl-ibl{font-size:12.5px;line-height:1.7;border-top:1px solid #f1f5f9;margin-top:8px;padding-top:6px;color:#334155}.pl-ibl .gd{color:#0d9488;font-weight:900}
 .pl-pbs{display:flex;gap:6px;margin-top:8px}.pl-pb{flex:1;text-align:center;border:1px solid #cbd5e1;border-radius:10px;padding:7px 4px;font-size:13px;font-weight:800;color:#334155;cursor:pointer;background:#fff}
 .pl-ph em{display:block;font-style:normal;font-size:11px;margin-top:1px}.pl-ph em.own{color:#0f766e}.pl-ph em.fb{color:#b45309}
 .pl-rbt{border:none;background:#0d9488;color:#fff;font-weight:800;font-size:13px;border-radius:10px;padding:7px 9px;cursor:pointer;display:inline-block}
@@ -2120,6 +2123,15 @@ function plHome(){const app=$('app');if(!app)return;const q=app.querySelector('.
 .pl-vr{border-bottom:1px solid #f1f5f9;padding:8px 0;line-height:1.55}.pl-vr>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl-vr details{margin-top:4px}.pl-vr summary{font-size:12.5px;color:#0d9488;font-weight:800;cursor:pointer}
 .pl-vr pre{white-space:pre-wrap;font-family:inherit;font-size:12px;background:#f8fafc;border-radius:8px;padding:8px;margin:4px 0 0;color:#334155}
 `;document.head.appendChild(st);})();
+
+// ══ v1150（2026/12/15）集點卡名字自己改：點標題旁的 ✏️；存在 cpD().cardName（會同步），沒改過就是原本的「挑戰護照」══
+function cpCardName(){const n=(cpD().cardName||'').trim();return n||'挑戰護照';}
+function cpCardRename(){const c=cpCh(),cur=cpCardName(),v=prompt(`這張卡要叫什麼？（前面會自動加「${c?c.weeks:8} 週」，最多 10 個字；清空＝改回「挑戰護照」）`,cur);if(v==null)return;
+  const t=v.replace(/^\s*\d+\s*週\s*/,'').trim().slice(0,10);cpD().cardName=t&&t!=='挑戰護照'?t:'';cpSave();toast(`✅ 改成「${c?c.weeks:8} 週${cpCardName()}」`);render();}
+(function(){const o=cpPassport;cpPassport=function(){const h=o.apply(this,arguments);try{if(h)return h.replace(/週挑戰護照<\/b>/,`週${esc(cpCardName())}</b><span class="cp-rn" onclick="event.stopPropagation();cpCardRename()">✏️</span>`);}catch(e){}return h;};})();
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='sess'&&cpD().cardName)$('app').querySelectorAll('.mu').forEach(m=>{if(/週護照蓋章 \+1$/.test(m.textContent))m.textContent=m.textContent.replace('週護照蓋章','週'+cpCardName()+'蓋章');});
+  if(V==='plan'&&cpD().cardName)$('app').querySelectorAll('button').forEach(b=>{if(b.textContent==='🎯 去集點卡')b.textContent='🎯 去'+cpCardName();});}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.cp-rn{font-size:13px;padding:2px 4px;cursor:pointer;opacity:.7}`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
