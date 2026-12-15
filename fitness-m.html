@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1143</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1147</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1841,6 +1841,256 @@ function ex_sh_do(fn,id){document.getElementById('ex-sh')?.remove();try{window[f
 .ex-lk{text-decoration:underline dotted #0d9488;text-underline-offset:3px;color:inherit}.ex-lk2{color:#0d9488;font-weight:800;margin-left:6px;cursor:pointer;white-space:nowrap}
 .ex-sh{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:flex-end}.ex-sh>div{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
 .ex-sh b{font-size:16px;padding:2px 4px 4px}.ex-sh button{border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:12px;font-size:15px;font-weight:700;text-align:left;font-family:inherit}.ex-sh .del{color:#dc2626}.ex-sh .cx{text-align:center;background:#fff}
+`;document.head.appendChild(st);})();
+
+// ══ v1144（2026/12/15）教練課表：組間休息沒到不能開始下一組 ══
+//   照課表：大動作（臥推、划船、下拉、肩推、深蹲…）休 2 分，孤立動作（側平舉、反向飛鳥、二頭、三頭…）休 90 秒；秒數讀課表規則
+function cpRestSec(ex){const P=new Set(exMus(db.ex[ex]).p);return(['chest','lats','rhomb','quads','glutes','hams','lowback','adduct'].some(k=>P.has(k))||(P.has('dfront')&&P.has('dside')))?120:90;}
+function cpRestLock(){try{if(V!=='sess'||!OPEN)return null;const s=sess(CUR);if(!s||!s.prog||s.prog.free||s.end||s.date!==today())return null;
+  const it=(s.items||[]).find(x=>x.ex===OPEN);if(!it||it.done)return null;const P=cpItemFor(s,OPEN);if(!P||P.cardio)return null;
+  const S=it.sets||[],nOk=S.filter(z=>+z.r).length;if(+P.sets&&nOk>=+P.sets)return null;
+  let li=-1;S.forEach((x,i)=>{if(+x.r&&x.t)li=i;});if(li<0||S[li].re||S.slice(li+1).some(z=>+z.r))return null;
+  const RR=cpRestRule(s),isBig=P.big!=null?!!P.big:cpRestSec(OPEN)===120,need=isBig?RR.big:RR.small,el=(Date.now()-S[li].t)/1000;if(el>30*60)return null;
+  const tt=v=>v%60?`${v} 秒`:`${v/60} 分`;return{need,el,left:Math.max(0,need-el),li,key:OPEN+'_'+S[li].t,lbl:`${isBig?'大動作':'孤立動作'}・休息 ${tt(need)}`};}catch(e){return null;}}
+// 秒數從教練課表的規則讀（例如「大動作休2分鐘，孤立動作休90秒」），沒寫就用 2 分／90 秒
+function cpRestRule(s){let big=120,small=90;try{const c=db.cfg.cp||{},V2=c.vers||[],v=V2[V2.length-1]||{};const r=(v.rules||[]).find(x=>/大動作|孤立/.test(x))||'';
+  const sec=t=>{const m=t.match(/(\d+(?:\.\d+)?)\s*(分鐘|分|秒)/);return m?Math.round(+m[1]*(m[2]==='秒'?1:60)):null;};const a=r.match(/大動作[^，,；;。]*/),b=r.match(/孤立[^，,；;。]*/);
+  if(a&&sec(a[0]))big=sec(a[0]);if(b&&sec(b[0]))small=sec(b[0]);}catch(e){}return{big,small};}
+const cpRs=v=>{v=Math.ceil(v);return`${Math.floor(v/60)}:${String(v%60).padStart(2,'0')}`;};
+const cpRuleTxt=n=>n===120?'大肌群・休息 2 分':'小肌群・休息 90 秒';
+(function(){const o=addSet;addSet=function(){const L=cpRestLock();if(L&&L.left>0){toast(`🔒 還要休息 ${cpRs(L.left)}（${L.lbl}）`);try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
+    const b=document.querySelector('.cp-rb');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');}return;}return o.apply(this,arguments);};})();
+let _cpBuzzed='';
+function cpRestPaint(){const L=cpRestLock(),ed=document.querySelector('.ed');document.querySelectorAll('.cp-rb').forEach(e=>e.remove());
+  ed&&ed.querySelectorAll('.v18-rb').forEach(e=>e.style.display='');const btn=ed&&[...ed.querySelectorAll('button')].find(b=>/^addSet\(/.test(b.getAttribute('onclick')||''));
+  if(btn&&btn.dataset.cpo){btn.innerHTML=btn.dataset.cpo;btn.classList.remove('cp-lockbtn');delete btn.dataset.cpo;}
+  if(!L||!ed)return;const rb=ed.querySelector('.v18-rb');if(!rb)return;rb.style.display='none';const n=L.li+2;
+  rb.insertAdjacentHTML('afterend',L.left>0?`<div class="cp-rb sl" title="${L.lbl}"><span class="ic">⏳</span><b class="m">${cpRs(L.left)}</b><div class="bar"><i style="width:${Math.min(100,L.el/L.need*100).toFixed(1)}%"></i></div><small class="r">／${cpRs(L.need)}</small></div>`
+    :`<div class="cp-rb sl ok"><span class="ic">✅</span><b class="m" style="font-size:14px">休息夠了</b><small class="r">休息 ${cpRs(L.el)}</small></div>`);
+  if(btn){btn.dataset.cpo=btn.innerHTML;if(L.left>0){btn.classList.add('cp-lockbtn');btn.innerHTML=`🔒 ${cpRs(L.left)} 後才能開始第 ${n} 組`;}else btn.innerHTML=`＋ 開始第 ${n} 組`;}}
+(function(){const o=v18RestPaint;v18RestPaint=function(){const r=o.apply(this,arguments);try{cpRestPaint();}catch(e){console.warn('cp rest',e);}return r;};})();
+setInterval(()=>{try{const L=cpRestLock();if(!L){if(document.querySelector('.cp-rb'))cpRestPaint();return;}
+  const b=document.querySelector('.cp-rb');if(!b){cpRestPaint();return;}
+  if(L.left>0){const x=b.querySelector('b.m');if(x)x.textContent=cpRs(L.left);const i=b.querySelector('.bar i');if(i)i.style.width=Math.min(100,L.el/L.need*100).toFixed(1)+'%';
+    const bt=document.querySelector('.cp-lockbtn');if(bt)bt.innerHTML=`🔒 ${cpRs(L.left)} 後才能開始第 ${L.li+2} 組`;}
+  else{if(!b.classList.contains('ok'))cpRestPaint();if(_cpBuzzed!==L.key){_cpBuzzed=L.key;try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}}}catch(e){}},1000);
+(function(){const st=document.createElement('style');st.textContent=`
+.cp-rb{display:flex;align-items:center;gap:10px;background:#0d9488;color:#fff;border-radius:12px;padding:8px 12px;margin:6px 0}.cp-rb .ic{font-size:20px}.cp-rb .m{flex:1;min-width:0}
+.cp-rb .m small{display:block;font-size:11.5px;opacity:.9}.cp-rb .m b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;font-weight:900}
+.cp-rb .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:3px}.cp-rb .bar i{display:block;height:100%;background:#fff;transition:width .9s linear}
+.cp-rb .r{text-align:right;font-size:11.5px;line-height:1.45;font-family:'JetBrains Mono',ui-monospace,monospace}.cp-rb .r span{font-family:inherit;opacity:.85;font-size:10.5px}
+.cp-rb.ok{background:#16a34a}.cp-rb.shk{animation:cpShk .35s}@keyframes cpShk{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.cp-lockbtn{background:#e2e8f0!important;color:#64748b!important;border-color:#e2e8f0!important}
+`;document.head.appendChild(st);})();
+
+// ══ v1145（2026/12/15）教練課表關卡卡片：器材照片橫幅（P2）＋目標和「留 1～2 下餘力」一行（T1）＋拿掉多餘的字 ══
+const _cpPh={};
+function cpCompact(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||s.prog.free)return;const cd=document.querySelector('.cp-n.cur .cp-cd');if(!cd||cd.dataset.cpc)return;cd.dataset.cpc=1;
+  const d=cpDay(s),ci=cpCurIdx(s),it=d&&d.items[ci];if(!it||it.cardio)return;const id=cpExOf(s,ci,it),e=db.ex[id];
+  const nm=cd.querySelector(':scope>b');
+  // ① 名稱下那行：拿掉「大動作休 2 分／孤立動作休 90 秒」（倒數框已經寫了），只留握力帶、教練備註
+  const meta=nm&&[...cd.querySelectorAll(':scope>.mu')].find(x=>/休 2 分|休 90 秒|🧤|📝/.test(x.textContent)&&!/記錄在/.test(x.textContent));
+  if(meta){const t=meta.innerHTML.split('・').filter(x=>!/^(大動作休 2 分|孤立動作休 90 秒)$/.test(x.trim()));if(t.length)meta.innerHTML=t.join('・');else meta.remove();}
+  // ② 目標＋餘力合成一行
+  const tg=cd.querySelector('.cp-tg'),rir=tg&&tg.nextElementSibling;if(tg&&rir&&/留 1～2 下餘力/.test(rir.textContent)){if(/第 \d+ 組/.test(tg.textContent))tg.insertAdjacentHTML('beforeend',' <em class="cp-rir">・留 1～2 下餘力</em>');rir.remove();tg.classList.add('cp-tg2');}
+  // ③ 編輯框裡多餘的字
+  const ed=cd.querySelector('.ed');if(ed){const l=ed.querySelector('.last');if(l)l.style.display='none';[...ed.querySelectorAll('div,small,span')].filter(x=>!x.children.length&&/灰字＝課表這組的重量/.test(x.textContent)).forEach(x=>x.style.display='none');}
+  // ④ 照片橫幅（有拍才放），名稱壓在照片上；📊 放名稱旁
+  const lk=`<span class="cp-lk" onclick="event.stopPropagation();exOpen('${id}')">📊</span>`;
+  if(e&&e.ph&&nm){const t=_cpPh[id]||_eqThumb(e.ph);const pad=getComputedStyle(cd);const ban=document.createElement('div');ban.className='cp-ban';
+    ban.style.margin=`-${pad.paddingTop} -${pad.paddingRight} 8px -${pad.paddingLeft}`;ban.innerHTML=`${t?`<img src="${t}" alt="">`:''}<span class="cp-lk cp-lkb" onclick="event.stopPropagation();exOpen('${id}')">📊 紀錄</span><div class="cp-bt"><b>${nm.innerHTML}</b>${e.ph.note?`<div>📍 ${esc(e.ph.note)}</div>`:''}</div>`;
+    ban.onclick=()=>eqSheet(id);nm.replaceWith(ban);
+    if(!_cpPh[id])eqUrl(e.ph).then(u=>{if(!u)return;_cpPh[id]=u;const im=document.querySelector('.cp-ban img');if(im)im.src=u;else{const b=document.querySelector('.cp-ban');b&&b.insertAdjacentHTML('afterbegin',`<img src="${u}" alt="">`);}}).catch(()=>{});}
+  else if(nm)nm.insertAdjacentHTML('afterend',' '+lk);
+}catch(e){console.warn('cp compact',e);}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);cpCompact();return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.cp-ban{position:relative;height:96px;overflow:hidden;background:linear-gradient(135deg,#475569,#94a3b8);border-radius:13px 13px 0 0;cursor:pointer}.cp-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-ban:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,0) 35%,rgba(15,23,42,.7))}
+.cp-bt{position:absolute;left:10px;right:10px;bottom:7px;z-index:1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}.cp-bt b{font-size:17px;display:block}.cp-bt div{font-size:11.5px;font-weight:700;opacity:.95}
+.cp-lkb{position:absolute;top:7px;right:8px;z-index:2;display:inline-block!important;width:auto!important;background:rgba(255,255,255,.92)!important;color:#0f766e;font-size:12px!important;font-weight:800;padding:2px 9px!important;border-radius:99px!important;vertical-align:0}
+.cp-lk{font-size:13px;border-radius:8px;padding:1px 6px;background:#f0fdfa;cursor:pointer;vertical-align:2px;text-shadow:none}
+.cp-tg.cp-tg2{font-size:16px!important;line-height:1.35;margin-bottom:6px}.cp-rir{font-style:normal;font-size:11.5px;font-weight:600;color:#94a3b8;white-space:nowrap;display:inline-block}
+.cp-lk{display:inline-block}
+.cp-rb.sl{padding:6px 11px;gap:9px}.cp-rb.sl .ic{font-size:16px}.cp-rb.sl b.m{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:18px;font-weight:900;flex:none;min-width:44px}
+.cp-rb.sl .bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;margin:0}.cp-rb.sl .r{font-size:11.5px;font-family:'JetBrains Mono',ui-monospace,monospace;opacity:.9;text-align:right}
+`;document.head.appendChild(st);})();
+
+// ══ v1146（2026/12/15）八週挑戰結業證書（S1）：集點卡第 8 週蓋滿（或第 8 週結束）時跳出來，只跳一次；之後在集點卡上按「🏅 結業證書」再看 ══
+const CERT_QUOTE='一週一週加上去的重量，都是自己扛起來的。';
+function certData(){const c=cpCh()||cpD().ch,V=cpCur();if(!c||!c.start||!V)return null;const st=c.start,en=cpEnd(c),W=c.weeks;
+  const vers=cpD().vers.slice().sort((a,b)=>a.v-b.v),v0=vers.filter(x=>(x.d||'')<=st).pop()||vers[0],vN=V;
+  const S=cpStamps(c),tot=W*V.days.length,got=Object.values(S).reduce((a,x)=>a+[...x].filter(n=>V.days.some(d=>d.name===n)).length,0);
+  const SS=db.sessions.filter(s=>s.prog&&s.date>=st&&s.date<=en&&cpDone(s));
+  let sets=0,rs=0,rn=0,elbow=0;SS.forEach(s=>{if(s.prog.elbow)elbow++;(s.items||[]).forEach(it=>(it.sets||[]).forEach(x=>{if(+x.r){sets++;if(+x.rs>0&&+x.rs<900){rs+=+x.rs;rn++;}}}));});
+  const exs=[...new Set(SS.flatMap(s=>(s.items||[]).map(it=>it.ex)))];let pr=0;exs.forEach(id=>{if(!db.ex[id])return;exHistory(id).forEach(h=>{if(h.pr&&h.s.prog&&h.s.date>=st&&h.s.date<=en)pr++;});});
+  const items=[];const seen=new Set();vN.days.forEach(d=>d.items.forEach(it=>{if(it.cardio||seen.has(it.n))return;seen.add(it.n);let o=null;v0.days.forEach(dd=>dd.items.forEach(x=>{if(!o&&x.n===it.n)o=x;}));
+    const a=o&&o.w&&+o.w[0],b=it.w&&+it.w[0],u=x=>x&&x.u==='lb'?'磅':'kg';items.push({n:it.n,big:!!it.big,ex:it.ex,from:o?_cpW(o):'（新加）',to:_cpW(it),f0:a?a+u(o):(o?_cpW(o):'—'),t0:b?b+u(it):_cpW(it),pct:a&&b?(b-a)/a*100:null});}));
+  const fl=id=>{const H=SS.filter(s=>(s.items||[]).some(x=>x.ex===id&&(x.sets||[]).some(z=>+z.r))).sort((p,q)=>p.date.localeCompare(q.date));const f=s=>{const x=s.items.find(y=>y.ex===id);const z=x.sets.find(q=>+q.r);return z?`${db.ex[id]&&db.ex[id].bw&&!(+z.w)?'自重':+z.w}×${z.r}`:'';};return H.length?{a:f(H[0]),b:f(H[H.length-1])}:null;};
+  items.forEach(it=>{it.act=it.ex?fl(it.ex):null;});
+  const ups=vers.filter(x=>x.v>v0.v&&(x.d||'')<=en).map((x,i,arr)=>{const prev=vers.filter(y=>y.v<x.v).pop();let L=[];try{L=cpDiff(prev,x);}catch(e){}return{v:x.v,d:x.d,w:Math.floor(dayDiff(x.d,st)/7)+1,L};});
+  return{c,st,en,W,nd:V.days.length,got,tot,sets,pr,avgRs:rn?rs/rn:0,elbow,items,ups,v0:v0.v,vN:vN.v};}
+function certShow(celebrate){const D=certData();if(!D)return;document.getElementById('cert')?.remove();
+  const pf=p=>p==null?'':Math.abs(p)<0.5?'<span class=mu>持平</span>':`<span class="${p>=0?'up':'dn'}">${p>=0?'＋':'−'}${Math.abs(p).toFixed(0)}%</span>`;
+  const top=D.items.filter(x=>x.big).sort((a,b)=>(b.pct||0)-(a.pct||0)).slice(0,4);const rsT=D.avgRs?`${Math.floor(D.avgRs/60)}:${String(Math.round(D.avgRs%60)).padStart(2,'0')}`:'—';
+  const el=document.createElement('div');el.id='cert';el.className='cert-bg';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="cert-wrap">
+   <div class="cert"><div class="cert-in"><div class="cert-en">CERTIFICATE OF COMPLETION</div><div class="cert-t">${D.W} 週課表結業證書</div><div class="cert-d">${D.st.replace(/-/g,'/')} – ${D.en.replace(/-/g,'/')}</div>
+     <div class="cert-seal">🏅</div><div class="cert-nm">恭喜你，完整跑完了</div><div class="cert-s">教練的 ${D.W} 週課表・${D.nd} 個訓練日・課表更新 ${D.ups.length} 次</div>
+     <div class="cert-k"><div>出席<b>${D.got}/${D.tot}</b></div><div>總組數<b>${D.sets}</b></div><div>破紀錄<b>${D.pr} 次</b></div></div>
+     ${top.map(x=>`<div class="cert-l"><span>${esc(x.n)}</span><span>${esc(String(x.f0).replace(/kg$/,''))} → <b>${esc(x.t0)}</b> ${pf(x.pct)}</span></div>`).join('')}
+     <div class="cert-q">「${CERT_QUOTE}」</div><div class="cert-nx" onclick="document.getElementById('cert-p2').scrollIntoView({behavior:'smooth'})">— 完整明細在下一頁 ▾ —</div></div></div>
+   <div class="cert-p2" id="cert-p2"><b class="cert-h">💪 每個動作（課表重量：開始 → 結業）</b>
+     <table class="cert-tb"><tr><th>動作</th><th>課表</th><th>實際第一組</th></tr>${D.items.map(x=>`<tr><td>${x.big?'<b>':''}${esc(x.n)}${x.big?'</b>':''}</td><td>${esc(x.from)} → <b>${esc(x.to)}</b><br>${pf(x.pct)}</td><td>${x.act?`${x.act.a} → <b>${x.act.b}</b>`:'<span class=mu>—</span>'}</td></tr>`).join('')}</table>
+     <div class="cert-k sm"><div>平均組間休息<b>${rsT}</b></div><div>手肘痛<b>${D.elbow} 次</b></div><div>課表版本<b>v${D.v0} → v${D.vN}</b></div></div>
+     <b class="cert-h">📜 課表更新紀錄</b>${D.ups.length?D.ups.map(u=>`<div class="cert-u"><div class="mu">v${u.v}・${u.d.replace(/-/g,'/')}（第 ${u.w} 週）</div>${u.L.length?u.L.map(l=>`<div>${l}</div>`).join(''):'<div class=mu>（只改了文字）</div>'}</div>`).join(''):'<div class=mu>這 8 週都沒有改課表</div>'}
+     <div style="display:flex;gap:8px;margin-top:12px"><button class="pks-b" style="flex:1" onclick="certCopy()">📋 複製給教練</button><button class="pks-b" style="flex:1;background:#0d9488;color:#fff" onclick="document.getElementById('cert').remove()">收好了</button></div></div></div>`;
+  document.body.appendChild(el);
+  if(celebrate){try{navigator.vibrate&&navigator.vibrate([120,80,120,80,300]);}catch(e){}const cf=document.createElement('div');cf.className='cert-cf';
+    cf.innerHTML=[...Array(60)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${['#d4a72c','#0d9488','#dc2626','#f59e0b','#6366f1'][i%5]};animation-delay:${(Math.random()*.8).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
+    el.appendChild(cf);setTimeout(()=>cf.remove(),4500);}}
+function certCopy(){const D=certData();if(!D)return;const L=[`🏅 ${D.W} 週課表結業（${D.st.replace(/-/g,'/')}–${D.en.replace(/-/g,'/')}）`,`出席 ${D.got}/${D.tot}・總組數 ${D.sets}・破紀錄 ${D.pr} 次・手肘痛 ${D.elbow} 次`,'',...D.items.map(x=>`${x.n}：課表 ${x.from} → ${x.to}${x.pct!=null?`（${x.pct>=0?'+':''}${x.pct.toFixed(0)}%）`:''}${x.act?`；實際第一組 ${x.act.a} → ${x.act.b}`:''}`)];
+  const t=L.join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('✅ 已複製，貼給教練就好')).catch(()=>{prompt('長按複製',t);});}
+function certReady(){const c=cpCh(),V=cpCur();if(!c||!V)return false;const S=cpStamps(c),w=S[c.weeks];return(w&&V.days.every(d=>w.has(d.name)))||today()>cpEnd(c);}
+function certCheck(){try{const c=cpCh();if(!c||c.cert||!certReady())return;c.cert=today();cpSave();setTimeout(()=>certShow(true),600);}catch(e){console.warn('cert',e);}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);if(V==='sess'||V==='home')certCheck();return r;};})();
+(function(){const o=cpPassport;cpPassport=function(){const h=o.apply(this,arguments);try{const c=cpCh();if(h&&c&&(c.cert||certReady()))return h.replace(/<\/div>\s*$/,`<button class="cert-btn" onclick="certShow(false)">🏅 結業證書</button></div>`);}catch(e){}return h;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.cert-bg{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);overflow:auto;-webkit-overflow-scrolling:touch}.cert-wrap{max-width:420px;margin:0 auto;padding:18px 14px 40px}
+.cert{background:#fffdf5;border:3px solid #d4a72c;border-radius:8px;padding:7px;box-shadow:0 10px 30px rgba(0,0,0,.25)}.cert-in{border:1.5px solid #e9d18a;padding:18px 16px 14px;text-align:center;color:#57471f}
+.cert-en{font-size:10.5px;letter-spacing:3px;color:#a8873a}.cert-t{font-family:'Noto Serif TC','Songti TC',serif;font-size:24px;font-weight:900;color:#7c5a10;letter-spacing:3px;margin:6px 0 2px}.cert-d{font-size:12px;color:#a8873a}
+.cert-seal{width:78px;height:78px;border-radius:50%;margin:12px auto 4px;background:radial-gradient(circle,#fde68a 0 55%,#d4a72c 56% 61%,#fde68a 62%);display:flex;align-items:center;justify-content:center;font-size:32px;animation:certPop .8s ease-out}
+@keyframes certPop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cert-nm{font-family:'Noto Serif TC','Songti TC',serif;font-size:18px;font-weight:800;color:#3f3214;margin:8px 0 2px}.cert-s{font-size:12.5px}
+.cert-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 10px}.cert-k div{font-size:11.5px;color:#7c5a10}.cert-k b{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px;color:#3f3214;font-weight:900}
+.cert-k.sm{margin:12px 0}.cert-k.sm div{background:#fffbeb;border-radius:10px;padding:6px}.cert-k.sm b{font-size:15px}
+.cert-l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:5px 0;border-top:1px dotted #e9d18a;text-align:left}.cert-l b{color:#7c5a10}
+.cert .up,.cert-p2 .up{color:#dc2626;font-weight:800}.cert .dn,.cert-p2 .dn{color:#15803d;font-weight:800}
+.cert-q{font-family:'Noto Serif TC','Songti TC',serif;font-size:14px;color:#7c5a10;margin:14px 0 4px}.cert-nx{font-size:12px;color:#a8873a;margin-top:8px;cursor:pointer}
+.cert-p2{background:#fff;border-radius:14px;padding:14px;margin-top:14px;color:#334155;font-size:13px}.cert-h{display:block;font-size:15px;color:#0f172a;margin:4px 0 8px}
+.cert-tb{width:100%;border-collapse:collapse;font-size:12.5px}.cert-tb th{font-size:11px;color:#94a3b8;font-weight:700;text-align:left;padding:4px 3px;border-bottom:1px solid #e2e8f0}.cert-tb td{padding:6px 3px;border-bottom:1px solid #f1f5f9;vertical-align:top;line-height:1.45}
+.cert-u{padding:6px 0;border-bottom:1px solid #f1f5f9;line-height:1.6}
+.cert-btn{display:block;width:100%;margin-top:10px;border:none;border-radius:12px;padding:11px;font-family:inherit;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fde68a,#d4a72c);color:#5b4208;cursor:pointer}
+.cert-cf{position:fixed;inset:0;pointer-events:none;z-index:10001;overflow:hidden}.cert-cf i{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;animation:certFall linear forwards}
+@keyframes certFall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+`;document.head.appendChild(st);})();
+
+// ══ v1147（2026/12/15）🎯 訓練計畫：每一波課表（證書／紀錄／課表）、結業後開始下一波、結業前後對照（身形照＋InBody）══
+// 資料：cpD().waves＝已經結束的波（舊的 ch 原封不動搬進來，多記 vN＝最後用的課表版本、end＝結束那天）；cpD().ch＝現在這一波
+function cpWaves(){const D=cpD(),L=(D.waves||[]).slice();if(D.ch&&D.ch.start)L.push(D.ch);return L.map((c,i)=>({c,n:i+1}));}
+function cpWEnd(c){return c.quit||cpEnd(c);}
+function cpWState(c){const T=today();if(c.quit)return'early';if(c.cert||T>cpEnd(c))return'grad';if(T<c.start)return'soon';return'run';}
+function cpWVer(c){const vs=cpD().vers;if(!vs.length)return null;if(c.vN)return vs.find(x=>x.v===c.vN)||vs[vs.length-1];
+  if(cpD().ch===c&&cpWState(c)!=='early'&&!c.own)return vs[vs.length-1];const en=cpWEnd(c);return vs.filter(x=>(x.d||'')<=en).pop()||vs[0];}
+function cpWV0(c){const vs=cpD().vers;if(c.v0&&vs.some(x=>x.v===c.v0))return c.v0;const x=vs.filter(y=>(y.d||'')<=c.start).pop()||vs[0];return x?x.v:1;}
+// 暫時把「現在這一波」換成第 N 波（證書、複製都照那一波算）
+function cpWithWave(c,fn){const v=cpWVer(c),oc=cpCh,ov=cpCur;cpCh=()=>c;cpCur=()=>v;try{return fn();}finally{cpCh=oc;cpCur=ov;}}
+function cpWStat(c){const V=cpWVer(c);if(!V)return{got:0,tot:0,V:null,W:0};const S=cpStamps(c),got=Object.values(S).reduce((a,x)=>a+[...x].filter(n=>V.days.some(d=>d.name===n)).length,0);
+  return{got,tot:c.weeks*V.days.length,V,W:Math.min(c.weeks,Math.max(1,cpWeekOf(c,c.quit||today())))};}
+// 結業／提前結束時記下最後用的課表版本（之後貼新課表也不會算到這一波）
+function cpWSeal(c){if(c&&!c.vN){const v=cpWVer(c);if(v){c.vN=v.v;return true;}}return false;}
+(function(){const o=certCheck;certCheck=function(){const r=o.apply(this,arguments);try{const c=cpD().ch;if(c&&c.cert&&cpWSeal(c))cpSave();}catch(e){}return r;};})();
+(function(){const o=cpQuit;cpQuit=function(){const r=o.apply(this,arguments);try{const c=cpD().ch;if(c&&c.quit&&cpWSeal(c))cpSave();}catch(e){}return r;};})();
+// 開始新的一波：舊的那波搬進歷屆（還沒開始、一章都沒蓋的就直接換掉）
+(function(){const o=cpChStart;cpChStart=function(){const D=cpD(),c=D.ch;try{if(c&&c.start){const st=cpWState(c);
+    if(st==='run'&&!confirm('目前這一波還沒結束，確定要開始新的一波嗎？\n（目前這波會記成提前結束）'))return;
+    if(st==='soon'&&!Object.keys(cpStamps(c)).length)D.ch=null;
+    else{if(st==='run')c.quit=today();cpWSeal(c);c.end=cpWEnd(c);(D.waves=D.waves||[]).push(c);D.ch=null;}}
+    D.mode='coach';delete D.unlock;}catch(e){console.warn('wave',e);}
+  const r=o.apply(this,arguments);if(V==='plan')go('home');return r;};})();
+// 結業日過了：回到自己的菜單（只做一次；想繼續照課表練，切回「教練課表」就好）
+function cpGradOwn(){try{const D=cpD(),c=D.ch;if(c&&!c.quit&&!c.own&&today()>cpEnd(c)){c.own=1;cpWSeal(c);D.mode='own';cpSave();}}catch(e){}}
+// ── 結業前後對照：開始那個月 vs 結業那個月的身形照；開始前後一週內 vs 結業前的 InBody ──
+function cpBA(c){const st=c.start,en=cpWEnd(c),IB=(db.inbody||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const ib0=IB.filter(x=>x.date<=addDays(st,7)).pop()||null,ib1=IB.filter(x=>x.date>addDays(st,7)&&x.date<=addDays(en,7)).pop()||null;
+  const P=phList(),m0=st.slice(0,7),m1=en.slice(0,7);const p0=P.filter(p=>p.month<=m0).pop()||P.find(p=>p.month<=m1)||null;
+  let p1=P.filter(p=>p.month<=m1).pop()||null;if(p1&&p0&&p1.id===p0.id)p1=null;return{ib0,ib1,p0,p1,m1};}
+function cpBAHtml(c,cls){const B=cpBA(c);if(!B.ib0&&!B.ib1&&!B.p0&&!B.p1)return`<div class="pl-ba ${cls||''}"><b>📸 結業前後對照</b><div class=mu style="margin-top:4px">這一波前後都沒有身形照和 InBody，下一波開始前記得先拍、先量</div></div>`;
+  const ph=(p,t)=>`<div>${p?`<img data-ph="${p.id}" alt="" onclick="event.stopPropagation();phZoom('${p.id}')">`:`<div class="phe">沒有照片</div>`}<span>${t}${p?`・${mLab(p.month)}`:''}</span></div>`;
+  const R=[['wt','體重','kg',1,-1],['mm','肌肉量','kg',1,1],['fat','體脂','%',1,-1],['bmr','代謝','',0,1]].map(([k,n,u,f,good])=>{const a=B.ib0&&B.ib0[k]!==''&&B.ib0[k]!=null?+B.ib0[k]:null,b=B.ib1&&B.ib1[k]!==''&&B.ib1[k]!=null?+B.ib1[k]:null;
+    if(a==null&&b==null)return'';const d=a!=null&&b!=null?b-a:null,ok=d!=null&&Math.abs(d)>=(f?0.05:1)&&Math.sign(d)===good;
+    return`<tr><td>${n}</td><td class=mono>${a!=null?a.toFixed(f)+u:'—'}</td><td class=mono>→ <b>${b!=null?b.toFixed(f)+u:'—'}</b></td><td class="mono ${ok?'gd':''}">${d==null?'':(d>0?'＋':d<0?'−':'±')+Math.abs(d).toFixed(f)}${ok?' 👍':''}</td></tr>`;}).join('');
+  const miss=[];if(!B.ib1)miss.push('結業前後的 InBody');if(!B.p1)miss.push(`${mLab(B.m1)}的身形照`);
+  return`<div class="pl-ba ${cls||''}"><b>📸 結業前後對照</b><div class="pl-ph">${ph(B.p0,'開始')}${ph(B.p1,'結業')}</div>
+    ${R?`<table class="pl-ib"><tr><th></th><th>開始${B.ib0?' '+md(B.ib0.date):''}</th><th>結業${B.ib1?' '+md(B.ib1.date):''}</th><th></th></tr>${R}</table>`:''}
+    ${miss.length?`<div class=mu style="margin-top:6px;font-size:12px">還沒有${miss.join('、')}，補上就會出現在這裡</div>`:''}</div>`;}
+function cpBALoad(root){(root||document).querySelectorAll('.pl-ba img[data-ph]').forEach(async im=>{const p=(db.photos||[]).find(x=>x.id===im.dataset.ph);try{const u=await phUrl(p);if(u)im.src=u;else im.replaceWith(Object.assign(document.createElement('div'),{className:'phe',textContent:'讀不到（要資料密碼）'}));}catch(e){}});}
+// 結業前 3 天提醒：量 InBody、拍身形照（證書要放前後對照）
+function cpBARemind(){const c=cpCh();if(!c||cpWState(c)!=='run')return null;const en=cpEnd(c),d=dayDiff(en,today());if(d<0||d>3)return null;
+  const L=[];if(!(db.inbody||[]).some(x=>x.date>=addDays(en,-7)))L.push(['量 InBody','inbody']);if(!phOf(en.slice(0,7)))L.push(['拍身形照','photo']);return L.length?{d,L,en}:null;}
+function cpBARemindHtml(){const R=cpBARemind();if(!R)return'';return`<div class="pl-rm" data-cp><span style="font-size:22px">📸</span><div style="flex:1"><b>${R.d?`再 ${R.d} 天結業！`:'今天結業！'}</b><div class=mu>記得${R.L.map(x=>x[0]).join('、')}，結業證書會放前後對照</div></div><span class="pl-rb">${R.L.map(x=>`<button onclick="event.stopPropagation();go('${x[1]}')">${x[0].replace(/^(量|拍)\s*/,'')}</button>`).join('')}</span></div>`;}
+// ── 證書：可以看任何一波；修 v1146 課表更新紀錄沒列出變動（cpDiff 回的是 {out}）；第 2 頁加前後對照 ──
+(function(){const o=certData;certData=function(){const D=o.apply(this,arguments);try{if(D){D.ups=(D.ups||[]).filter(u=>u.v<=D.vN);D.ups.forEach(u=>{if(u.L&&!Array.isArray(u.L))u.L=u.L.out||[];});}}catch(e){}return D;};})();
+(function(){const o=certShow;certShow=function(celebrate,wn){const W=cpWaves(),w=wn?W[wn-1]:W[W.length-1];if(!w)return o.apply(this,arguments);
+  const r=cpWithWave(w.c,()=>o.call(this,celebrate));
+  try{const el=document.getElementById('cert');if(el){const en=el.querySelector('.cert-en');if(en&&W.length>1)en.textContent+=` · 第 ${w.n} 波`;
+    el.querySelectorAll('[onclick="certCopy()"]').forEach(b=>b.setAttribute('onclick',`certCopy(${w.n})`));
+    const k=el.querySelector('.cert-k.sm');if(k){k.insertAdjacentHTML('afterend',cpBAHtml(w.c,'in-cert'));cpBALoad(el);}}}catch(e){console.warn('cert w',e);}return r;};})();
+(function(){const o=certCopy;certCopy=function(wn){const W=cpWaves(),w=wn?W[wn-1]:null;if(!w)return o.apply(this,arguments);return cpWithWave(w.c,()=>o.call(this));};})();
+// ── 📜 這一波的課表：每一版（日期、第幾週、改了什麼、原文）──
+function cpWVerSheet(n){const w=cpWaves()[n-1];if(!w)return;const c=w.c,v0=cpWV0(c),vN=(cpWVer(c)||{}).v||v0,vs=cpD().vers.filter(x=>x.v>=v0&&x.v<=vN).sort((a,b)=>a.v-b.v);
+  document.getElementById('cps')?.remove();const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in" style="max-height:86vh;overflow:auto"><div class="pks-h"></div><b style="font-size:17px">📜 第 ${w.n} 波的課表</b><div class=mu style="margin:2px 0 10px">${c.start.replace(/-/g,'/')} – ${cpWEnd(c).replace(/-/g,'/')}・${vs.length} 個版本</div>
+   ${vs.map((x,i)=>{const prev=i?vs[i-1]:null,L=prev?(cpDiff(prev,x).out||[]):[],wk=Math.floor(dayDiff(x.d||c.start,c.start)/7)+1;
+     return`<div class="pl-vr"><div><span class="cp-pill${x.v===vN?'':' gr'}">v${x.v}</span> <b>${prev?(wk>=1?'第 '+wk+' 週起':(x.d||'').replace(/-/g,'/')):'開始用'}</b> <span class=mu>${esc(x.why||'')}</span><span class=mu style="margin-left:auto">${(x.d||'').replace(/-/g,'/')}</span></div>
+       ${prev?`<div class="cp-diff">${L.length?L.map(t=>`<div>${t}</div>`).join(''):'<div class=mu>（只改了文字）</div>'}</div>`:`<div class=mu>${x.days.map(d=>esc(d.name)+' '+d.items.length+' 關').join('・')}</div>`}
+       ${x.text?`<details><summary>課表原文</summary><pre>${esc(x.text)}</pre></details>`:''}</div>`;}).join('')||'<div class=mu>沒有課表版本</div>'}
+   <button class="pks-b" style="width:100%;margin-top:12px" onclick="document.getElementById('cps').remove()">關閉</button></div>`;document.body.appendChild(el);}
+// ── 🎯 訓練計畫頁 ──
+let PLW=null;
+(function(){const og=go;go=function(v,arg){if(v==='planw')PLW=arg;return og.apply(this,arguments);};})();
+(function(){const orr=render;render=function(){if(V==='plan'){vPlan();return;}if(V==='planw'){vPlanW();return;}if(V==='home')cpGradOwn();
+  const r=orr.apply(this,arguments);if(V==='home')try{plHome();}catch(e){console.warn('plan home',e);}return r;};})();
+function plTag(c){const s=cpWState(c),S=cpWStat(c);return s==='grad'?'<span class="pl-tg g">🏅 結業</span>':s==='early'?`<span class="pl-tg e">⏹ 第 ${S.W} 週提前結束</span>`:s==='soon'?`<span class="pl-tg r">${md(c.start)} 開始</span>`:'<span class="pl-tg r">進行中</span>';}
+function plCard(w){const c=w.c,s=cpWState(c),S=cpWStat(c),v0=cpWV0(c),vN=S.V?S.V.v:v0;
+  return`<div class="card pl-w${s==='run'?' run':''}"><div style="display:flex;align-items:center;gap:6px"><b style="font-size:16px">第 ${w.n} 波</b>${plTag(c)}<span class=mu style="margin-left:auto">${md(c.start)} – ${md(cpWEnd(c))}</span></div>
+    <div class=mu style="margin:4px 0 8px">${c.weeks} 週・出席 <b style="color:#0f172a">${S.got}/${S.tot}</b>・課表 v${v0}${vN!==v0?' → v'+vN:''}${S.V?'・'+esc(S.V.days.map(d=>d.name).join('・')):''}</div>
+    <div class="pl-bt">${s==='grad'?`<span class="gd" onclick="certShow(false,${w.n})">🏅 證書</span>`:''}<span onclick="go('planw',${w.n})">📒 紀錄</span><span onclick="cpWVerSheet(${w.n})">📜 課表</span></div></div>`;}
+function vPlan(){$('ttl').textContent='🎯 訓練計畫';const W=cpWaves(),D=cpD(),c=D.ch,st=c&&c.start?cpWState(c):null,Vc=cpCur();let h='';
+  if(st==='run'||st==='soon'){const S=cpWStat(c),T=today(),wk=st==='run'?cpWeekOf(c,T):0,pct=st==='run'?Math.round((dayDiff(T,c.start)+1)/(c.weeks*7)*100):0,N=cpNext();
+    h+=`<div class="card pl-now"><div class=mu>現在這一波</div><div style="display:flex;align-items:baseline;gap:8px;margin:2px 0 6px"><b class="cp-big">第 ${W.length} 波</b><span class=mu>${st==='run'?`第 ${wk} / ${c.weeks} 週・已蓋 ${S.got}/${S.tot} 章`:`${c.start.replace(/-/g,'/')} 開始・${c.weeks} 週`}</span></div>
+      <div class="cp-bar"><i style="width:${Math.min(100,pct)}%"></i></div><div class=mu>${md(c.start)} → ${md(cpEnd(c))} 結業${N&&st==='run'?`・${N.today?'今天練 '+esc(N.d.name):'下一練 '+esc(N.d.name)}`:''}</div>
+      <button class="btn pri" style="margin-top:10px;background:#0d9488" onclick="cpSetMode('coach');go('home')">🎯 去集點卡</button></div>${cpBARemindHtml()}`;}
+  else{const n=W.length+1,last=W[W.length-1];
+    if(last&&st==='grad')h+=`<div class="card pl-grad"><span style="font-size:30px">🏅</span><div style="flex:1"><b>第 ${last.n} 波結業了！</b><div class=mu>現在用自己的菜單練・想再跟教練課表就開始第 ${n} 波</div></div><span class="pl-go" onclick="certShow(false,${last.n})">看證書</span></div>`;
+    h+=`<div class="card pl-nx"><b style="font-size:16px">🎯 開始第 ${n} 波</b><div class=mu style="margin:8px 0 4px">① 這一波用哪份課表</div>
+      ${Vc?`<div class="pl-opt on">🔁 <b>沿用現在的課表 v${Vc.v}</b><small>${esc(Vc.days.map(d=>d.name).join('・'))}・重量從最新一版接著練</small></div>`:''}
+      <div class="pl-opt" onclick="cpSet()">📋 <b>貼上教練新給的課表</b><small>${Vc?`貼完存成 v${Vc.v+1}，回到這裡再按開始`:'先貼課表，才能開始'}</small></div>
+      ${Vc?'<div class=mu style="margin:12px 0 -2px">② 從哪天開始、練幾週</div>':''}</div>${Vc?cpChSetup():''}`;}
+  h+=`<div class="h" style="margin-top:16px">📚 歷屆課表 <span class=mu>${W.length} 波</span></div>`;
+  h+=W.length?W.slice().reverse().map(plCard).join(''):'<div class="card mu" style="text-align:center;padding:24px 0">還沒有跑過教練課表</div>';
+  $('app').innerHTML=h;bar(`<button class="btn gh" style="flex:1" onclick="go('home')">← 首頁</button>`);}
+// ── 📒 某一波的紀錄（只列那一波照課表練的）＋前後對照 ──
+function vPlanW(){const w=cpWaves()[PLW-1];if(!w){V='plan';render();return;}const c=w.c,S=cpWStat(c),en=cpWEnd(c),s0=cpWState(c);$('ttl').textContent=`📒 第 ${w.n} 波紀錄`;
+  const SS=db.sessions.filter(s=>s.prog&&cpDone(s)&&s.date>=c.start&&s.date<=en).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));
+  let h=`<div class="card pl-w"><div style="display:flex;align-items:center;gap:6px"><b style="font-size:16px">第 ${w.n} 波</b>${plTag(c)}<span class=mu style="margin-left:auto">${md(c.start)} – ${md(en)}</span></div>
+    <div class=mu style="margin:4px 0 8px">出席 <b style="color:#0f172a">${S.got}/${S.tot}</b>・練了 ${SS.length} 次</div><div class="pl-bt">${s0==='grad'?`<span class="gd" onclick="certShow(false,${w.n})">🏅 證書</span>`:''}<span onclick="cpWVerSheet(${w.n})">📜 課表</span></div></div>`;
+  if(s0==='grad')h+=cpBAHtml(c);
+  const ST=cpStamps(c),days=S.V?S.V.days:[];
+  for(let k=Math.min(c.weeks,cpWeekOf(c,en<today()?en:today()));k>=1;k--){const L=SS.filter(s=>cpWeekOf(c,s.date)===k);
+    h+=`<div class="hd"><b>第 ${k} 週</b><span class=mu>${md(addDays(c.start,(k-1)*7))}～</span><i></i><span class="pl-st">${days.map(d=>`<em class="${ST[k]&&ST[k].has(d.name)?'ok':''}">${esc(cpShort(d.name))}</em>`).join('')}</span></div>${L.length?L.map(liSess).join(''):'<div class="mu" style="padding:4px 8px 8px">這週沒有照課表練</div>'}`;}
+  $('app').innerHTML=h;cpBALoad($('app'));bar(`<button class="btn gh" style="flex:1" onclick="history.back()">← 訓練計畫</button>`);}
+// ── 首頁：「其他」第一格 🎯 訓練計畫；結業了的提示卡；結業前 3 天提醒 ──
+function plHome(){const app=$('app');if(!app)return;const q=app.querySelector('.q');if(q&&!q.querySelector('.plq')){q.insertAdjacentHTML('afterbegin',`<div class="plq" onclick="go('plan')"><span>🎯</span>訓練計畫</div>`);q.classList.add('q6');}
+  app.querySelectorAll('.pl-grad.hm,.pl-rm').forEach(e=>e.remove());const c=cpD().ch;let x='';if(c&&c.start&&['grad','early'].includes(cpWState(c)))app.querySelectorAll('.cp-pause').forEach(e=>e.remove());
+  if(c&&c.start&&cpWState(c)==='grad'&&!c.nxHide){const n=cpWaves().length,S=cpWStat(c);x=`<div class="card pl-grad hm" data-cp onclick="go('plan')"><span style="font-size:30px">🏅</span><div style="flex:1;min-width:0"><b>第 ${n} 波結業了！</b><div class=mu>出席 ${S.got}/${S.tot}・要開始第 ${n+1} 波嗎？</div></div><span class="pl-go">🎯 下一波 ›</span><span class="pl-x" onclick="event.stopPropagation();cpD().ch.nxHide=1;cpSave();render()">✕</span></div>`;}
+  x+=cpBARemindHtml();if(!x)return;const m=app.querySelector('.cp-mode');if(m)m.insertAdjacentHTML('afterend',x);else app.insertAdjacentHTML('afterbegin',x);}
+(function(){const st=document.createElement('style');st.textContent=`
+.q.q6{grid-template-columns:repeat(3,1fr)!important}.q .plq{background:linear-gradient(135deg,#fef9c3,#fde68a)!important;border-color:#f0c75e!important;color:#7c5a10}
+.pl-grad{display:flex;align-items:center;gap:10px;border:2px solid #d4a72c;background:linear-gradient(135deg,#fffbeb,#fef3c7)}.pl-grad b{color:#7c5a10;font-size:16px}
+.pl-go{flex:none;background:#d4a72c;color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:7px 11px;cursor:pointer}.pl-x{flex:none;color:#a8873a;font-size:15px;padding:4px;cursor:pointer}
+.pl-rm{display:flex;align-items:center;gap:10px;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:14px;padding:10px 12px;margin-bottom:10px}.pl-rm b{color:#0f766e}
+.pl-rb{display:flex;gap:6px;flex:none}.pl-rb button{border:none;background:#0d9488;color:#fff;font-weight:800;font-family:inherit;font-size:13px;border-radius:10px;padding:7px 9px;cursor:pointer}
+.pl-nx+.card>b:first-child{display:none}.pl-nx+.card>.mu:nth-child(2){margin-top:0!important}.pl-now{border:2px solid #0d9488}.pl-w.run{border-color:#5eead4;background:#f0fdfa}
+.pl-tg{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px}.pl-tg.g{background:#fef3c7;color:#92400e}.pl-tg.e{background:#f1f5f9;color:#64748b}.pl-tg.r{background:#ccfbf1;color:#0f766e}
+.pl-bt{display:flex;gap:6px}.pl-bt span{flex:1;text-align:center;background:#f1f5f9;border-radius:10px;padding:8px 4px;font-weight:800;font-size:13.5px;color:#334155;cursor:pointer}.pl-bt span.gd{background:linear-gradient(135deg,#fde68a,#d4a72c);color:#5b4208}
+.pl-opt{border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:6px;cursor:pointer;line-height:1.45}.pl-opt small{display:block;color:#64748b;font-size:12px}.pl-opt.on{border-color:#0d9488;background:#f0fdfa;cursor:default}
+.pl-ba{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.pl-ba.in-cert{border:none;padding:0;margin:4px 0 14px}.pl-ba>b{font-size:15px;color:#0f172a}
+.pl-ph{display:flex;gap:8px;margin-top:8px}.pl-ph>div{flex:1;min-width:0;text-align:center}.pl-ph img,.pl-ph .phe{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px}.pl-ph span{display:block;font-size:12px;font-weight:800;color:#475569;margin-top:3px}
+.pl-ib{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.pl-ib th{font-size:11px;color:#94a3b8;font-weight:700;text-align:left;padding:3px}.pl-ib td{padding:5px 3px;border-top:1px solid #f1f5f9}.pl-ib td.gd{color:#0d9488;font-weight:900}
+.pl-st{display:flex;gap:3px}.pl-st em{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 4px;background:#f1f5f9;color:#94a3b8}.pl-st em.ok{background:#0d9488;color:#fff}
+.pl-vr{border-bottom:1px solid #f1f5f9;padding:8px 0;line-height:1.55}.pl-vr>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pl-vr details{margin-top:4px}.pl-vr summary{font-size:12.5px;color:#0d9488;font-weight:800;cursor:pointer}
+.pl-vr pre{white-space:pre-wrap;font-family:inherit;font-size:12px;background:#f8fafc;border-radius:8px;padding:8px;margin:4px 0 0;color:#334155}
 `;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
