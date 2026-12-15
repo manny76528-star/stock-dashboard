@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1150</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1151</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2132,6 +2132,42 @@ function cpCardRename(){const c=cpCh(),cur=cpCardName(),v=prompt(`這張卡要�
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='sess'&&cpD().cardName)$('app').querySelectorAll('.mu').forEach(m=>{if(/週護照蓋章 \+1$/.test(m.textContent))m.textContent=m.textContent.replace('週護照蓋章','週'+cpCardName()+'蓋章');});
   if(V==='plan'&&cpD().cardName)$('app').querySelectorAll('button').forEach(b=>{if(b.textContent==='🎯 去集點卡')b.textContent='🎯 去'+cpCardName();});}catch(e){}return r;};})();
 (function(){const st=document.createElement('style');st.textContent=`.cp-rn{font-size:13px;padding:2px 4px;cursor:pointer;opacity:.7}`;document.head.appendChild(st);})();
+
+// ══ v1151（2026/12/15）①訓練時間：今天第一組到最後一組（教練課表、自己的菜單都算；腹肌不算）②教練課表首頁「🏃 補記有氧」══
+// 每組填完次數（原本是空的）就記下時間 x.at；只記今天的訓練，補記以前的不算
+(function(){const o=setR;setR=function(i,v){let was=null,s=null,x=null;try{const c=curIt();s=c[0];x=c[1]&&c[1].sets[i];was=x?+x.r:null;}catch(e){}
+  const r=o.apply(this,arguments);try{if(x&&!was&&+x.r&&s.date===today()&&!x.at){x.at=Date.now();touch(s);save();}}catch(e){}return r;};})();
+function sDur(s){if(!s)return null;let T=[],n=0;(s.items||[]).forEach(it=>{const e=db.ex[it.ex];if(e&&e.g==='abs')return;(it.sets||[]).forEach(x=>{if(!+x.r)return;n++;const t=+x.at||+x.t;if(t>1e12)T.push(t);});});
+  if(T.length<2||T.length<n)return null;const a=Math.min(...T),b=Math.max(...T);if(b-a>5*3600e3)return null;return{a,b,ms:b-a,n};}
+const durTxt=ms=>{const m=Math.round(ms/60000);return m<60?m+' 分':Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+const hmOf=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+function durHtml(s){const D=sDur(s);if(!D)return'';return`<div class="dur-l">⏱ 訓練時間 <b>${durTxt(D.ms)}</b><span>第一組 ${hmOf(D.a)} → 最後一組 ${hmOf(D.b)}・${D.n} 組</span></div>`;}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{
+  if(V==='sess'){const s=sess(CUR),h=durHtml(s);if(h){const app=$('app'),c=app.querySelector('.cp-qh')||app.querySelector('.card');if(c&&!app.querySelector('.dur-l'))c.insertAdjacentHTML('afterend',h);}}
+  if(V==='hist'){const seen=new Set();$('app').querySelectorAll('.hr[onclick]').forEach(r=>{const m=(r.getAttribute('onclick')||'').match(/go\('sess','([^']+)'\)/);if(!m||seen.has(m[1]))return;
+    const tg=(r.querySelector('.tg')||{}).textContent||'';if(/有氧|腹肌/.test(tg))return;seen.add(m[1]);const D=sDur(sess(m[1]));const b=r.querySelector('b');if(D&&b)b.insertAdjacentHTML('beforeend',`<small class="dur-h">⏱ ${durTxt(D.ms)}</small>`);});}
+}catch(e){console.warn('dur',e);}return r;};})();
+// ── 教練課表首頁：補記有氧（用原本爬坡機那一套：公里、大卡照你的走速算；不蓋章、不影響挑戰）──
+let CDD=null;
+function cdCard(){const T=today(),L=walkDay(T),m=L.reduce((a,c)=>a+(+c.min||0),0),W=walkCfg();
+  return`<div class="card cd-c" data-cp><span style="font-size:22px">🏃</span><div style="flex:1;min-width:0"><b>有氧</b><div class=mu>${L.length?`今天已記 ${m} 分（${L.length} 筆）`:'今天還沒記'}・不算集點卡</div></div><button class="cd-b" onclick="cdOpen()">＋ 補記有氧</button></div>`;}
+function cdOpen(d){CDD=d||CDD||today();document.getElementById('cps')?.remove();const W=walkCfg(),L=walkDay(CDD);
+  const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in"><div class="pks-h"></div><b style="font-size:17px">🏃 補記${esc(W.type)}</b>
+   <div class=mu style="margin:8px 0 4px">📅 哪一天</div><input type="date" class="cp-in" value="${CDD}" max="${today()}" onchange="cdOpen(this.value||today())">
+   <div class=mu style="margin:10px 0 4px">⏱ 幾分鐘（點了就記）</div><div class="wmins">${WALK_MINS.map(m=>{const C=walkCalc(m);return`<span onclick="cdAdd(${m})">${m}<small>${C.km}km・${C.kcal}卡</small></span>`;}).join('')}<span class="x" onclick="cdAdd()">其他<small>自己輸入</small></span></div>
+   <div class=mu style="font-size:12px">走速 ${W.min} 分＝${W.km} km、${W.kcal} 大卡（在「自己的菜單」首頁可以改）</div>
+   ${L.length?`<div class="wdone" style="margin-top:10px"><b>${CDD===today()?'今天':md(CDD)}已記 ${L.length} 筆</b>${L.map(c=>`<div>${c.at||c.start||''} ${esc(c.type)} <b class=mono>${c.min||'—'} 分</b> <span class=mu>${c.km||'—'} km・${c.kcal||'—'} 卡</span> <a class="wdl" onclick="cdDel('${c.id}')">刪</a></div>`).join('')}</div>`:''}
+   <button class="pks-b" style="width:100%;margin-top:12px" onclick="document.getElementById('cps').remove()">關閉</button></div>`;document.body.appendChild(el);}
+function cdAdd(m){if(m==null){const v=prompt(`${walkCfg().type}幾分鐘？（公里、大卡會自動算）`,'');if(v==null)return;m=parseFloat(v);if(!(m>0)){alert('請輸入分鐘數');return;}}
+  const c=walkAdd(m,CDD||today());toast(`✅ ${CDD&&CDD!==today()?md(CDD)+' ':''}記好了：${c.type} ${c.min} 分・${c.km} km・${c.kcal} 大卡`);render();cdOpen(CDD);}
+function cdDel(id){if(!confirm('刪掉這筆有氧？'))return;walkDel(id);render();cdOpen(CDD);}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'&&cpMode()==='coach'){const app=$('app');if(app&&app.querySelector('.cp-mode')&&!app.querySelector('.cd-c')){const ot=app.querySelector('.cp-oth');if(ot)ot.insertAdjacentHTML('beforebegin',cdCard());else app.insertAdjacentHTML('beforeend',cdCard());}}}catch(e){console.warn('cd',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.dur-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:8px 12px;margin:0 0 12px;color:#0f766e;font-size:13.5px}.dur-l b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:19px;font-weight:900}.dur-l span{font-size:12px;color:#64748b}
+.dur-h{display:block;font-size:11px;color:#0f766e;font-weight:800;font-family:'JetBrains Mono',ui-monospace,monospace}
+.cd-c{display:flex;align-items:center;gap:10px}.cd-b{flex:none;border:none;background:#ea580c;color:#fff;font-weight:800;font-family:inherit;font-size:14px;border-radius:12px;padding:9px 12px;cursor:pointer}
+`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
