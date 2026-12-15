@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1131</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1132</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1404,6 +1404,35 @@ vEx=function(){absEnsureEx();if(!GROUPS_ALL.some(g=>g[0]===EXG))EXG='chest';cons
 #v34-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;z-index:10000;pointer-events:none}#v34-toast.on{opacity:1}
 `;document.head.appendChild(st);})();
 vMgr=function(){TAB='ex';try{tabs();}catch(e){}vEx();};// 舊的「動作」分頁已併進「💪 動作」
+
+// ══ v1132（2026/12/15）各部位訓練月曆：標出跑教練課表的期間（B）──整段淡金底＋上緣金線、每週第一天標 W 幾、開始寫「🎯 第 N 波」、最後一天「🏅 結業」；
+//    照課表練的那天標籤改成「上肢A・胸背三頭」；月曆上方多一行這一波的日期和課表。資料用手機版「訓練計畫」記的（db.cfg.cp.waves＋ch），桌機只讀不改 ══
+const v32md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
+function v32Waves(){try{const cp=(db.cfg||{}).cp||{},L=(cp.waves||[]).slice();if(cp.ch&&cp.ch.start)L.push(cp.ch);
+  return L.map((c,i)=>{const end=addDays(c.start,c.weeks*7-1),e=c.quit||end,st=c.quit?'early':(c.cert||today()>end)?'grad':today()<c.start?'soon':'run';
+    const vs=cp.vers||[],v=(c.vN&&vs.find(x=>x.v===c.vN))||vs.filter(x=>(x.d||'')<=e).pop()||vs[0]||null;return{c,n:i+1,a:c.start,e,end,st,days:v?v.days.map(d=>d.name):[]};});}catch(e){return[];}}
+(function(){const o=calHtml;calHtml=function(){const h=o.apply(this,arguments);try{return v32Cal(h);}catch(e){console.warn('v1132 cal',e);return h;}};})();
+function v32Cal(h){const W=v32Waves();if(!W.length)return h;
+  const y=+CALM.slice(0,4),m=+CALM.slice(5,7),a=CALM+'-01',d0=(dow(a)+6)%7,start=addDays(a,-d0);
+  const box=document.createElement('div');box.innerHTML=h;const cells=[...box.querySelectorAll('.cv-g .cv-d')];if(!cells.length)return h;const last=addDays(start,cells.length-1);
+  const vis=W.filter(w=>w.a<=last&&w.e>=start);if(!vis.length)return h;
+  const SH=g=>(GN[g]||'').replace('腹肌','腹');
+  cells.forEach((el,i)=>{const d=addDays(start,i),w=vis.find(w=>d>=w.a&&d<=w.e);if(!w)return;el.classList.add('cv-cp');
+    const k=dayDiff(d,w.a),wk=Math.floor(k/7)+1,n=el.querySelector('.cv-n');let tg='';
+    if(d===w.e&&w.st!=='run'&&w.st!=='soon')tg=w.st==='grad'?'🏅 結業':`⏹ 第 ${wk} 週結束`;else if(k===0)tg=`🎯 第${w.n}波 W1`;else if(k%7===0)tg='W'+wk;
+    if(tg&&n)n.insertAdjacentHTML('beforeend',`<span class="cv-wk">${tg}</span>`);
+    const S=db.sessions.filter(s=>s.date===d&&s.prog&&s.prog.day);const b=el.querySelector('.cv-b1');
+    if(S.length&&b){const gs=GROUPS_ALL.map(g=>g[0]).filter(g=>S.some(s=>sessGroupsAll(s).includes(g))),nm=[...new Set(S.map(s=>s.prog.day))].join('＋');
+      const all=b.textContent;b.innerHTML=`${esc(nm)}<span class="cv-cpg">・${gs.map(SH).join('')}</span>`;b.title=`照教練課表練：${nm}（${all}）`;}});
+  const fs=box.querySelector('.cv-fs');
+  if(fs)fs.insertAdjacentHTML('afterend',vis.map(w=>`<div class="cv-cpl">🎯 <b>${v32md(w.a)} – ${v32md(w.e)}</b>　第 ${w.n} 波 ${w.c.weeks} 週教練課表${w.days.length?'（'+w.days.map(esc).join('・')+'）':''}${w.st==='run'?'・進行中':w.st==='soon'?'・還沒開始':w.st==='early'?'・提前結束':'・已結業'}</div>`).join(''));
+  return box.innerHTML;}
+(function(){const st=document.createElement('style');st.textContent=`
+.cv-d.cv-cp{background:#fffbeb}.cv-d.cv-cp::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:#d4a72c}.cv-d.cv-cp.td::after{display:none}
+.cv-wk{font-size:10.5px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:4px;padding:0 4px;white-space:nowrap;line-height:1.5}
+.cv-cpg{font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:-.3px}.cv-cp .cv-b1{gap:2px;padding:2px 4px}
+.cv-cpl{background:#fffbeb;border:1px solid #f0c75e;border-radius:8px;padding:5px 10px;margin:-4px 0 10px;font-size:12.5px;color:#92400e}.cv-cpl b{font-family:-apple-system,"Helvetica Neue",sans-serif}
+`;document.head.appendChild(st);})();
 try{render();}catch(e){}
 
 </script>
