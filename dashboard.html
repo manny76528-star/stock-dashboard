@@ -1448,6 +1448,22 @@ body.privacy .v77-mid .privacy-mask,body.privacy .v77-pb .privacy-mask{filter:no
 .v81-ln{display:flex;justify-content:space-between;gap:6px;padding:1px 0;line-height:1.35}.v81-ln span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v81-ln b{font-weight:600;color:#0f172a}
 .v81-ln.p span,.v81-ln.p b{color:#a0aec0}
 .v81-nt{font-size:11px;color:#94a3b8;line-height:1.35;margin-top:1px}
+/* v85 右邊「接下來」：存摺樣式 */
+.v85-evs .v85-d{border-top:1px solid #eef2f6;padding:6px 4px 5px}
+.v85-evs .v85-d.mn{background:#fff7ed;border-radius:8px}
+.v85-evs .v85-d.bad{background:#fef2f2;border-radius:8px}
+.v85-evs .v85-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px}
+.v85-evs .v85-h>b{font-family:'JetBrains Mono',monospace;font-weight:800;white-space:nowrap}
+.v85-evs .v85-h i{font-style:normal;color:#94a3b8;font-size:12px;font-family:inherit;font-weight:500}
+.v85-evs .v85-h span{font-size:12px;color:#64748b;white-space:nowrap}
+.v85-evs .v85-h span b{font-size:14.5px;color:#1e3a8a;font-family:'JetBrains Mono',monospace}
+.v85-evs .mn .v85-h span,.v85-evs .mn .v85-h span b{color:#c2410c}
+.v85-evs .bad .v85-h span,.v85-evs .bad .v85-h span b{color:#b91c1c}
+.v85-evs .v85-i{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#475569;padding-left:6px;margin-top:2px}
+.v85-evs .v85-i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.v85-evs .v85-i b{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;white-space:nowrap}
+#d-code optgroup{color:#64748b;font-weight:700}
+.v85-evs{max-height:299px}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22321,7 +22337,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v84';
+const DASH_VER='v85';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22396,7 +22412,7 @@ function fqbPctSet(p1){p1=Math.max(0,Math.min(100,+p1||0));_fqbPct=[p1,100-p1];f
 (function(){const _u=updateFqbTotal;updateFqbTotal=function(){const r=_u.apply(this,arguments);if(document.getElementById('fqb-pctrow'))fqbPctApply();return r;};})();
 // 版本號（左下角）
 (function(){function put(){const host=document.querySelector('.db-sidebar-footer')||document.querySelector('.db-sidebar');if(!host||document.getElementById('dash-ver'))return;
-  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/14</div>`);}
+  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/16</div>`);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500);})();
 
 // ══ v38（2026/11/11）：① 研究報告「匯入用摘要」指令一鍵複製  ② 琁＆軒買入前確認比例 ══
@@ -23751,8 +23767,8 @@ v53Svg=function(R){
   // 標籤資料
   const idx={};S.forEach((q,i)=>idx[q.date]=i);
   const by={};R.evs.filter(e=>e.acc===lbId&&idx[e.date]!=null&&idx[e.date]>0).forEach(e=>{(by[e.date]=by[e.date]||[]).push(e);});
-  let A=Object.keys(by).sort().map(d=>{const amt=by[d].reduce((a,e)=>a+e.amt,0);return{i:idx[d],d,c:amt>=0?_V54C.in:_V54C.out,t:`${amt>=0?'+':'-'}${Math.round(Math.abs(amt)).toLocaleString()}`,nm:by[d].map(e=>e.label).join('、'),big:by[d].some(e=>e.kind!=='fund'),amt:Math.abs(amt)};});
-  if(R.min&&idx[R.min.date]!=null&&idx[R.min.date]>0){const k=A.findIndex(a=>a.i===idx[R.min.date]);const mm={i:idx[R.min.date],d:R.min.date,c:R.min.bal<0?'#b91c1c':_V54C.min,t:'最低 '+_v53m(R.min.bal),nm:'這段期間最低點',min:1,big:1,amt:1e12};if(k>=0)A[k]=mm;else A.push(mm);}
+  let A=Object.keys(by).sort().map(d=>{const amt=by[d].reduce((a,e)=>a+e.amt,0);return{i:idx[d],d,c:amt>=0?_V54C.in:_V54C.out,t:`${amt>=0?'+':'-'}${Math.round(Math.abs(amt)).toLocaleString()}`,nm:by[d].map(e=>e.label).join('、'),big:by[d].some(e=>e.kind!=='fund'),amt:Math.abs(amt),ev:by[d]};});
+  if(R.min&&idx[R.min.date]!=null&&idx[R.min.date]>0){const k=A.findIndex(a=>a.i===idx[R.min.date]);const mm={i:idx[R.min.date],d:R.min.date,c:R.min.bal<0?'#b91c1c':_V54C.min,t:'最低 '+_v53m(R.min.bal),nm:'這段期間最低點',min:1,big:1,amt:1e12};if(k>=0){mm.ev=A[k].ev;A[k]=mm;}else A.push(mm);}
   const keep=new Set([...A].sort((a,b)=>(b.min?3:b.big?2:0)-(a.min?3:a.big?2:0)||b.amt-a.amt).slice(0,11));
   const dots=A.filter(a=>!keep.has(a));A=A.filter(a=>keep.has(a)).sort((a,b)=>a.i-b.i);
   const boxes=[];
@@ -23761,19 +23777,19 @@ v53Svg=function(R){
   const hit=b=>boxes.some(o=>b.x<o.x+o.w+6&&b.x+b.w+6>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y);
   const PL=[];
   A.forEach(a=>boxes.push({x:X(a.i)-8,y:Y(V[a.i])-8,w:16,h:16}));
-  A.forEach(a=>{const px=X(a.i),py=Y(V[a.i]),dl=(window._v66Lbl&&_v66Lbl(a,V[a.i],A))||`${_b6md(a.d)} (${_v53wd(a.d)})`,pw=_v53tw(a.t,14)+22,w=Math.max(_v53tw(dl,13.5)+4,pw),h=46;
+  (window._v85Ord?_v85Ord(A):A).forEach(a=>{const px=X(a.i),py=Y(V[a.i]),dl=(window._v66Lbl&&_v66Lbl(a,V[a.i],A))||`${_b6md(a.d)} (${_v53wd(a.d)})`,PX=window._v85Lbl?_v85Lbl(a,V[a.i],A):null,pw=_v53tw(a.t,14)+22,w=PX?PX.w:Math.max(_v53tw(dl,13.5)+4,pw),h=PX?PX.h:46;
     const mk=(yy,sh=0)=>({x:Math.max(L+2,Math.min(RR-w-2,px-w/2+sh)),y:yy,w,h});
     const up=[py-18-h,py-18-h-52,py-18-h-104],dn=[py+16,py+16+52,py+16+104];
     const order=(a.c===_V54C.in?[up[0],dn[0],up[1],dn[1],up[2],dn[2]]:(py-T>h+40?[up[0],dn[0],dn[1],up[1],dn[2],up[2]]:[dn[0],up[0],dn[1],up[1],dn[2],up[2]]));
     const ys=order.filter(yy=>yy>=2&&yy+h<=B-6),cand=[];ys.slice(0,4).forEach(yy=>cand.push(mk(yy)));[w*.6,-w*.6].forEach(sh=>ys.slice(0,2).forEach(yy=>cand.push(mk(yy,sh))));ys.slice(4).forEach(yy=>cand.push(mk(yy)));
-    const ov=c=>boxes.reduce((t,o)=>t+Math.max(0,Math.min(c.x+c.w,o.x+o.w)-Math.max(c.x,o.x))*Math.max(0,Math.min(c.y+c.h,o.y+o.h)-Math.max(c.y,o.y)),0);const b=cand.find(c=>!hit(c))||[...cand].sort((p,q)=>ov(p)-ov(q))[0]||mk(py+16);boxes.push(b);PL.push({a,b,px,py,dl,pw});});
+    const ov=c=>boxes.reduce((t,o)=>t+Math.max(0,Math.min(c.x+c.w,o.x+o.w)-Math.max(c.x,o.x))*Math.max(0,Math.min(c.y+c.h,o.y+o.h)-Math.max(c.y,o.y)),0);const b=cand.find(c=>!hit(c))||[...cand].sort((p,q)=>ov(p)-ov(q))[0]||mk(py+16);boxes.push(b);PL.push({a,b,px,py,dl,pw,PX});});
   PL.forEach(({a,b,px,py})=>{const ab=b.y<py,ex=Math.max(b.x+10,Math.min(b.x+b.w-10,px));
     s+=`<path d="M${f1(px)},${f1(py)} L${f1(ex)},${f1(ab?b.y+b.h+1:b.y-1)}" stroke="${a.c}" stroke-dasharray="1.5 3" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;});
   dots.forEach(a=>{s+=`<circle cx="${f1(X(a.i))}" cy="${f1(Y(V[a.i]))}" r="3.4" fill="${a.c}" stroke="#2b2f36" stroke-width=".8"><title>${_b6md(a.d)} ${_ae(a.nm)} ${a.t}</title></circle>`;});
   s+=`<g class="v68-today"><rect x="${f1(TB.x)}" y="${f1(TB.y)}" width="${f1(TB.w)}" height="${TB.h}" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="${f1(TB.x+12)}" y="${f1(TB.y+18)}" font-size="12" font-weight="700" fill="#2563eb">${_ae(_tl1)}</text><text x="${f1(TB.x+12)}" y="${f1(TB.y+41)}" font-size="20" font-weight="800" fill="#0f172a">${_v53m(V[0])}</text><path d="M${f1(X(0)+3)},${f1(_tup?TB.y+TB.h:TB.y)} L${f1(X(0)+3)},${f1(_tup?ty-7:ty+7)}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="2 3" stroke-linecap="round"/></g>`;
   s+=`<circle cx="${f1(X(0)+3)}" cy="${f1(ty)}" r="6" fill="${_V54C.line}" stroke="#23324a" stroke-width="1.3"/>`;
   PL.forEach(({a,px,py})=>{s+=`<circle cx="${f1(px)}" cy="${f1(py)}" r="6" fill="${a.c}" stroke="#2b2f36" stroke-width="1.3"/>`;});
-  PL.forEach(({a,b,dl,pw})=>{const cx=b.x+b.w/2;
+  PL.forEach(({a,b,dl,pw,PX})=>{if(PX){s+=_v85Draw(a,b,PX);return;}const cx=b.x+b.w/2;
     s+=`<g><title>${_ae(a.nm)}</title><text x="${f1(cx)}" y="${f1(b.y+15)}" font-size="13.5" fill="#1f2630" text-anchor="middle" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">${dl}</text>
       <rect x="${f1(cx-pw/2)}" y="${f1(b.y+21)}" width="${f1(pw)}" height="24" rx="12" fill="${a.c}"/><text x="${f1(cx)}" y="${f1(b.y+37.5)}" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">${a.t}</text></g>`;});
   // x 軸（v55：可切換 3 天一格／每天／3 天＋星期）
@@ -24688,6 +24704,59 @@ function v84MergeDeducted(t,o){let fixed=0;if(!t||!o||!o._loanDeducted)return 0;
     try{localStorage.setItem('loan_deducted_'+k,'1');}catch(e){}});
   return fixed;}
 (function(){const _m=mergeAppendOnly;mergeAppendOnly=function(t,o){let f=0;try{f=v84MergeDeducted(t,o);}catch(e){console.warn('v84 merge',e);}const r=_m.apply(this,arguments);return(r||0)+f;};})();
+// ══════════════════════════════════════════════════════════════
+// v85（2026/12/16）
+//   1. 現金跑道走勢圖（B 上下排）：每個標籤由上往下＝日期、膠囊（縮小）、剩多少
+//      ・同一天好幾筆就一筆一顆膠囊往下疊（1/13 股息＋信貸不再只顯示淨額）
+//      ・股息／信貸／最低點（和最後一個標籤）才寫「剩多少」；基金照舊只有金額
+//      ・先排大事（股息、信貸、最低點）的位置，再排基金，比較不會疊在一起
+//   2. 右邊「接下來」：每天一塊，日期旁寫「剩多少」，下面列這天每一筆；同一天的基金合成一行；預設 3 週
+//   3. 新增股息：股票選單先列庫存中的（黑字），不在庫存的放後面、灰字
+// ══════════════════════════════════════════════════════════════
+function _v85Items(a){const E=a.ev||[],F=E.filter(e=>e.kind==='fund'),L=E.filter(e=>e.kind!=='fund').map(e=>({v:e.amt}));
+  if(F.length)L.push({v:F.reduce((t,e)=>t+e.amt,0)});return L.length?L:[{v:0}];}
+window._v85Ord=A=>[...A].sort((p,q)=>((q.big||q.min)?1:0)-((p.big||p.min)?1:0)||p.i-q.i);
+window._v85Lbl=function(a,bal,A){try{
+  const dt=`${_b6md(a.d)} (${_v53wd(a.d)})`,big=!!(a.big||a.min),last=A&&a===A[A.length-1];
+  const I=_v85Items(a),segs=(big?I:[{v:I.reduce((t,x)=>t+x.v,0)}]).map(x=>({t:(x.v>=0?'+':'−')+Math.round(Math.abs(x.v)).toLocaleString(),c:x.v>=0?_V54C.in:_V54C.out}));
+  segs.forEach(g=>g.w=_v53tw(g.t,12.5)+16);
+  const bt=big||last?(a.min?'最低 ':'剩 ')+(bal<0?'−':'')+Math.round(Math.abs(bal)).toLocaleString():'';
+  const w=Math.max(_v53tw(dt,12)+4,...segs.map(g=>g.w),bt?_v53tw(bt,13)+4:0);
+  return{dt,segs,bt,w,h:15+segs.length*20+(bt?17:0),min:!!a.min,neg:bal<0};}catch(e){console.warn('v85 lbl',e);return null;}};
+window._v85Draw=function(a,b,P){const cx=b.x+b.w/2,f=v=>v.toFixed(1);
+  let o=`<g><title>${_ae(a.nm||'')}</title><text x="${f(cx)}" y="${f(b.y+12)}" font-size="12" fill="#1f2630" text-anchor="middle" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">${P.dt}</text>`;
+  let y=b.y+16;P.segs.forEach(g=>{o+=`<rect x="${f(cx-g.w/2)}" y="${f(y)}" width="${f(g.w)}" height="18" rx="9" fill="${g.c}"/><text x="${f(cx)}" y="${f(y+13)}" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">${g.t}</text>`;y+=20;});
+  if(P.bt)o+=`<text x="${f(cx)}" y="${f(y+12)}" font-size="13" font-weight="800" fill="${P.neg?'#b91c1c':P.min?'#c2410c':'#1e3a8a'}" text-anchor="middle" paint-order="stroke" stroke="#f7f8fa" stroke-width="3">${P.bt}</text>`;
+  return o+'</g>';};
+
+// ── 右邊「接下來」：存摺樣式（每天一塊、日期旁寫剩多少）──
+(function(){const _old=v53Up;v53Up=function(R){try{
+  const lb=R.lb?.id,all=R.evs.filter(e=>e.acc===lb),bal={};R.series.forEach(p=>bal[p.date]=p.bal);
+  const days=[...new Set(all.map(e=>e.date))].sort(),lim=_addDays(R.today,29),show=days.filter(d=>_v53All||d<=lim);
+  const nm=e=>e.kind==='div'?String(e.label).replace(/^💰\s*/,'').replace(/\s*股息$/,'')+' 股息':e.kind==='loan'?String(e.label)+' 信貸':String(e.label);
+  let h='';
+  show.forEach(d=>{const E=all.filter(e=>e.date===d),F=E.filter(e=>e.kind==='fund'),O=E.filter(e=>e.kind!=='fund');
+    const L=O.map(e=>({ic:e.kind==='div'?'💰':e.kind==='loan'?'🏦':'📅',n:nm(e)+(e.est?'（預估）':''),a:e.amt}));
+    if(F.length)L.push({ic:'📅',n:F.length>1?`基金 ${F.length} 筆`:String(F[0].label),a:F.reduce((t,e)=>t+e.amt,0),t:F.map(e=>e.label+' −'+Math.round(Math.abs(e.amt)).toLocaleString()).join('、')});
+    const mn=R.min&&R.min.date===d,b=bal[d]??0,neg=b<0;
+    h+=`<div class="v85-d${mn?' mn':''}${neg?' bad':''}"><div class="v85-h"><b>${_b6md(d)} <i>${_v53wd(d)}</i></b><span>${mn?'最低 ':'剩 '}<b>${neg?'−':''}${Math.round(Math.abs(b)).toLocaleString()}</b></span></div>`+
+      L.map(x=>`<div class="v85-i"${x.t?` title="${_ae(x.t)}"`:''}><span>${x.ic} ${_ae(x.n)}</span><b style="color:${x.a>0?'#dc2626':'#16a34a'}">${x.a>0?'+':'−'}${Math.round(Math.abs(x.a)).toLocaleString()}</b></div>`).join('')+'</div>';});
+  const more=days.length>show.length||_v53All?`<div class="v53-more" onclick="_v53All=!_v53All;document.getElementById('v53-up').outerHTML=v53Up(_v53RR())">${_v53All?'‹ 只看 30 天':`看全部 ${R.series.length} 天 ›`}</div>`:'';
+  return`<div class="v15-card v53-up" id="v53-up"><div class="v53-ct">⏭ 接下來<span class="v15-sub">${_v53All?R.series.length:30} 天內</span></div><div class="v53-evs v85-evs">${h||'<div class="v15-sub" style="padding:14px 0">這段期間沒有扣款</div>'}</div>${more}</div>`;
+}catch(e){console.warn('v85 up',e);return _old.apply(this,arguments);}};})();
+
+// ── 新增股息：庫存中的放前面（黑字），不在庫存的放後面（灰字）──
+(function(){const _o=openDivModal;openDivModal=function(preCode){const r=_o.apply(this,arguments);try{
+  const sel=document.getElementById('d-code');if(!sel)return r;const cur=sel.value;
+  const opts=[...sel.options].filter(o=>o.value),first=[...sel.options].find(o=>!o.value);
+  const has=o=>parseFloat(o.dataset.lots||0)>0,A=opts.filter(has),B=opts.filter(o=>!has(o));
+  sel.innerHTML='';if(first)sel.appendChild(first);
+  const g1=document.createElement('optgroup');g1.label=`📦 庫存中（${A.length}）`;A.forEach(o=>{o.style.color='#0f172a';o.style.fontWeight='600';g1.appendChild(o);});
+  if(A.length)sel.appendChild(g1);
+  if(B.length){const g2=document.createElement('optgroup');g2.label='不在庫存';B.forEach(o=>{o.style.color='#a3aab5';o.classList.add('v85-out');g2.appendChild(o);});sel.appendChild(g2);}
+  sel.value=cur;const paint=()=>{const o=sel.options[sel.selectedIndex];sel.style.color=o&&o.classList.contains('v85-out')?'#94a3b8':'';};
+  if(!sel._v85){sel._v85=1;sel.addEventListener('change',paint);}paint();
+}catch(e){console.warn('v85 div',e);}return r;};})();
 </script>
 
 </div><!-- /main-content -->
