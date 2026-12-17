@@ -1464,6 +1464,24 @@ body.privacy .v77-mid .privacy-mask,body.privacy .v77-pb .privacy-mask{filter:no
 .v85-evs .v85-i b{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;white-space:nowrap}
 #d-code optgroup{color:#64748b;font-weight:700}
 .v85-evs{max-height:299px}
+/* v86 今天頁存摺：P1＋M1 */
+.v86-k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 6px}
+.v86-k3>div{border-radius:12px;padding:9px 14px}.v86-k3 span{display:block;font-size:12.5px;color:#64748b;font-weight:600}
+.v86-k3 b{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.v86-k3 .in{background:#fef2f2}.v86-k3 .in b{color:#dc2626}.v86-k3 .out{background:#f0fdf4}.v86-k3 .out b{color:#15803d}.v86-k3 .end{background:#eff6ff}.v86-k3 .end b{color:#1d4ed8}
+.v86-l{margin-top:4px}
+.v86-c{border-bottom:1px solid #eef2f6}.v86-c:last-child{border-bottom:none}
+.v86-h{display:flex;align-items:center;gap:14px;padding:11px 4px;cursor:pointer;border-radius:10px}.v86-h:hover{background:#f8fafc}
+.v86-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.v86-t{flex:1;min-width:0}.v86-t b{display:block;font-size:15px;font-weight:800;color:#0f172a}.v86-t span{display:block;font-size:12.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v86-a{text-align:right;flex:none}.v86-a b{display:block;font-size:17px;font-weight:800}.v86-a b.in{color:#dc2626}.v86-a b.out{color:#15803d}.v86-a small{font-size:11.5px;color:#64748b}
+.v86-cv{color:#94a3b8;display:flex;transition:transform .15s;flex:none}.v86-c.op .v86-cv{transform:rotate(90deg)}
+.v86-d{display:none;margin:0 6px 10px 58px;font-size:13px}.v86-c.op .v86-d{display:block}
+.v86-r{display:grid;grid-template-columns:58px minmax(0,1fr) 84px 34px;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed #eef2f6}
+.v86-r>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v86-r small{color:#94a3b8;font-size:11.5px;margin-left:6px}
+.v86-r>b{text-align:right;font-weight:700}.v86-r.p{color:#64748b}
+.v86-r i{font-style:normal;text-align:center;font-size:12px;font-weight:700}.v86-r i.ok{color:#16a34a}.v86-r i.wt{color:#94a3b8}.v86-r i.es{color:#b45309;font-size:11px}
+.v86-fs{font-size:12.5px;color:#475569;padding:2px 0 6px}.v86-fs b{color:#15803d;font-weight:700}.v86-fs em{font-style:normal;color:#cbd5e1;margin:0 6px}
 /* v32 今天頁三欄 */
 .v33-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.v33-3>.v32-st>.v11-col:first-child{flex:0 0 auto;border-color:#fecaca}.v33-3>.v32-st>.v11-col:last-child{flex:1}
 .v33-pb{background:#f8fafc;border-radius:12px;padding:10px 12px;margin:6px 0 8px;display:flex;align-items:center;gap:10px}.v33-bal{font-family:'JetBrains Mono',monospace;font-size:22px;color:#0f172a}
@@ -22337,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v85';
+const DASH_VER='v86';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -22412,7 +22430,7 @@ function fqbPctSet(p1){p1=Math.max(0,Math.min(100,+p1||0));_fqbPct=[p1,100-p1];f
 (function(){const _u=updateFqbTotal;updateFqbTotal=function(){const r=_u.apply(this,arguments);if(document.getElementById('fqb-pctrow'))fqbPctApply();return r;};})();
 // 版本號（左下角）
 (function(){function put(){const host=document.querySelector('.db-sidebar-footer')||document.querySelector('.db-sidebar');if(!host||document.getElementById('dash-ver'))return;
-  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/16</div>`);}
+  host.insertAdjacentHTML('beforeend',`<div id="dash-ver" style="font-size:11px;color:#94a3b8;text-align:center;padding:4px 0 6px">資產損益表 ${DASH_VER}・2026/12/17</div>`);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500);})();
 
 // ══ v38（2026/11/11）：① 研究報告「匯入用摘要」指令一鍵複製  ② 琁＆軒買入前確認比例 ══
@@ -23770,7 +23788,7 @@ v53Svg=function(R){
   let A=Object.keys(by).sort().map(d=>{const amt=by[d].reduce((a,e)=>a+e.amt,0);return{i:idx[d],d,c:amt>=0?_V54C.in:_V54C.out,t:`${amt>=0?'+':'-'}${Math.round(Math.abs(amt)).toLocaleString()}`,nm:by[d].map(e=>e.label).join('、'),big:by[d].some(e=>e.kind!=='fund'),amt:Math.abs(amt),ev:by[d]};});
   if(R.min&&idx[R.min.date]!=null&&idx[R.min.date]>0){const k=A.findIndex(a=>a.i===idx[R.min.date]);const mm={i:idx[R.min.date],d:R.min.date,c:R.min.bal<0?'#b91c1c':_V54C.min,t:'最低 '+_v53m(R.min.bal),nm:'這段期間最低點',min:1,big:1,amt:1e12};if(k>=0){mm.ev=A[k].ev;A[k]=mm;}else A.push(mm);}
   const keep=new Set([...A].sort((a,b)=>(b.min?3:b.big?2:0)-(a.min?3:a.big?2:0)||b.amt-a.amt).slice(0,11));
-  const dots=A.filter(a=>!keep.has(a));A=A.filter(a=>keep.has(a)).sort((a,b)=>a.i-b.i);
+  if(window._v86Keep)_v86Keep(A,keep);const dots=A.filter(a=>!keep.has(a));A=A.filter(a=>keep.has(a)).sort((a,b)=>a.i-b.i);
   const boxes=[];
   const ty=Y(V[0]);boxes.push(TB,{x:L,y:ty-10,w:20,h:20},...yl,{x:RR-205,y:0,w:205,h:40});
   if(safe>0)boxes.push({x:SX2-2,y:Y(safe)+(_sdn?2:-24),w:_v53tw('安全水位 '+_b6m(safe),13.5)+8,h:20});
@@ -24757,6 +24775,56 @@ window._v85Draw=function(a,b,P){const cx=b.x+b.w/2,f=v=>v.toFixed(1);
   sel.value=cur;const paint=()=>{const o=sel.options[sel.selectedIndex];sel.style.color=o&&o.classList.contains('v85-out')?'#94a3b8':'';};
   if(!sel._v85){sel._v85=1;sel.addEventListener('change',paint);}paint();
 }catch(e){console.warn('v85 div',e);}return r;};})();
+// ══════════════════════════════════════════════════════════════
+// v86（2026/12/17）
+//   1. 現金跑道走勢圖：最右邊最後一個點一定掛標籤、寫「剩多少」（起點、大事、最後都看得到剩多少）
+//   2. 今天頁「12 月存摺」改成 P1＋M1：上面 進來／出去／月底剩 三格；下面 股息、信貸、基金、利息 四大項
+//      圓角方塊圖示＋總額，點一下展開這個月每一筆（✓ 已扣／待）；整個月一起看，不標今天、不逐列算餘額
+// ══════════════════════════════════════════════════════════════
+window._v86Keep=function(A,keep){try{const L=[...A].sort((a,b)=>b.i-a.i)[0];if(L)keep.add(L);}catch(e){}};
+
+const _V86I={
+  div:'<path d="M9 14c0 1.657 2.686 3 6 3s6-1.343 6-3s-2.686-3-6-3s-6 1.343-6 3z"/><path d="M9 14v4c0 1.656 2.686 3 6 3s6-1.344 6-3v-4"/><path d="M3 6c0 1.072 1.144 2.062 3 2.598s4.144.536 6 0c1.856-.536 3-1.526 3-2.598c0-1.072-1.144-2.062-3-2.598s-4.144-.536-6 0c-1.856.536-3 1.526-3 2.598z"/><path d="M3 6v10c0 .888.772 1.45 2 2"/><path d="M3 11c0 .888.772 1.45 2 2"/>',
+  loan:'<path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3l7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/>',
+  fund:'<path d="M12.5 21h-6.5a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h12"/><path d="M20 14l2 2h-3"/><path d="M20 18l2-2"/><path d="M19 16a3 3 0 1 0 2 5.236"/>',
+  flex:'<path d="M16 17a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M6 7a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/><path d="M6 18l12-12"/>',
+  chev:'<path d="M9 6l6 6l-6 6"/>'};
+const _v86Svg=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||20}" height="${s||20}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_V86I[k]}</svg>`;
+function _v86Open(){try{return JSON.parse(localStorage.getItem('v86_open')||'[]');}catch(e){return[];}}
+function v86Tog(k){const el=document.querySelector(`.v86-c[data-k="${k}"]`);if(!el)return;el.classList.toggle('op');
+  try{const S=new Set(_v86Open());el.classList.contains('op')?S.add(k):S.delete(k);localStorage.setItem('v86_open',JSON.stringify([...S]));}catch(e){}}
+
+function v86Pass(){
+  const M=v77MonthEvents();if(!M.lb)return v77Pass();
+  const lbid=M.lb.id,E=M.ev,f=v=>Math.round(Math.abs(v)).toLocaleString(),md=d=>_b6md(d),WD='日一二三四五六';
+  const inT=E.filter(e=>e.amt>0).reduce((s,e)=>s+e.amt,0),outT=-E.filter(e=>e.amt<0).reduce((s,e)=>s+e.amt,0);
+  const end=_b6Bal(M.lb)+E.filter(e=>!e.done&&e.acc===lbid).reduce((s,e)=>s+e.amt,0);
+  const st=e=>e.done?'<i class="ok">✓</i>':e.est?'<i class="es">預估</i>':'<i class="wt">待</i>';
+  const row=(e,nm,extra)=>`<div class="v86-r${e.done?'':' p'}"><span class="v15-mono">${e.eom?'月底':md(e.date)}</span><span>${nm}${extra||''}</span><b class="v15-mono">${e.amt>0?'+':'−'}${f(e.amt)}</b>${st(e)}</div>`;
+  const CAT=[{k:'div',nm:'股息',bg:'#fee2e2',fg:'#dc2626'},{k:'loan',nm:'信貸',bg:'#dbeafe',fg:'#1d4ed8'},{k:'fund',nm:'基金',bg:'#ede9fe',fg:'#6d28d9'},{k:'flex',nm:'利息',bg:'#fef3c7',fg:'#b45309'}];
+  const OP=new Set(_v86Open());let rows='';
+  CAT.forEach(c=>{const L=E.filter(e=>e.kind===c.k).sort((a,b)=>((a.eom?1:0)-(b.eom?1:0))||a.date.localeCompare(b.date));if(!L.length)return;
+    const tot=L.reduce((s,e)=>s+e.amt,0),D=L.filter(e=>e.done),P=L.filter(e=>!e.done),pend=P.reduce((s,e)=>s+e.amt,0);
+    let sub='',sm='',det='';
+    if(c.k==='div'){const es=L.filter(e=>e.est).length;sub=`${L.length} 筆・已入 ${D.length}${es?`・含預估 ${es}`:''}`;sm=P.length?`待入 ${f(pend)}`:'✓ 全部入帳';
+      det=L.map(e=>row(e,_ae(String(e.label).replace(/\s*股息(（預估）)?$/,'')))).join('');}
+    else if(c.k==='loan'){sub=`${L.length} 筆・${P.length?`已扣 ${D.length}`:'全部扣完'}`;sm=P.length?`待扣 ${f(pend)}`:'✓ 扣完';
+      det=L.map(e=>row(e,_ae(e.label),e.acc&&e.acc!==lbid?`<small>從 ${_ae(e.accNm||'其他帳戶')} 扣</small>`:'')).join('');}
+    else if(c.k==='fund'){const wd=[...new Set(L.map(e=>_dowOf(e.date)))].sort().map(w=>WD[w]).join('、');sub=`每週${wd}・${L.length} 筆`;sm=P.length?`還有 ${f(pend)}`:'✓ 扣完';
+      const by={};L.forEach(e=>{(by[e.label]=by[e.label]||{n:0,a:0});by[e.label].n++;by[e.label].a+=e.amt;});
+      const days=[...new Set(L.map(e=>e.date))].sort();
+      det=`<div class="v86-fs">${Object.keys(by).map(n=>`${_ae(n)} ×${by[n].n} <b class="v15-mono">−${f(by[n].a)}</b>`).join('<em>・</em>')}</div>`+
+        days.map(d=>{const X=L.filter(e=>e.date===d),a=X.reduce((s,e)=>s+e.amt,0);return row({date:d,amt:a,done:X.every(e=>e.done)},X.length>1?`${X.length} 支基金`:_ae(X[0].label));}).join('');}
+    else{const off=L.every(e=>!e.acc||e.acc!==lbid);sub=`${L.length} 筆${off?'・從額度扣，不動 Line Bank':''}`;sm=P.length?`待扣 ${f(pend)}`:'✓ 扣完';
+      det=L.map(e=>row(e,_ae(String(e.label).replace(/\s*利息$/,'')),e.note?`<small>${_ae(e.note)}</small>`:'')).join('');}
+    rows+=`<div class="v86-c${OP.has(c.k)?' op':''}" data-k="${c.k}"><div class="v86-h" onclick="v86Tog('${c.k}')"><span class="v86-ic" style="background:${c.bg};color:${c.fg}">${_v86Svg(c.k)}</span>
+      <span class="v86-t"><b>${c.nm}</b><span>${sub}</span></span><span class="v86-a"><b class="v15-mono ${tot>=0?'in':'out'}">${tot>=0?'+':'−'}${f(tot)}</b><small>${sm}</small></span><span class="v86-cv">${_v86Svg('chev',16)}</span></div>
+      <div class="v86-d">${det}</div></div>`;});
+  let pre='';try{const R=v13Runway(90),N=_v16Need(_v16Rows(R));if(N&&R)pre=v16Pre(N,R.safe);}catch(e){}
+  return`<div class="v13-mid" style="grid-template-columns:1fr"><div class="v13-card v77-pb v86-pb"><div class="v13-hd"><b>📒 ${M.mo} 月存摺・Line Bank</b><span class="v11-link" style="margin-left:auto" onclick="dbShowPage('assets');setTimeout(()=>_b6Scroll('b6-runway'),300)">看完整現金跑道 ›</span></div>
+    ${pre}<div class="v86-k3"><div class="in"><span>進來</span><b class="v15-mono">+${f(inT)}</b></div><div class="out"><span>出去</span><b class="v15-mono">−${f(outT)}</b></div><div class="end"><span>月底 Line Bank 剩</span><b class="v15-mono">${end<0?'−':''}${f(end)}</b></div></div>
+    <div class="v86-l">${rows||'<div class="v11-sub" style="padding:14px 4px">這個月沒有股息、信貸、基金、利息</div>'}</div></div></div>`;}
+(function(){const o=v31TwoWeeks;v31TwoWeeks=function(){try{return v86Pass();}catch(e){console.warn('v86 pass',e);return o.apply(this,arguments);}};})();
 </script>
 
 </div><!-- /main-content -->
