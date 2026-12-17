@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v88';
+const DASH_VER='v89';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24873,7 +24873,6 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:hidden;filter:none}
 .v88-empty{padding:40px 20px;text-align:center;color:#94a3b8;font-size:14px}
 .v88-note{font-size:12px;color:#94a3b8;margin-top:14px;line-height:1.6}
 .v88-b{border:1px solid #cbd5e1!important;background:#fff!important;color:#0f172a!important}
-body.privacy #v88 .pm{visibility:hidden}
 @media print{body.v88-print>*:not(#v88){display:none!important}body.v88-print #v88{position:static;background:none;padding:0;overflow:visible}body.v88-print .v88-box{box-shadow:none;width:100%;border-radius:0}
  body.v88-print .v88-tabs,body.v88-print .v88-x,body.v88-print .v88-nav button{display:none!important}body.v88-print .v88-hd{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.v88-print .v88-tg,body.v88-print .v88-dot,body.v88-print .v88-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(max-width:820px){.v88-g2{grid-template-columns:1fr}.v88-t{font-size:12px}}
@@ -25016,6 +25015,7 @@ function v88Paint(){const el=document.getElementById('v88');if(!el)return;try{el
 (function(){const o=fam2Html;fam2Html=function(member){const h=o.apply(this,arguments);try{return h.replace('<button onclick="fam3Ask()">',`<button onclick="v88Open('${String(member).replace(/'/g,"\\'")}')">📄 買入明細</button><button onclick="fam3Ask()">`);}catch(e){return h;}};})();
 (function(){const o=fam2Paint;fam2Paint=function(){const r=o.apply(this,arguments);try{const bar=document.getElementById('fam3bar'),m=curFamilyMember();if(bar&&m&&!bar.querySelector('.v88-b')){const b=document.createElement('button');b.className='v88-b';b.textContent='📄 買入明細';b.onclick=()=>v88Open(m);bar.insertBefore(b,bar.querySelector('button'));}}catch(e){}return r;};})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v88'))v88Close();});
+// v89（2026/12/17）買入明細不管有沒有開「隱藏金額」都照樣顯示金額（跟今天頁存摺一樣）；本來就沒有現價、市值、損益
 
 </script>
 </body>
