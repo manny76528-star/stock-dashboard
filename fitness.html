@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1132</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1133</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1433,6 +1433,22 @@ function v32Cal(h){const W=v32Waves();if(!W.length)return h;
 .cv-cpg{font-weight:500;opacity:.75;font-size:10.5px;letter-spacing:-.3px}.cv-cp .cv-b1{gap:2px;padding:2px 4px}
 .cv-cpl{background:#fffbeb;border:1px solid #f0c75e;border-radius:8px;padding:5px 10px;margin:-4px 0 10px;font-size:12.5px;color:#92400e}.cv-cpl b{font-family:-apple-system,"Helvetica Neue",sans-serif}
 `;document.head.appendChild(st);})();
+// ══ v1133（2026/12/17，同手機 v1153）給教練：照教練課表練的那天，動作照實際練的順序列（1. 2. 3.…），不再按部位分【胸】【背】
+//    順序用每個動作第一組填完的時間；沒有時間就照課表順序。有氧、腹肌（不是課表裡練的）照舊另列 ══
+function rpFlow(d){const S=db.sessions.filter(s=>s.date===d&&(s.items||[]).length).sort((p,q)=>(p.start||'').localeCompare(q.start||''));const L=[];let k=0;
+  S.forEach(s=>(s.items||[]).forEach(it=>{const ex=db.ex[it.ex];if(!ex)return;const st=(it.sets||[]).filter(x=>+x.r);if(!st.length)return;
+    const T=st.map(x=>+x.at||+x.t).filter(t=>t>1e12);L.push({ex,st,t:T.length?Math.min(...T):null,k:k++});}));
+  const hasT=L.some(x=>x.t);if(hasT){let last=0;L.forEach(x=>{if(x.t)last=x.t;else x.t=last+x.k*1e-3;});L.sort((a,b)=>a.t-b.t||a.k-b.k);}return L;}
+(function(){const o=rpText;rpText=function(m){const t=o.apply(this,arguments);try{
+  return t.split('\n\n').map(B=>{const ls=B.split('\n'),x=ls[0].match(/^(\d{4})\/(\d{2})\/(\d{2})（/);if(!x||!ls.some(l=>/^🎯 教練課表：/.test(l)))return B;
+    const d=`${x[1]}-${x[2]}-${x[3]}`,F=rpFlow(d);if(!F.length)return B;
+    const i0=ls.findIndex(l=>/^【/.test(l));if(i0<0)return B;const head=ls.slice(0,i0),keep=[];let sec=null;
+    const absIn=F.some(f=>f.ex.g==='abs');
+    ls.slice(i0).forEach(l=>{const h=l.match(/^【(.+)】$/);if(h){sec=h[1];if(sec==='有氧'||(sec==='腹肌'&&!absIn))keep.push(l);return;}if(sec==='有氧'||(sec==='腹肌'&&!absIn))keep.push(l);});
+    const seq=F.map((f,i)=>`${i+1}. ${f.ex.n}${f.ex.bw&&bwAt(d)?`（自重・體重 ${(+bwAt(d)).toFixed(1)}KG）`:''}：${v21Sets(f.st,f.ex.bw)}`);
+    return[...head,'【訓練順序】',...seq,...keep].join('\n');}).join('\n\n');
+}catch(e){console.warn('v1153 rp',e);return t;}};})();
+
 try{render();}catch(e){}
 
 </script>
