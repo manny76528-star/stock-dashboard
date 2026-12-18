@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v96';
+const DASH_VER='v97';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25353,6 +25353,28 @@ function v96Ledger(){const box=document.getElementById('fam2');if(!box)return;co
   if(!shown&&rows.length)led.querySelector('.f2list')?.insertAdjacentHTML('afterbegin','<div class="f2e v96-empty">這段期間沒有紀錄</div>');}
 (function(){const _p=fam2Paint;fam2Paint=function(){const r=_p.apply(this,arguments);try{v96Ledger();v96Head();}catch(e){console.warn('v96 led',e);}return r;};})();
 (function(){const _g=fam2Go;fam2Go=function(){_v96Tab='led';return _g.apply(this,arguments);};})();
+
+// ══ v97（2026/12/18）自己帳戶的股息：看到配息公告（div_ann.json）就自動建一筆「待入帳」股息
+//   ・跟手動新增的格式一樣 {code,exDate,date,lots,perShare,amount,pending}，現金跑道／走勢圖會自己算進去
+//   ・入帳日到了照舊由原本的程式（電腦版 renderDivs、雲端 daily-process）加進 Line Bank，這裡不碰
+//   ・只建「入帳日在明天以後」的，已經過去的不補（避免跟你已經調過的 Line Bank 餘額重複）
+//   ・你自己輸入過的（同代號、除息日差 7 天內或同入帳日）就不建；除息日還沒到之前，張數照目前持股自動更新
+//   ・個股（例如 2330）證交所公告沒有入帳日，不會自動建
+function _v97Lots(inv,ex){return(inv.transactions||[]).filter(t=>(t.date||'')<ex).reduce((a,t)=>{const n=t.lots!=null?+t.lots:(+t.shares||0)/1000;return a+(t.type==='buy'?n:t.type==='sell'?-n:0);},0);}
+function _v97Dup(code,ex,pay){return(db.dividends||[]).find(d=>d.code===code&&!d.auto&&((d.exDate&&Math.abs((new Date(d.exDate)-new Date(ex))/864e5)<=7)||(d.date&&d.date===pay)));}
+function v97Auto(){if(!_v94Ann||!db||!Array.isArray(db.investments))return 0;db.dividends=db.dividends||[];const T=_twToday();let add=0,upd=0,del=0;
+  db.investments.forEach(inv=>{const code=inv.code;if(!code)return;
+    _v94Items(code).forEach(x=>{if(x.cash==null||!x.pay||x.pay<=T||!x.ex)return;
+      const id='auto_'+code+'_'+x.ex,cur=db.dividends.find(d=>d.id===id);
+      if(_v97Dup(code,x.ex,x.pay)){if(cur&&cur.pending){db.dividends=db.dividends.filter(d=>d!==cur);del++;}return;}
+      const lots=Math.round(_v97Lots(inv,x.ex)*1000)/1000;
+      if(!cur){if(lots>0){db.dividends.push({id,code,exDate:x.ex,date:x.pay,lots,perShare:x.cash,amount:Math.round(lots*1000*x.cash),pending:true,auto:'ann'});add++;}return;}
+      if(!cur.pending||x.ex<=T&&cur.lots>0)return;// 除息日過了就固定
+      if(lots<=0){db.dividends=db.dividends.filter(d=>d!==cur);del++;return;}
+      const amt=Math.round(lots*1000*x.cash);if(cur.lots!==lots||cur.perShare!==x.cash||cur.amount!==amt||cur.date!==x.pay){Object.assign(cur,{lots,perShare:x.cash,amount:amt,date:x.pay});upd++;}});});
+  if(add||upd||del){save();try{renderDivs();}catch(e){}try{render();}catch(e){}if(add)toast(`💰 自動加入 ${add} 筆股息（照配息公告）`);}
+  return add+upd+del;}
+(function(){const _c=v94Credit;v94Credit=function(){const r=_c.apply(this,arguments);try{v97Auto();}catch(e){console.warn('v97 auto',e);}return r;};})();
 
 </script>
 </body>
