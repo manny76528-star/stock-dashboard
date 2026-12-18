@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v95';
+const DASH_VER='v96';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24933,6 +24933,28 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:hidden;filter:none}
 @media(max-width:560px){#v94{padding:0;align-items:flex-end}.v94-box{border-radius:14px 14px 0 0;max-height:92vh}.v94-t{font-size:12px}.v94-t td,.v94-t th{padding:6px 5px}.v94-t td:first-child small{display:none}.v94-k b{font-size:15px}}
 .v94-badge.in{position:static;display:inline-block;margin-left:8px;vertical-align:3px;box-shadow:none;font-size:10.5px;padding:2px 8px}
 .v95-px{margin-left:-2px}.f2chip.v95-chip{cursor:pointer;margin-right:6px}
+/* v96 ① 家族帳戶隱藏金額：•••• 取代模糊（原本的字縮成 0，只留 ••••，不會跑版） */
+body.privacy #fam2 .privacy-mask,body.privacy #family-content .privacy-mask,body.privacy #familyQuickBuyModal .privacy-mask,body.privacy #familyBuyModal .privacy-mask,body.privacy #familySellModal .privacy-mask,body.privacy #familyDivModal .privacy-mask,body:not(.v31-plon) #fam2 .v31-pl,body:not(.v31-plon) #family-content .v31-pl,body:not(.v31-plon) #familyQuickBuyModal .v31-pl,body:not(.v31-plon) #familyBuyModal .v31-pl,body:not(.v31-plon) #familySellModal .v31-pl,body:not(.v31-plon) #familyDivModal .v31-pl{filter:none!important;visibility:visible!important;font-size:0!important;letter-spacing:0!important;user-select:none;pointer-events:none}
+body.privacy #fam2 .privacy-mask *,body.privacy #family-content .privacy-mask *,body.privacy #familyQuickBuyModal .privacy-mask *,body.privacy #familyBuyModal .privacy-mask *,body.privacy #familySellModal .privacy-mask *,body.privacy #familyDivModal .privacy-mask *,body:not(.v31-plon) #fam2 .v31-pl *,body:not(.v31-plon) #family-content .v31-pl *,body:not(.v31-plon) #familyQuickBuyModal .v31-pl *,body:not(.v31-plon) #familyBuyModal .v31-pl *,body:not(.v31-plon) #familySellModal .v31-pl *,body:not(.v31-plon) #familyDivModal .v31-pl *{display:none!important}
+body.privacy #fam2 .privacy-mask::after,body.privacy #family-content .privacy-mask::after,body.privacy #familyQuickBuyModal .privacy-mask::after,body.privacy #familyBuyModal .privacy-mask::after,body.privacy #familySellModal .privacy-mask::after,body.privacy #familyDivModal .privacy-mask::after,body:not(.v31-plon) #fam2 .v31-pl::after,body:not(.v31-plon) #family-content .v31-pl::after,body:not(.v31-plon) #familyQuickBuyModal .v31-pl::after,body:not(.v31-plon) #familyBuyModal .v31-pl::after,body:not(.v31-plon) #familySellModal .v31-pl::after,body:not(.v31-plon) #familyDivModal .v31-pl::after{content:'••••';font-size:14px;line-height:1.4;color:#94a3b8;-webkit-text-fill-color:#94a3b8;letter-spacing:2px;font-weight:700;font-family:inherit;white-space:nowrap;vertical-align:middle}
+body.privacy #fam2 .privacy-mask:has(canvas)::after,body.privacy #family-content .privacy-mask:has(canvas)::after,body.privacy #familyQuickBuyModal .privacy-mask:has(canvas)::after,body.privacy #familyBuyModal .privacy-mask:has(canvas)::after,body.privacy #familySellModal .privacy-mask:has(canvas)::after,body.privacy #familyDivModal .privacy-mask:has(canvas)::after,body:not(.v31-plon) #fam2 .v31-pl:has(canvas)::after,body:not(.v31-plon) #family-content .v31-pl:has(canvas)::after,body:not(.v31-plon) #familyQuickBuyModal .v31-pl:has(canvas)::after,body:not(.v31-plon) #familyBuyModal .v31-pl:has(canvas)::after,body:not(.v31-plon) #familySellModal .v31-pl:has(canvas)::after,body:not(.v31-plon) #familyDivModal .v31-pl:has(canvas)::after{content:'🙈 隱藏金額中';display:flex;align-items:center;justify-content:center;min-height:80px;font-size:13px;letter-spacing:0;font-weight:600}
+/* v96 ② 成員列表 A2 */
+.v96-bar{width:7px;height:44px;border-radius:4px;flex:none;align-self:center}
+.v96-type{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#475569;border:1px solid #e2e8f0;border-radius:5px;padding:0 6px;vertical-align:2px;white-space:nowrap}
+.v96-no{font-family:'JetBrains Mono',monospace;color:#94a3b8}
+/* v96 ③ 存摺分頁＋期間 */
+#fam2 #fam2src{display:none!important}
+.v96-tb{margin-bottom:6px}.v96-tb .r1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.v96-tb .r2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.v96-tabs{display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px}.v96-tabs button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:14px;font-weight:800;color:#64748b;cursor:pointer}.v96-tabs button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.v96-seg{display:inline-flex;background:#f1f5f9;border-radius:8px;padding:2px}.v96-seg button{border:0;background:none;padding:4px 11px;border-radius:6px;font-size:12.5px;font-weight:700;color:#475569;cursor:pointer}.v96-seg button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.v96-nav{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.v96-nav b{font-size:13px;color:#0f172a;white-space:nowrap}.v96-nav button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:14px}.v96-nav button:disabled{opacity:.35;cursor:default}
+.v96-src{padding:6px 2px 4px}.v96-sum{display:flex;align-items:center;gap:6px;font-size:13px;color:#475569;margin-bottom:8px}.v96-sum b{font-family:'JetBrains Mono',monospace;color:#0f172a}.v96-rn{margin-left:auto;border:1px solid #e2e8f0;background:#fff;border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer}
+.v96-sb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#f1f5f9;margin-bottom:8px}
+.v96-sr{display:grid;grid-template-columns:minmax(0,1fr) 46px 92px 40px;align-items:center;gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:13px;position:relative}.v96-sr:hover{background:#f8fafc}.v96-sr.on{background:#eff6ff;outline:1.5px solid #93c5fd}
+.v96-sc{justify-self:start;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:99px;white-space:nowrap}.v96-sr .n{color:#64748b;text-align:right}.v96-sr b{text-align:right;font-family:'JetBrains Mono',monospace}.v96-sr .p{text-align:right;color:#64748b}
+.v96-sr .bar{grid-column:1/-1;height:3px;background:#f1f5f9;border-radius:2px;overflow:hidden;margin-top:-2px}.v96-sr .bar i{display:block;height:100%}
+.v96-hint{font-size:11.5px;color:#94a3b8;margin-top:6px}
+@media(max-width:560px){.v96-nav{margin-left:0}.v96-sr{grid-template-columns:minmax(0,1fr) 40px 80px 34px;font-size:12.5px}}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25278,6 +25300,59 @@ function v95Ledger(){const box=document.getElementById('fam2');if(!box)return;co
 (function(){const _p=fam2Paint;fam2Paint=function(){const r=_p.apply(this,arguments);try{v95Ledger();}catch(e){console.warn('v95 ledger',e);}return r;};})();
 // 換成員時清掉來源篩選
 (function(){const _g=fam2Go;fam2Go=function(){try{_famSrcFilter='';}catch(e){}return _g.apply(this,arguments);};})();
+
+// ══ v96（2026/12/18）家族帳戶
+//   ① 隱藏金額：不用模糊馬賽克，改成 ••••（CSS）
+//   ② 成員列表：頭像改銀行風 A2（左側色條＋帳戶類型＋No.）
+//   ③ 存摺：標題做成「📒 存摺｜💧 錢從哪裡來」兩個分頁＋期間 全部／年／半年／季／月；左邊那張「錢從哪裡來」卡拿掉
+
+// ── ② 成員列表 A2
+function v96Avatars(){const f=getFamilyDB(),P=famSplitParent();
+  document.querySelectorAll('#family-member-cards tr[onclick^="fam2Go("]').forEach(r=>{const av=r.querySelector('.v53-av');if(!av||r.querySelector('.v96-bar'))return;
+    const mm=(r.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/);const m=mm?mm[1].replace(/\\(.)/g,'$1'):'';
+    const bg=(av.getAttribute('style')||'').match(/#([0-9a-f]{6})1a/i),col=bg?'#'+bg[1]:'#2563eb';
+    const no=String(Math.max(1,(f.members||[]).indexOf(m)+1)).padStart(3,'0'),joint=m&&(m===P||famIsKid(m));
+    av.outerHTML=`<span class="v96-bar" style="background:${col}"></span>`;
+    const b=r.querySelector('.v53-fm b');if(b)b.insertAdjacentHTML('afterend',`<span class="v96-type">${joint?'共同帳戶':'存股帳戶'}</span>`);
+    const sub=r.querySelector('.v53-fm .v15-sub');if(sub&&!sub.querySelector('.v96-no'))sub.insertAdjacentHTML('afterbegin',`<span class="v96-no">No. ${no}</span>・`);});}
+(function(){const _r=renderFamilyMemberCards;renderFamilyMemberCards=function(){const r=_r.apply(this,arguments);try{v96Avatars();}catch(e){console.warn('v96 av',e);}return r;};})();
+
+// ── ③ 存摺：期間＋分頁
+let _v96P={m:'all',a:null},_v96Tab='led';
+function _v96Range(){if(_v96P.m==='all')return null;const sv=_v87P;_v87P=_v96P;try{return _v87Range();}finally{_v87P=sv;}}
+function _v96In(d){const R=_v96Range();return !R||((d||'')>=R.s&&(d||'')<=R.e);}
+function v96Mode(M){_v96P.m=M;if(M!=='all'&&!_v96P.a)_v96P.a=null;fam2Paint();}
+function v96Nav(k){if(_v96P.m==='all')return;const sv=_v87P,so=new Set(_v87Open);_v87P=_v96P;const r=v87Render;v87Render=function(){};try{v87Nav(k);}finally{v87Render=r;_v87P=sv;_v87Open.clear();so.forEach(x=>_v87Open.add(x));}fam2Paint();}
+function v96Tab(t){_v96Tab=t;fam2Paint();}
+function v96Pick(k){_famSrcFilter=_famSrcFilter===k?'':k;_v96Tab='led';fam2Paint();}
+function _v96SrcHtml(member){const {acc,L}=_v95Rows(member);const B=L.filter(l=>l.type==='buy'&&_v96In(l.date));const tot=B.reduce((a,l)=>a+(+l.amount||0),0),g={};
+  B.forEach(l=>{const k=famSrcOfLog(acc,l);(g[k]=g[k]||{n:0,a:0}).n++;g[k].a+=+l.amount||0;});
+  const ks=Object.keys(g).sort((a,b)=>g[b].a-g[a].a),S=k=>FAM_SRC[k]||{e:'✍️',n:'其他',c:'#94a3b8',bg:'#f1f5f9',fg:'#475569'};
+  if(!B.length)return'<div class="f2e">這段期間沒有買入</div>';
+  return`<div class="v96-sum">累計投入 <b class="privacy-mask">$${Math.round(tot).toLocaleString()}</b>・${B.length} 筆<button class="v96-rn" onclick="famSrcRename()">✏️ 改名稱</button></div>
+   <div class="v96-sb">${ks.map(k=>`<i style="width:${tot?g[k].a/tot*100:0}%;background:${S(k).c}"></i>`).join('')}</div>
+   <div class="v96-sl">${ks.map(k=>{const s=S(k),p=tot?Math.round(g[k].a/tot*100):0;return`<div class="v96-sr${_famSrcFilter===k?' on':''}" onclick="v96Pick('${k}')"><span class="v96-sc" style="background:${s.bg};color:${s.fg}">${s.e} ${_ae(s.n)}</span><span class="n">${g[k].n} 筆</span><b class="privacy-mask">$${Math.round(g[k].a).toLocaleString()}</b><span class="p">${p}%</span><i class="bar"><i style="width:${p}%;background:${s.c}"></i></i></div>`;}).join('')}</div>
+   <div class="v96-hint">點一個來源，會跳回存摺只看那一類</div>`;}
+function v96Head(){const box=document.getElementById('fam2');if(!box)return;const led=box.querySelector('.f2led');if(!led)return;const member=curFamilyMember();
+  _fam2Y='';const h=led.querySelector('.f2h');if(h)h.style.display='none';led.querySelector('.v96-tb')?.remove();led.querySelector('.v96-src')?.remove();
+  const R=_v96Range(),T=_twToday(),m=_v96P.m;
+  const chips=[];if(_fam2Code)chips.push(`<span class="f2chip" onclick="_fam2Code='';fam2Paint()">${_ae(_fam2Code)} ✕</span>`);
+  if(_famSrcFilter&&FAM_SRC[_famSrcFilter]){const S=FAM_SRC[_famSrcFilter];chips.push(`<span class="f2chip" style="background:${S.bg};color:${S.fg}" onclick="v96Pick('${_famSrcFilter}')">${S.e} ${_ae(S.n)} ✕</span>`);}
+  const tb=`<div class="v96-tb"><div class="r1"><span class="v96-tabs"><button class="${_v96Tab==='led'?'on':''}" onclick="v96Tab('led')">📒 存摺</button><button class="${_v96Tab==='src'?'on':''}" onclick="v96Tab('src')">💧 錢從哪裡來</button></span>
+    ${R?`<span class="v96-nav"><button onclick="v96Nav(-1)">‹</button><b>${R.lab}</b><button onclick="v96Nav(1)"${R.e>=T?' disabled':''}>›</button></span>`:''}</div>
+    <div class="r2"><span class="v96-seg">${[['all','全部'],['y','年'],['h','半年'],['q','季'],['m','月']].map(([k,n])=>`<button class="${m===k?'on':''}" onclick="v96Mode('${k}')">${n}</button>`).join('')}</span>${chips.join('')}</div></div>`;
+  (h||led.firstElementChild).insertAdjacentHTML(h?'afterend':'beforebegin',tb);
+  const list=led.querySelector('.f2list'),act=led.querySelector('.f2act');
+  if(_v96Tab==='src'){if(list)list.style.display='none';if(act)act.style.display='none';led.querySelector('.v96-tb').insertAdjacentHTML('afterend',`<div class="v96-src">${_v96SrcHtml(member)}</div>`);}
+  else{if(list)list.style.display='';if(act)act.style.display='';}}
+// v95Ledger 多加「期間」條件：在它之後再藏掉期間外的
+function v96Ledger(){const box=document.getElementById('fam2');if(!box)return;const member=curFamilyMember();if(!member)return;
+  const rows=[...box.querySelectorAll('.f2led .f2l')],{L}=_v95Rows(member);if(rows.length!==L.length)return;let shown=0;
+  rows.forEach((r,i)=>{if(r.style.display==='none')return;if(!_v96In(L[i].date))r.style.display='none';else shown++;});
+  const led=box.querySelector('.f2led');led.querySelector('.v96-empty')?.remove();led.querySelector('.v95-empty')?.remove();
+  if(!shown&&rows.length)led.querySelector('.f2list')?.insertAdjacentHTML('afterbegin','<div class="f2e v96-empty">這段期間沒有紀錄</div>');}
+(function(){const _p=fam2Paint;fam2Paint=function(){const r=_p.apply(this,arguments);try{v96Ledger();v96Head();}catch(e){console.warn('v96 led',e);}return r;};})();
+(function(){const _g=fam2Go;fam2Go=function(){_v96Tab='led';return _g.apply(this,arguments);};})();
 
 </script>
 </body>
