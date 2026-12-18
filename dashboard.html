@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v92';
+const DASH_VER='v94';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24908,6 +24908,30 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:hidden;filter:none}
 .v91-ft{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 16px 12px;font-size:11.5px;color:#94a3b8;border-top:1px solid #f1f5f9}
 @media(max-width:560px){#v91{padding:0;align-items:flex-end}.v91-box{border-radius:14px 14px 0 0;max-height:92vh}.v91-t{font-size:12px}.v91-t col.c1{width:46px}.v91-t col.c3{width:66px}.v91-t col.c5{width:74px}.v91-t td,.v91-t th{padding:7px 5px}.v91-t td.nm .ic{display:none}.v91-nv{margin-left:0}.v91-cd{margin-left:0}}
 .v91-pv{background:#fffbeb;color:#92400e;font-size:12px;padding:6px 16px;border-bottom:1px solid #fde68a}
+#v93-note{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;margin-bottom:12px;font-size:12.5px;color:#713f12;line-height:1.6}#v93-note .pv{margin-top:5px;padding-top:5px;border-top:1px dashed #fde68a;color:#92400e}#v93-note .pv b{font-family:'JetBrains Mono',monospace;color:#dc2626}#v93-note .pv small{color:#a16207;margin-left:2px}
+.v94-badge{position:absolute;top:-8px;right:-6px;z-index:3;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(220,38,38,.35);cursor:pointer;white-space:nowrap}
+.v94-badge:hover{background:#b91c1c}
+#v94-band{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 14px;margin:10px 0 14px;font-size:13px;color:#92400e}
+#v94-band b{font-family:'JetBrains Mono',monospace;color:#dc2626;font-size:15px}
+#v94-band button{margin-left:auto;border:1px solid #fcd34d;background:#fef3c7;color:#92400e;border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:800;cursor:pointer}
+#v94{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}#v94.open{display:flex}
+.v94-box{background:#fff;border-radius:14px;width:min(720px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,.25);overflow:hidden}
+.v94-hd{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid #f1f5f9}.v94-hd b{font-size:16px;color:#0f172a}.v94-hd button{margin-left:auto;border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;color:#475569}
+.v94-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}.v94-k>div{background:#f8fafc;border-radius:10px;padding:8px 12px}.v94-k span{display:block;font-size:11.5px;color:#64748b}.v94-k b{font-family:'JetBrains Mono',monospace;font-size:17px;color:#0f172a}.v94-k b.r{color:#dc2626}
+.v94-no{margin:0 16px 8px;background:#fef2f2;color:#b91c1c;border-radius:8px;padding:7px 10px;font-size:12px}
+.v94-tw{overflow:auto;flex:1}
+.v94-t{width:100%;border-collapse:collapse;font-size:13px}.v94-t th{position:sticky;top:0;background:#fff;font-size:12px;color:#64748b;text-align:right;padding:7px 8px;border-bottom:2px solid #e2e8f0}.v94-t th:first-child{text-align:left}
+.v94-t td{padding:7px 8px;border-bottom:1px solid #f1f5f9;text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}.v94-t td:first-child{text-align:left;font-family:inherit}.v94-t td:first-child small{color:#94a3b8;margin-left:5px;font-size:11.5px}.v94-t td:last-child{font-family:inherit}
+.v94-t td.am{color:#dc2626;font-weight:700}.v94-t .mu{color:#94a3b8}.v94-e{text-align:center!important;color:#94a3b8;padding:20px!important}
+.v94-st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px}.v94-st.g{background:#f1f5f9;color:#64748b}.v94-st.b{background:#dbeafe;color:#1d4ed8}.v94-st.y{background:#fef3c7;color:#b45309}.v94-st.r{background:#fee2e2;color:#b91c1c}
+.v94-b{margin-left:6px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:800;cursor:pointer}.v94-b.g{border-color:#e2e8f0;background:#fff;color:#64748b}
+.v94-ft{padding:8px 16px 12px;font-size:11.5px;color:#94a3b8;border-top:1px solid #f1f5f9;line-height:1.6}
+#v94-buy{margin:10px 0 4px;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.6}
+#v94-buy.ask{background:#fffbeb;border:1.5px solid #fcd34d;color:#92400e}#v94-buy.ask .bt{display:flex;gap:8px;margin-top:6px}#v94-buy.ask button{flex:1;border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:6px;font-weight:800;cursor:pointer;color:#475569}#v94-buy.ask button.y{background:#16a34a;border-color:#16a34a;color:#fff}
+#v94-buy.on{background:#f0fdf4;border:1.5px solid #86efac;color:#166534}#v94-buy.on b{font-family:'JetBrains Mono',monospace}#v94-buy .ov{color:#b45309;font-size:12px;margin-top:2px}
+#v94-buy.off{background:#f8fafc;color:#64748b;font-size:12px;padding:6px 12px}#v94-buy.off a{color:#16a34a;font-weight:800;cursor:pointer;text-decoration:underline}
+@media(max-width:560px){#v94{padding:0;align-items:flex-end}.v94-box{border-radius:14px 14px 0 0;max-height:92vh}.v94-t{font-size:12px}.v94-t td,.v94-t th{padding:6px 5px}.v94-t td:first-child small{display:none}.v94-k b{font-size:15px}}
+.v94-badge.in{position:static;display:inline-block;margin-left:8px;vertical-align:3px;box-shadow:none;font-size:10.5px;padding:2px 8px}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25096,6 +25120,139 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
   const c=S.querySelector('.v68-pb.m .v')||S.querySelector('.v54-ch.m');if(!c)return r;
   c.insertAdjacentHTML('beforeend',`<span class="v91-lk" onclick="v91Open(event)" title="看 Line Bank 交易明細">明細 ›</span>`);
 }catch(e){console.warn('v91 acc',e);}return r;};})();
+
+// ══ v93（2026/12/18）在「琁」或「軒」的畫面記股息：存到同一個券商帳戶（琁＆軒），famKidAlloc 會照除息當時各自持股自動分
+//   以前在小孩畫面記，會寫進臨時算出來的帳戶，存檔後就不見
+function _v93Kid(){const m=curFamilyMember();return famIsKid(m)?m:null;}
+function _v93Share(code,date,amt){const P=famSplitParent(),K=famKids();
+  const ks=K.map(k=>(famKidAcc(k).holdings.find(v=>v.code===code)?.transactions||[]).filter(t=>(t.date||'')<=(date||'')).reduce((a,t)=>a+(t.type==='sell'?-t.shares:t.shares),0));
+  const st=ks.reduce((a,b)=>a+b,0);return K.map((k,i)=>({k,sh:ks[i],amt:Math.round(amt*(st>0?ks[i]/st:1/K.length))}));}
+function v93Preview(){const el=document.getElementById('v93-note');if(!el||!_v93Kid())return;
+  const code=document.getElementById('fd-code').value,date=document.getElementById('fd-date').value,amt=parseFloat(document.getElementById('fd-amount').value)||0;
+  const pv=el.querySelector('.pv');if(!code||!amt){pv.textContent='選好股票、填好金額，這裡會顯示怎麼分';return;}
+  pv.innerHTML=_v93Share(code,date,amt).map(x=>`${_ae(x.k)} <b>$${x.amt.toLocaleString()}</b><small>（${x.sh.toLocaleString()} 股）</small>`).join('　');}
+(function(){const _o=openFamilyDivModal;openFamilyDivModal=function(){const kid=_v93Kid();const r=_o.apply(this,arguments);
+  document.getElementById('v93-note')?.remove();
+  try{if(kid){const P=famSplitParent(),acc=getFamilyDB().accounts[P],sel=document.getElementById('fd-code'),keep=sel.value;
+      sel.innerHTML='<option value="">— 選擇標的 —</option>'+(acc.holdings||[]).map(h=>`<option value="${h.code}">${h.code} ${_ae(h.name||'')}</option>`).join('');if(keep)sel.value=keep;
+      const mb=document.querySelector('#familyDivModal .mb');
+      mb.insertAdjacentHTML('afterbegin',`<div id="v93-note"><div>📌 這筆會記到 <b>${_ae(P)}</b>（同一個券商帳戶），請填<b>帳戶實際入帳的總金額</b>，系統照除息當時兩人的股數自動分。</div><div class="pv"></div></div>`);
+      ['fd-code','fd-date','fd-amount'].forEach(id=>{const e=document.getElementById(id);e.addEventListener('input',v93Preview);e.addEventListener('change',v93Preview);});
+      v93Preview();}}catch(e){console.warn('v93 open',e);}return r;};})();
+(function(){const _s=saveFamilyDiv;saveFamilyDiv=function(){const kid=_v93Kid();if(!kid)return _s.apply(this,arguments);
+  const P=famSplitParent(),code=document.getElementById('fd-code').value,date=document.getElementById('fd-date').value,amt=parseFloat(document.getElementById('fd-amount').value)||0;
+  const sel=document.getElementById('family-member-sel'),_t=window.toast;let ok=false;
+  // 借用原本的存檔：暫時把成員換成 琁＆軒，存完換回來
+  const hasOpt=[...sel.options].some(o=>o.value===P);let tmp=null;if(!hasOpt){tmp=new Option(P,P);sel.add(tmp);}
+  sel.value=P;window.toast=function(m){if(/已記錄/.test(m))ok=true;else return _t.apply(this,arguments);};
+  try{_s.apply(this,arguments);}finally{window.toast=_t;if(tmp)tmp.remove();const s2=document.getElementById('family-member-sel');if(s2)s2.value=kid;}
+  if(ok){_famKidCache=null;try{renderFamilyPage();}catch(e){}
+    _t(`🎁 ${code} 股息 $${Math.round(amt).toLocaleString()} 已記到${P}・`+_v93Share(code,date,amt).map(x=>`${x.k} $${x.amt.toLocaleString()}`).join('、'));}
+};})();
+
+// ══ v94（2026/12/18）家族帳戶「股息通知」＋「股息待再投入」
+//   資料：GitHub 每天把證交所／櫃買中心的公開配息公告寫進 div_ann.json（只有市場資料，沒有你的持股）
+//   ・每個帳戶照「除息前一天的股數 × 每股配息」算金額
+//   ・入帳日一到自動記一筆股息（id 固定 ann_代號_除息日，兩台裝置不會重複）
+//   ・股息待再投入 ＝ 股息入帳 − 資金來源選「股息再投入」的買入（從開始用這功能前 30 天算起）
+let _v94Ann=null;
+function _v94T(){return _twToday();}
+function v94Since(){const f=getFamilyDB();if(!f.divAnnSince){f.divAnnSince=_addDays(_v94T(),-30);try{save();}catch(e){}}return f.divAnnSince;}
+async function v94Load(){try{const c=localStorage.getItem('v94_ann');if(c&&!_v94Ann)_v94Ann=JSON.parse(c);}catch(e){}
+  try{const base=location.href.replace(/[^\/]*([?#].*)?$/,'');const r=await fetchWithTimeout(base+'div_ann.json?t='+Date.now(),8000);if(r.ok){const j=await r.json();if(j&&Array.isArray(j.items)){_v94Ann=j;try{localStorage.setItem('v94_ann',JSON.stringify(j));}catch(e){}}}}catch(e){console.log('div_ann.json',e.message);}
+  try{v94Credit();}catch(e){console.warn('v94 credit',e);}try{v94Refresh();}catch(e){}}
+function _v94Items(code){return(_v94Ann?.items||[]).filter(x=>x.c===code);}
+function _v94Real(s){return famIsKid(s)?famSplitParent():s;}
+function _v94Sh(acc,code,ex){const h=(acc.holdings||[]).find(x=>x.code===code);if(!h)return 0;
+  return(h.transactions||[]).filter(t=>(t.date||'')<ex).reduce((a,t)=>{const n=+t.shares||(+t.lots||0)*1000;return a+(t.type==='sell'?-n:t.type==='buy'?n:0);},0);}
+function _v94Done(realAcc,code,ex,pay){const k=code+'|'+ex,lo=_addDays(ex,-5),hi=_addDays(pay||ex,40);
+  return(realAcc.log||[]).find(l=>l.type==='div'&&l.code===code&&(l.annKey===k||(!l.annKey&&(l.date||'')>=lo&&(l.date||'')<=hi)));}
+// 一個人（或琁、軒）的配息事件
+function v94Events(s){const acc=getFamilyAccount(s),P=_v94Real(s),real=getFamilyDB().accounts[P]||{log:[]},T=_v94T(),from=_addDays(T,-370),out=[];
+  (acc.holdings||[]).forEach(h=>_v94Items(h.code).forEach(x=>{if(!x.ex||x.ex<from)return;const sh=_v94Sh(acc,h.code,x.ex);if(sh<=0)return;
+    const done=_v94Done(real,h.code,x.ex,x.pay),amt=x.cash!=null?Math.round(sh*x.cash):null;
+    let st=x.cash==null?'pre':done?'paid':!x.pay?(x.ex<=T?'nopay':'wait'):(x.pay>T?'wait':x.pay<v94Since()?'old':'due');
+    out.push({code:h.code,name:h.name||x.n||'',ex:x.ex,pay:x.pay||null,cash:x.cash,sh,amt,st,done});}));
+  return out.sort((a,b)=>(b.ex).localeCompare(a.ex));}
+function v94Pool(s){const acc=getFamilyAccount(s),S=v94Since(),T=_v94T();let inn=0,used=0,usedY=0;const Y=T.slice(0,4);
+  (acc.log||[]).forEach(l=>{if((l.date||'')<S||(l.date||'')>T)return;if(l.type==='div')inn+=+l.amount||0;
+    else if(l.type==='buy'&&famSrcOfLog(acc,l)==='div'){used+=+l.amount||0;}});
+  (acc.log||[]).forEach(l=>{if(l.type==='buy'&&(l.date||'').startsWith(Y)&&famSrcOfLog(acc,l)==='div')usedY+=+l.amount||0;});
+  return{pool:Math.max(0,Math.round(inn-used)),inn,used,usedY};}
+function v94Soon(s){return v94Events(s).filter(e=>e.st==='wait'&&e.amt!=null||e.st==='nopay');}
+// 入帳日到了：自動記到真正的帳戶（琁＆軒 記在共同帳戶，系統再照持股分給兩人）
+function v94Credit(){if(!_v94Ann)return 0;const f=getFamilyDB(),S=v94Since(),T=_v94T();let n=0;
+  (f.members||[]).forEach(m=>{const acc=f.accounts[m];if(!acc)return;
+    (acc.holdings||[]).forEach(h=>_v94Items(h.code).forEach(x=>{if(x.cash==null||!x.pay||x.pay>T||x.pay<S)return;
+      if(_v94Done(acc,h.code,x.ex,x.pay))return;const sh=_v94Sh(acc,h.code,x.ex);if(sh<=0)return;
+      acc.log=acc.log||[];acc.log.push({id:'ann_'+h.code+'_'+x.ex,date:x.pay,type:'div',code:h.code,name:h.name||x.n||h.code,amount:Math.round(sh*x.cash),remark:`每股 ${x.cash} × ${sh.toLocaleString()} 股・自動入帳`,auto:'ann',annKey:h.code+'|'+x.ex});n++;}));
+    if(n)acc.log.sort((a,b)=>(b.date||'').localeCompare(a.date||''));});
+  if(n){_famKidCache=null;save();toast(`💰 家族帳戶股息自動入帳 ${n} 筆`);}return n;}
+// 入帳日沒公告的（個股、上櫃）：手動按「已入帳」
+function v94PayNow(s,code,ex){const P=_v94Real(s),acc=getFamilyDB().accounts[P];const x=_v94Items(code).find(i=>i.ex===ex);if(!acc||!x||x.cash==null)return;
+  if(_v94Done(acc,code,ex,x.pay))return toast('這筆已經入帳了');const sh=_v94Sh(acc,code,ex);if(sh<=0)return;
+  const def=Math.round(sh*x.cash),v=prompt(`${code} 實際入帳多少？（${sh.toLocaleString()} 股 × ${x.cash}）`,def);if(v===null)return;const amt=Math.round(+String(v).replace(/[,\s$]/g,''));if(!(amt>0))return toast('金額不對');
+  acc.log.push({id:'ann_'+code+'_'+ex,date:x.pay&&x.pay<=_v94T()?x.pay:_v94T(),type:'div',code,name:x.n||code,amount:amt,remark:`每股 ${x.cash} × ${sh.toLocaleString()} 股`,auto:'ann',annKey:code+'|'+ex});
+  acc.log.sort((a,b)=>(b.date||'').localeCompare(a.date||''));_famKidCache=null;save();v94Refresh();v94Pop(s);}
+// 自動入帳的金額可以改成券商實際入帳（扣匯費、二代健保）
+function v94Edit(s,code,ex){const P=_v94Real(s),acc=getFamilyDB().accounts[P],l=(acc?.log||[]).find(x=>x.annKey===code+'|'+ex);if(!l)return;
+  const v=prompt(`${code} 這筆股息實際入帳多少？（整個 ${P} 帳戶）`,l.amount);if(v===null)return;const a=Math.round(+String(v).replace(/[,\s$]/g,''));if(!(a>0))return toast('金額不對');
+  l.amount=a;l.edited=1;_famKidCache=null;save();v94Refresh();v94Pop(s);}
+const _v94m=n=>'$'+Math.round(n||0).toLocaleString(),_v94d=d=>d?d.slice(5).replace('-','/'):'—';
+function v94Pop(s){s=s||curFamilyMember();if(!s)return;const E=v94Events(s),P=v94Pool(s),soon=E.filter(e=>e.st==='wait'||e.st==='nopay').reduce((a,e)=>a+(e.amt||0),0);
+  const ST={old:['沒記到','g'],pre:['預告・金額未公告','g'],wait:['等入帳','b'],due:['今天入帳','y'],paid:['已入帳','r'],nopay:['入帳日未公告','y']};
+  const kid=famIsKid(s);
+  const rows=E.map(e=>{const t=ST[e.st],q=`'${_ae(s)}','${e.code}','${e.ex}'`;
+    const act=e.st==='nopay'||e.st==='old'?`<button class="v94-b" onclick="v94PayNow(${q})">${e.st==='old'?'補記':'已入帳'}</button>`:e.st==='paid'&&e.done?.auto==='ann'&&!kid?`<button class="v94-b g" onclick="v94Edit(${q})" title="改成券商實際入帳金額">✎</button>`:'';
+    const amt=e.st==='paid'&&!kid&&e.done?e.done.amount:e.amt;
+    return`<tr><td><b>${_ae(e.code)}</b><small>${_ae(e.name)}</small></td><td>${_v94d(e.ex)}</td><td>${e.pay?_v94d(e.pay):'<span class="mu">未公告</span>'}</td><td>${e.cash!=null?e.cash:'<span class="mu">—</span>'}</td><td>${e.sh.toLocaleString()}</td><td class="am">${amt!=null?_v94m(amt).slice(1):'<span class="mu">—</span>'}</td><td><span class="v94-st ${t[1]}">${t[0]}</span>${act}</td></tr>`;}).join('');
+  let o=document.getElementById('v94');if(!o){o=document.createElement('div');o.id='v94';o.onclick=e=>{if(e.target===o)o.classList.remove('open');};document.body.appendChild(o);}
+  o.innerHTML=`<div class="v94-box"><div class="v94-hd"><b>🔔 ${_ae(s)}・股息通知</b><button onclick="document.getElementById('v94').classList.remove('open')">✕</button></div>
+   <div class="v94-k"><div><span>💰 股息待再投入</span><b class="r">${_v94m(P.pool)}</b></div><div><span>即將入帳</span><b>+${_v94m(soon).slice(1)}</b></div><div><span>今年已再投入</span><b>${_v94m(P.usedY)}</b></div></div>
+   ${_v94Ann?'':'<div class="v94-no">還沒有配息公告資料：要先把 div-ann.yml 放到 GitHub，第二天早上就會有</div>'}
+   <div class="v94-tw"><table class="v94-t"><thead><tr><th>標的</th><th>除息日</th><th>入帳日</th><th>每股</th><th>股數</th><th>金額</th><th>狀態</th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="v94-e">最近一年沒有配息紀錄</td></tr>'}</tbody></table></div>
+   <div class="v94-ft">股數＝除息日前一天持有的股數。入帳日一到會自動加進「股息待再投入」；買入時資金來源選「💰 股息再投入」才會扣掉。${kid?`這裡是 ${_ae(s)} 分到的部分，股息記在 ${_ae(famSplitParent())}。`:''}${_v94Ann?.updated?`・公告更新 ${_ae(String(_v94Ann.updated).slice(0,10))}`:''}</div></div>`;
+  o.classList.add('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('v94')?.classList.remove('open');});
+// ── 第一層成員卡：右上角小標
+function _v94BadgeTxt(m){try{if(v94Soon(m).length)return'股息即將入帳';if(v94Pool(m).pool>0)return'股息待再投入';}catch(e){}return'';}
+function v94Badges(){document.querySelectorAll('.v94-badge').forEach(x=>x.remove());const esc=m=>m.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  // 表格版（成員一行）
+  document.querySelectorAll('#family-member-cards tr[onclick^="fam2Go("]').forEach(r=>{const mm=(r.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/);if(!mm)return;const m=mm[1].replace(/\\(.)/g,'$1');
+    const t=_v94BadgeTxt(m);const b=r.querySelector('.v53-fm b');if(!t||!b)return;b.insertAdjacentHTML('afterend',`<span class="v94-badge in" onclick="event.stopPropagation();v94Pop('${esc(m)}')">🔔 ${t}</span>`);});
+  // 卡片版
+  document.querySelectorAll('#family-member-cards .f1c[data-m]').forEach(c=>{const m=c.dataset.m,t=_v94BadgeTxt(m);if(!t)return;c.style.position=c.style.position||'relative';
+    c.insertAdjacentHTML('beforeend',`<span class="v94-badge" onclick="event.stopPropagation();v94Pop('${esc(m)}')">🔔 ${t}</span>`);});}
+(function(){const _r=renderFamilyMemberCards;renderFamilyMemberCards=function(){const r=_r.apply(this,arguments);try{v94Badges();}catch(e){console.warn('v94 badge',e);}return r;};})();
+// ── 帳戶頁：藍色大卡下面一條黃色帶（H2）
+function v94Band(){document.getElementById('v94-band')?.remove();const s=curFamilyMember();if(!s)return;
+  const P=v94Pool(s),soon=v94Soon(s);if(!P.pool&&!soon.length&&!v94Events(s).length)return;
+  const nx=soon.filter(e=>e.pay).sort((a,b)=>a.pay.localeCompare(b.pay))[0];
+  const h=`<div id="v94-band"><span>💰 股息待再投入 <b>${_v94m(P.pool)}</b></span>${nx?`<span>・下一筆 ${_v94d(nx.pay)} 入帳 +${_v94m(nx.amt).slice(1)}</span>`:soon.length?`<span>・${soon.length} 筆等入帳</span>`:''}<button onclick="v94Pop()">🔔 股息通知 ›</button></div>`;
+  const top=document.querySelector('#fam2 .f2top');if(top){top.insertAdjacentHTML('afterend',h);return;}
+  const bar=document.getElementById('fam3bar');if(bar)bar.insertAdjacentHTML('afterend',h);}
+(function(){const _p=fam2Paint;fam2Paint=function(){const r=_p.apply(this,arguments);try{v94Band();}catch(e){console.warn('v94 band',e);}return r;};})();
+function v94Refresh(){try{v94Badges();}catch(e){}try{if(document.getElementById('fam2')||document.getElementById('fam3bar'))v94Band();}catch(e){}}
+// ── 買入：股息還有餘額 → 先問要不要用
+let _v94Buy=null;
+function _v94BuyAmt(){if(!_v94Buy)return 0;if(_v94Buy.q){const sh=+document.getElementById('fqb-shares')?.value||0,pr=+document.getElementById('fqb-price')?.value||0;if(!(sh*pr))return 0;return Math.round(sh*pr+Math.max(1,Math.round(sh*pr*0.001425*0.28)));}// 跟快捷買入一樣算手續費
+  const sh=+document.getElementById('fb-lots')?.value||0,pr=+document.getElementById('fb-price')?.value||0,fe=+document.getElementById('fb-fee')?.value||0;return Math.round(sh*pr+fe);}
+function _v94IsDiv(){return _v94Buy?.q?(typeof _v25Src!=='undefined'&&_v25Src==='div'):(document.getElementById('fb-src')?.value==='div');}
+function v94BuyPaint(){const el=document.getElementById('v94-buy');if(!el||!_v94Buy)return;const p=_v94Buy.pool;
+  if(_v94IsDiv()){const a=_v94BuyAmt(),left=p-a;el.className='on';
+    el.innerHTML=`💰 用股息買・股息可用 <b>${_v94m(p)}</b>${a?`　這筆 <b>−${_v94m(a).slice(1)}</b>　剩 <b>${_v94m(Math.max(0,left))}</b>`:''}${left<0?`<div class="ov">超出可用 ${_v94m(-left)}，整筆還是記成股息再投入，待再投入會變 $0</div>`:''}`;}
+  else if(_v94Buy.no){el.className='off';el.innerHTML=`💰 股息還有 ${_v94m(p)}・<a onclick="v94UseDiv()">改用股息買</a>`;}
+  else{el.className='ask';el.innerHTML=`<div>💰 ${_ae(_v94Buy.s)}的股息還有 <b>${_v94m(p)}</b> 可以再投入，這筆要用股息買嗎？</div><div class="bt"><button class="y" onclick="v94UseDiv()">用股息買</button><button onclick="_v94Buy.no=1;v94BuyPaint()">不用</button></div>`;}}
+function v94UseDiv(){if(!_v94Buy)return;_v94Buy.no=0;if(_v94Buy.q){_v25Src='div';try{v25QbChips();}catch(e){}}else{try{famSrcChoose('div');const el=document.getElementById('fb-src');if(el.value!=='div'){el.value='div';el.dataset.manual='1';famSrcChips();}}catch(e){}}v94BuyPaint();}
+function v94BuyBar(modalId,s,quick){document.getElementById('v94-buy')?.remove();_v94Buy=null;if(!s)return;let p=0;try{p=v94Pool(s).pool;}catch(e){}if(!(p>0))return;
+  _v94Buy={s,pool:p,q:quick,no:0};const mt=document.querySelector(`#${modalId} .mt`);if(!mt)return;mt.insertAdjacentHTML('afterend','<div id="v94-buy"></div>');v94BuyPaint();}
+['openFamilyQuickBuy','openFamilyBuyForHolding'].forEach(fn=>{const _o=window[fn];if(typeof _o!=='function')return;window[fn]=function(m){const r=_o.apply(this,arguments);try{v94BuyBar('familyQuickBuyModal',m||curFamilyMember(),true);}catch(e){console.warn('v94 qb',e);}return r;};});
+(function(){const _o=openFamilyBuyModal;openFamilyBuyModal=function(){const r=_o.apply(this,arguments);try{if(!_familyEditTxn)v94BuyBar('familyBuyModal',curFamilyMember(),false);else document.getElementById('v94-buy')?.remove();}catch(e){console.warn('v94 fb',e);}return r;};})();
+document.addEventListener('input',e=>{if(_v94Buy&&/^(fqb-shares|fqb-price|fb-lots|fb-price|fb-fee)$/.test(e.target.id||''))v94BuyPaint();});
+document.addEventListener('click',e=>{if(_v94Buy&&e.target.closest&&e.target.closest('#v25-qb-src,#fb-src-chips'))setTimeout(v94BuyPaint,0);});
+// 存檔後重算
+['saveQuickBuy','saveFamilyBuy','saveFamilyDiv'].forEach(fn=>{const _o=window[fn];if(typeof _o!=='function')return;window[fn]=function(){const r=_o.apply(this,arguments);try{_famKidCache=null;v94Refresh();}catch(e){}return r;};});
+setTimeout(v94Load,1500);
 
 </script>
 </body>
