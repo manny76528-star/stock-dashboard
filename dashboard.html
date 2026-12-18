@@ -1551,6 +1551,7 @@ body:not(.v31-plon) .v31-pl{filter:blur(7px)!important;user-select:none;pointer-
 .v31-fn{font-weight:700}.v31-fb{height:7px;border-radius:4px;background:#f1f5f9;overflow:hidden}.v31-fb i{display:block;height:100%;border-radius:4px}
 .v31-fv{margin-left:auto;text-align:right;font-weight:800}
 </style>
+<style id="v98-pre">html:not(.v98-ready) #v11-today .v45-rc,html:not(.v98-ready) .v16-pre{visibility:hidden}</style><script>setTimeout(function(){document.documentElement.classList.add('v98-ready')},4000)</script>
 </head>
 <body>
 
@@ -22355,7 +22356,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v97';
+const DASH_VER='v98';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25375,6 +25376,12 @@ function v97Auto(){if(!_v94Ann||!db||!Array.isArray(db.investments))return 0;db.
   if(add||upd||del){save();try{renderDivs();}catch(e){}try{render();}catch(e){}if(add)toast(`💰 自動加入 ${add} 筆股息（照配息公告）`);}
   return add+upd+del;}
 (function(){const _c=v94Credit;v94Credit=function(){const r=_c.apply(this,arguments);try{v97Auto();}catch(e){console.warn('v97 auto',e);}return r;};})();
+
+// ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
+//   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
+//   做法：<head> 先把「要處理」和紅色轉入提醒藏著；新程式都接好後立刻重畫今天頁，再打開（萬一出錯 4 秒後也會自己打開）
+try{if(document.getElementById('v11-today'))v11RenderToday();}catch(e){console.warn('v98 today',e);}
+document.documentElement.classList.add('v98-ready');
 
 </script>
 </body>
