@@ -1,0 +1,138 @@
+name: Dividend Announcements
+
+# 每天早上 8:20（台灣時間）抓證交所／櫃買中心公開的配息公告，寫成 div_ann.json
+# 只有公開的市場資料（代號、除息日、入帳日、每股金額），沒有任何個人持股或金額
+on:
+  schedule:
+    - cron: '20 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch dividend announcements
+        run: |
+          python3 - << 'EOF'
+          import urllib.request, json, datetime, re, sys
+
+          def get(url, timeout=40):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return json.loads(r.read().decode('utf-8-sig'))
+
+          def roc(v):
+              d = re.sub(r'\D', '', str(v or ''))
+              if len(d) == 7:
+                  y, m, dd = int(d[:3]) + 1911, int(d[3:5]), int(d[5:7])
+              elif len(d) == 8:
+                  y, m, dd = int(d[:4]), int(d[4:6]), int(d[6:8])
+              else:
+                  return None
+              try:
+                  return datetime.date(y, m, dd).isoformat()
+              except ValueError:
+                  return None
+
+          def num(v):
+              t = str(v if v is not None else '').strip().replace(',', '')
+              if not t or t in ('-', '--', '尚未公告'):
+                  return None
+              try:
+                  x = float(t)
+                  return x if x > 0 else None
+              except ValueError:
+                  return None
+
+          def build(twse, tpex, etf_rows, today):
+              items = {}
+              def put(c, n, ex, pay, cash, m):
+                  c = str(c or '').strip().upper()
+                  if not c or not ex:
+                      return
+                  k = (c, ex)
+                  o = items.get(k, {'c': c, 'n': n, 'ex': ex, 'pay': None, 'cash': None, 'm': m})
+                  if pay:
+                      o['pay'] = pay
+                  if cash is not None:
+                      o['cash'] = cash
+                  if n and not o.get('n'):
+                      o['n'] = n
+                  items[k] = o
+              for r in twse or []:  # 上市除權除息預告表（沒有入帳日）
+                  if '息' not in str(r.get('Exdividend', '')):
+                      continue
+                  put(r.get('Code'), str(r.get('Name', '')).strip(), roc(r.get('Date')), None, num(r.get('CashDividend')), 'TWSE')
+              for r in tpex or []:  # 上櫃除權除息預告表（沒有入帳日）
+                  if '息' not in str(r.get('ExRrightsExDividend', '')):
+                      continue
+                  put(r.get('SecuritiesCompanyCode'), str(r.get('CompanyName', '')).strip(), roc(r.get('ExRrightsExDividendDate')), None, num(r.get('CashDividend')), 'TPEx')
+              for r in etf_rows or []:  # 上市 ETF 收益分配（有入帳日）
+                  if not isinstance(r, list) or len(r) < 6:
+                      continue
+                  put(r[0], str(r[1] or '').strip(), roc(r[2]), roc(r[4]) if r[4] else None, num(r[5]), 'TWSE')
+              lo = (today - datetime.timedelta(days=400)).isoformat()
+              out = sorted([v for v in items.values() if v['ex'] >= lo], key=lambda x: (x['ex'], x['c']))
+              return out
+
+          def main():
+              today = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date()
+              y = today.year
+              twse = tpex = None
+              etf = []
+              try:
+                  twse = get('https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL'); print('TWSE 預告', len(twse))
+              except Exception as e:
+                  print('TWSE 預告 失敗', e)
+              try:
+                  tpex = get('https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost'); print('TPEx 預告', len(tpex))
+              except Exception as e:
+                  print('TPEx 預告 失敗', e)
+              for a, b in ((y - 1, y), (y + 1, y + 1)):
+                  try:
+                      j = get(f'https://www.twse.com.tw/rwd/zh/ETF/etfDiv?startDate={a}&endDate={b}&response=json', 60)
+                      rows = j.get('data') or []
+                      etf += rows; print(f'ETF 收益分配 {a}-{b}', len(rows))
+                  except Exception as e:
+                      print(f'ETF 收益分配 {a}-{b} 失敗', e)
+              items = build(twse, tpex, etf, today)
+              if not items:
+                  print('三個來源都沒抓到，保留舊檔'); return
+              old = []
+              try:
+                  old = json.load(open('div_ann.json', encoding='utf-8')).get('items', [])
+              except Exception:
+                  pass
+              # 預告表是滾動的：已經離開預告表的舊紀錄保留下來
+              keep = {(o['c'], o['ex']): o for o in old}
+              for o in items:
+                  p = keep.get((o['c'], o['ex']), {})
+                  if o.get('pay') is None and p.get('pay'):
+                      o['pay'] = p['pay']
+                  if o.get('cash') is None and p.get('cash') is not None:
+                      o['cash'] = p['cash']
+                  keep[(o['c'], o['ex'])] = o
+              lo = (today - datetime.timedelta(days=400)).isoformat()
+              allv = sorted([v for v in keep.values() if v['ex'] >= lo], key=lambda x: (x['ex'], x['c']))
+              json.dump({'updated': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'count': len(allv), 'items': allv},
+                        open('div_ann.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+              print('寫出 div_ann.json', len(allv), '筆')
+
+          if __name__ == '__main__':
+              main()
+          EOF
+
+      - name: Commit div_ann.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add div_ann.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "div_ann: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
