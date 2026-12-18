@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v90';
+const DASH_VER='v91';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24877,6 +24877,38 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:hidden;filter:none}
  body.v88-print .v88-tabs,body.v88-print .v88-x,body.v88-print .v88-nav button{display:none!important}body.v88-print .v88-hd{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.v88-print .v88-tg,body.v88-print .v88-dot,body.v88-print .v88-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(max-width:820px){.v88-g2{grid-template-columns:1fr}.v88-t{font-size:12px}}
 .v88-tabs.v88-who{margin-left:auto}.v88-tabs.v88-who button.on{background:#fde68a;color:#78350f}
+.v91-lk{margin-left:8px;font-size:11.5px;font-weight:700;color:#2563eb;cursor:pointer;white-space:nowrap;padding:1px 6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe}
+.v91-lk:hover{background:#dbeafe}
+.v54-ch.m .v91-lk{background:#fff;color:#1d4ed8}
+#v91{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}
+#v91.open{display:flex}
+.v91-box{background:#fff;border-radius:14px;width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,.25);overflow:hidden}
+.v91-hd{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid #f1f5f9}.v91-hd b{font-size:16px;color:#0f172a}
+.v91-hd .x{margin-left:auto;border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;font-size:14px;cursor:pointer;color:#475569}
+.v91-q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:13px}
+.v91-q .lb{color:#64748b}
+.v91-tabs{display:inline-flex;background:#e2e8f0;border-radius:8px;padding:2px}.v91-tabs button{border:0;background:none;padding:4px 11px;border-radius:6px;font-size:12.5px;font-weight:700;color:#475569;cursor:pointer}.v91-tabs button.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.v91-nv{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.v91-nv b{font-size:13px;color:#0f172a;min-width:120px;text-align:center}
+.v91-nv button{border:1px solid #cbd5e1;background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:14px}.v91-nv button:disabled{opacity:.35;cursor:default}
+.v91-cd{margin-left:auto;display:inline-flex;align-items:center;gap:6px}.v91-cd input{border:1px solid #cbd5e1;border-radius:6px;padding:3px 6px;font-size:12.5px}
+.v91-tw{overflow:auto;flex:1;min-height:120px}
+.v91-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.v91-t col.c1{width:62px}.v91-t col.c3{width:96px}.v91-t col.c5{width:104px}
+.v91-t th{position:sticky;top:0;background:#fff;font-size:12px;color:#64748b;font-weight:700;text-align:right;padding:8px 10px;border-bottom:2px solid #e2e8f0;z-index:1}
+.v91-t th:nth-child(-n+2){text-align:left}
+.v91-t td{padding:7px 10px;border-bottom:1px solid #f1f5f9;text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.v91-t td.d{text-align:left;color:#475569}
+.v91-t td.nm{text-align:left;font-family:inherit;overflow:hidden;text-overflow:ellipsis;color:#0f172a}.v91-t td.nm .ic{margin-right:5px}.v91-t td.nm em{font-style:normal;color:#94a3b8;margin-left:5px;font-size:12px}
+.v91-t td.out{color:#15803d;font-weight:700}.v91-t td.in{color:#dc2626;font-weight:700}.v91-t td.bal{color:#0f172a}.v91-t td.old{color:#94a3b8;font-style:italic}
+.v91-t tr.adj{cursor:pointer;background:#fafaf9}.v91-t tr.adj:hover{background:#f5f5f4}
+.v91-t tr.mh td{text-align:left;background:#f8fafc;color:#64748b;font-size:12px;font-weight:700;font-family:inherit;padding:5px 10px}
+.v91-t tr.ob td{background:#fffbeb;color:#92400e}.v91-t tr.ob td.nm{color:#92400e;font-weight:700}
+.v91-t tfoot td{position:sticky;bottom:0;background:#f1f5f9;border-top:2px solid #e2e8f0;font-weight:700;color:#0f172a}.v91-t tfoot td:first-child{text-align:left;font-family:inherit}
+.v91-emp{text-align:center!important;color:#94a3b8;padding:24px!important;font-family:inherit!important}
+.v91-ft{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 16px 12px;font-size:11.5px;color:#94a3b8;border-top:1px solid #f1f5f9}
+body.privacy #v91 .privacy-mask{visibility:hidden}
+@media(max-width:560px){#v91{padding:0;align-items:flex-end}.v91-box{border-radius:14px 14px 0 0;max-height:92vh}.v91-t{font-size:12px}.v91-t col.c1{width:46px}.v91-t col.c3{width:66px}.v91-t col.c5{width:74px}.v91-t td,.v91-t th{padding:7px 5px}.v91-t td.nm .ic{display:none}.v91-nv{margin-left:0}.v91-cd{margin-left:0}}
+.v91-pv{background:#fffbeb;color:#92400e;font-size:12px;padding:6px 16px;border-bottom:1px solid #fde68a}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25019,6 +25051,52 @@ function v88Paint(){const el=document.getElementById('v88');if(!el)return;try{el
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v88'))v88Close();});
 // v89（2026/12/17）買入明細不管有沒有開「隱藏金額」都照樣顯示金額（跟今天頁存摺一樣）；本來就沒有現價、市值、損益
 // v90（2026/12/17）琁＆軒這種共同帳戶：報表上面切換「合併｜琁｜軒」，切到孩子就只算他分到的股數和他出的錢（J2）
+
+// ══ v91（2026/12/18）Line Bank 網銀式「交易明細查詢」：在現金跑道的 Line Bank 帳戶卡點「明細 ›」跳出查詢視窗
+//   資料直接用 v87Entries()（股息、信貸、基金、手動調整），期間算法借用 _v87Range()，不另外重算
+let _v91P={m:'m',a:null,cs:'',ce:''};
+function _v91Range(){if(_v91P.m==='c'){const T=_twToday();let s=_v91P.cs||T.slice(0,7)+'-01',e=_v91P.ce||T;if(s>e)[s,e]=[e,s];return{s,e,lab:`${s.replace(/-/g,'/')} ～ ${e.replace(/-/g,'/')}`,n:0};}
+  const sv=_v87P;_v87P=_v91P;try{return _v87Range();}finally{_v87P=sv;}}
+function v91Open(ev){if(ev){ev.stopPropagation();ev.preventDefault();}
+  let o=document.getElementById('v91');if(!o){o=document.createElement('div');o.id='v91';o.onclick=e=>{if(e.target===o)v91Close();};document.body.appendChild(o);}
+  o.classList.add('open');v91Render();}
+function v91Close(){document.getElementById('v91')?.classList.remove('open');}
+function v91Mode(M){_v91P.m=M;v91Render();}
+function v91Nav(k){if(_v91P.m==='c')return;const sv=_v87P,so=new Set(_v87Open);_v87P=_v91P;const r=v87Render;v87Render=function(){};try{v87Nav(k);}finally{v87Render=r;_v87P=sv;_v87Open.clear();so.forEach(x=>_v87Open.add(x));}v91Render();}
+function v91Date(k,v){_v91P[k]=v;v91Render();}
+function v91Html(){const D=v87Entries(),f=v=>Math.round(Math.abs(v)).toLocaleString(),sg=v=>(v<0?'−':'')+f(v);
+  if(!D.lb)return`<div class="v91-box"><div class="v91-hd"><b>🏦 交易明細查詢</b><button class="x" onclick="v91Close()">✕</button></div><div class="v91-emp">還沒有 Line Bank 帳戶</div></div>`;
+  const R=_v91Range(),T=_twToday(),since=_v87Since(),E=D.E.filter(e=>e.date>=R.s&&e.date<=R.e),future=R.s>T;
+  const prev=D.E.find(e=>e.date<R.s),open=prev?prev.after:D.start,endE=D.E.find(e=>e.date<=R.e),close=R.e>=T?D.cur:(endE?endE.after:D.start);
+  const inT=E.filter(e=>e.amt>0).reduce((s,e)=>s+e.amt,0),outT=-E.filter(e=>e.amt<0).reduce((s,e)=>s+e.amt,0);
+  const IC={div:'💰',loan:'🏦',fund:'📅',adj:'✏️'},multiM=new Set(E.map(e=>e.date.slice(0,7))).size>1;
+  let rows='',lastM='';
+  [...E].reverse().forEach(e=>{const ym=e.date.slice(0,7);if(multiM&&ym!==lastM){rows+=`<tr class="mh"><td colspan="5">${+ym.slice(0,4)} 年 ${+ym.slice(5)} 月</td></tr>`;lastM=ym;}
+    const old=e.date<since,adj=e.kind==='adj';
+    rows+=`<tr class="${adj?'adj':''}"${adj?` onclick="v87Note('${e.adj.id}')" title="點一下寫原因"`:e.tip?` title="${_ae(e.tip)}"`:''}><td class="d">${e.date.slice(5).replace('-','/')}</td><td class="nm"><span class="ic">${IC[e.kind]}</span>${_ae(e.label)}${adj?'<em>✎</em>':''}</td><td class="out privacy-mask">${e.amt<0?f(e.amt):''}</td><td class="in privacy-mask">${e.amt>0?f(e.amt):''}</td><td class="bal privacy-mask${old?' old':''}">${old?'≈':''}${sg(e.after)}</td></tr>`;});
+  const tabs=[['y','年'],['h','半年'],['q','季'],['m','月'],['c','自訂']].map(([k,n])=>`<button class="${_v91P.m===k?'on':''}" onclick="v91Mode('${k}')">${n}</button>`).join('');
+  const per=_v91P.m==='c'?`<span class="v91-cd"><input type="date" value="${R.s}" max="${T}" onchange="v91Date('cs',this.value)"> ～ <input type="date" value="${R.e}" max="${T}" onchange="v91Date('ce',this.value)"></span>`
+    :`<span class="v91-nv"><button onclick="v91Nav(-1)">‹</button><b>${R.lab}</b><button onclick="v91Nav(1)"${R.e>=T?' disabled':''}>›</button></span>`;
+  const oOld=R.s<=since;
+  return`<div class="v91-box"><div class="v91-hd"><b>🏦 ${_ae(D.lb.bank||'Line Bank')}・交易明細查詢</b><button class="x" onclick="v91Close()" title="關閉（Esc）">✕</button></div>
+   ${document.body.classList.contains('privacy')?'<div class="v91-pv">👁 現在是隱藏金額模式，金額不會顯示・按左下「顯示金額」就看得到</div>':''}
+   <div class="v91-q"><span class="lb">期間</span><span class="v91-tabs">${tabs}</span>${per}</div>
+   <div class="v91-tw"><table class="v91-t"><colgroup><col class="c1"><col><col class="c3"><col class="c3"><col class="c5"></colgroup>
+   <thead><tr><th>交易日</th><th>摘要</th><th>支出</th><th>存入</th><th>餘額</th></tr></thead><tbody>
+   ${future?'':`<tr class="ob"><td></td><td class="nm">期初餘額</td><td></td><td></td><td class="bal privacy-mask${oOld?' old':''}">${oOld?'≈':''}${sg(open)}</td></tr>`}
+   ${rows||`<tr><td colspan="5" class="v91-emp">這段期間沒有紀錄</td></tr>`}</tbody>
+   <tfoot><tr><td colspan="2">共 ${E.length} 筆</td><td class="out privacy-mask">${f(outT)}</td><td class="in privacy-mask">${f(inT)}</td><td class="bal privacy-mask">${future?'—':sg(close)}</td></tr></tfoot></table></div>
+   <div class="v91-ft"><span>${R.e>=T?'最後一格是現在餘額':'最後一格是期末餘額'}</span><span>✏️ 那筆可以點一下寫原因・≈ 是 ${_b6md(since)} 前往回推算的</span></div></div>`;}
+function v91Render(){const o=document.getElementById('v91');if(!o||!o.classList.contains('open'))return;const sc=o.querySelector('.v91-tw')?.scrollTop||0;o.innerHTML=v91Html();const tw=o.querySelector('.v91-tw');if(tw)tw.scrollTop=sc;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v91')?.classList.contains('open'))v91Close();});
+// 寫完原因也更新視窗
+(function(){const o=v87Note;v87Note=function(){const r=o.apply(this,arguments);try{v91Render();}catch(e){}return r;};})();
+// 現金跑道的帳戶列：Line Bank 那張卡加「明細 ›」（卡片本身點一下還是編輯餘額）
+(function(){const _p=v54AccPlace;v54AccPlace=function(d,R){const r=_p.apply(this,arguments);try{
+  const lb=R&&R.lb;if(!lb)return r;const S=d.querySelector('#v53-acc');if(!S||S.querySelector('.v91-lk'))return r;
+  const c=S.querySelector('.v68-pb.m .v')||S.querySelector('.v54-ch.m');if(!c)return r;
+  c.insertAdjacentHTML('beforeend',`<span class="v91-lk" onclick="v91Open(event)" title="看 Line Bank 交易明細">明細 ›</span>`);
+}catch(e){console.warn('v91 acc',e);}return r;};})();
 
 </script>
 </body>
