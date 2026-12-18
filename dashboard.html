@@ -22356,7 +22356,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v100';
+const DASH_VER='v101';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24958,6 +24958,29 @@ body.privacy #fam2 .privacy-mask:has(canvas)::after,body.privacy #family-content
 @media(max-width:560px){.v96-nav{margin-left:0}.v96-sr{grid-template-columns:minmax(0,1fr) 40px 80px 34px;font-size:12.5px}}
 .v99-del{margin-left:8px!important;color:#dc2626!important;border-color:#fecaca!important;background:#fef2f2!important}.v99-del:hover{background:#fee2e2!important}
 .v100-nx{margin-top:3px;font-size:12px;font-weight:700;color:#dc2626;white-space:nowrap;cursor:pointer}
+#familyQuickBuyModal.v101-ghost{visibility:hidden!important;opacity:0!important;transition:none!important}
+#v101-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:9px 14px;margin:10px 0 14px;font-size:13px;color:#334155}
+#v101-card b{color:#0f172a}#v101-card .tx b{color:#1d4ed8;font-family:'JetBrains Mono',monospace}#v101-card .mu{color:#94a3b8}
+#v101-card button{margin-left:auto;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:4px 12px;font-size:12.5px;font-weight:800;color:#334155;cursor:pointer}
+.v101-tag{display:inline-block;margin-left:5px;font-size:11px;font-weight:800;color:#047857;background:#ecfdf5;border-radius:99px;padding:1px 7px;vertical-align:1px}
+#v101m{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px}#v101m.open{display:flex}
+.v101-box{background:#fff;border-radius:14px;width:min(720px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,.25);overflow:hidden}
+.v101-hd{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid #f1f5f9}.v101-hd b{font-size:16px}.v101-hd button{margin-left:auto;border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.v101-tw{overflow:auto;padding:4px 12px}
+.v101-t{width:100%;border-collapse:collapse;font-size:13px}.v101-t th{text-align:left;font-size:12px;color:#64748b;padding:7px 6px;border-bottom:2px solid #e2e8f0}.v101-t td{padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.v101-t .c{text-align:center}.v101-t tr.off td{opacity:.5}.v101-t .e{text-align:center;color:#94a3b8;padding:18px}
+.v101-t select,.v101-t input{border:1px solid #cbd5e1;border-radius:7px;padding:4px 6px;font-size:13px;background:#fff}
+.v101-t input.cd{width:78px;margin-left:4px}.v101-t input.dy{width:84px;font-family:'JetBrains Mono',monospace}.v101-t input.vl{width:80px;margin-left:4px;font-family:'JetBrains Mono',monospace}.v101-t small{margin-left:3px;color:#64748b}
+.v101-t .dl{border:1px solid #fecaca;background:#fef2f2;border-radius:7px;padding:3px 7px;cursor:pointer}
+.sw{position:relative;display:inline-block;width:36px;height:20px}.sw input{opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:.15s}.sw i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.sw input:checked+i{background:#16a34a}.sw input:checked+i::after{left:18px}
+.v101-add{margin:8px 16px 0;align-self:flex-start;border:1px dashed #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer}
+.v101-note{margin:10px 16px 0;font-size:12px;color:#64748b;line-height:1.7;background:#f8fafc;border-radius:8px;padding:8px 10px}
+.v101-ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px}.v101-ft button{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:7px 18px;font-weight:800;cursor:pointer}.v101-ft .ok{background:#2563eb;border-color:#2563eb;color:#fff}
+@media(max-width:560px){#v101m{padding:0;align-items:flex-end}.v101-box{border-radius:14px 14px 0 0;max-height:92vh}
+.v101-t thead{display:none}.v101-t tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid #f1f5f9}.v101-t td{border:0;padding:0}
+.v101-t td:nth-child(1){grid-column:1/-1;display:flex;gap:6px}.v101-t td:nth-child(1) select{flex:1;min-width:0}.v101-t input.cd{width:86px;margin:0}
+.v101-t td:nth-child(2){grid-column:1;grid-row:2}.v101-t td:nth-child(4){grid-column:2;grid-row:2}.v101-t td:nth-child(5){grid-column:3;grid-row:2}.v101-t td:nth-child(3){grid-column:1/-1;grid-row:3}
+.v101-t td:nth-child(2)::before{content:'每月';color:#64748b;font-size:12px;margin-right:6px}.v101-t td.e{grid-column:1/-1}}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25397,6 +25420,97 @@ function v100Mark(){const body=document.getElementById('invest-l1-body');if(!bod
     const d=_v100Next(code);if(!d)return;cell.insertAdjacentHTML('beforeend',`<div class="v100-nx" onclick="event.stopPropagation();dbShowPage('dividend')" title="${_ae(code)} ${_b6md(d.date)} 入帳 ${_b6m(d.amount)}">🔔 將配息・${_b6md(d.date)} 入帳</div>`);});}
 (function(){const _o=_renderInvestL1Body;_renderInvestL1Body=function(){const r=_o.apply(this,arguments);try{v100Mark();}catch(e){console.warn('v100',e);}return r;};})();
 (function(){const _t=_v94BadgeTxt;_v94BadgeTxt=function(){const t=_t.apply(this,arguments);return t==='股息即將入帳'?'將配息':t;};})();
+
+// ══ v101（2026/12/19）家族帳戶「定期定額自動記帳」
+//   ・設定：存摺頁上方一條小卡（S2）→「設定 ›」打開視窗；每檔可以設好幾個扣款日，扣固定股數或固定金額
+//   ・扣款日（遇假日用下一個交易日）一到，用證交所「當天成交均價」（px_hist.json）自動記一筆，資金來源「🔁 定期定額」，標「🤖 自動」
+//   ・記帳直接沿用原本「💰 存入」的存檔（手續費、琁＆軒分配都一樣）；同一天你自己記過的就不再記
+//   ・只從設定那天以後開始記，不會往回補
+let _v101Px=null,_v101Busy=false,_v101Edit=null;
+function v101Plans(){const f=getFamilyDB();if(!Array.isArray(f.autoPlans))f.autoPlans=[];return f.autoPlans;}
+async function v101LoadPx(){if(_v101Px)return _v101Px;try{const base=location.href.replace(/[^\/]*([?#].*)?$/,'');const r=await fetchWithTimeout(base+'px_hist.json?t='+Date.now(),10000);if(r.ok){const j=await r.json();if(j&&j.days)_v101Px=j;}}catch(e){console.log('px_hist.json',e.message);}return _v101Px;}
+function _v101Days(){return Object.keys(_v101Px?.days||{}).sort();}
+function _v101Real(m){return famIsKid(m)?famSplitParent():m;}
+function _v101Fee(g){return Math.max(1,Math.round(g*0.001425*0.28));}
+function _v101Shares(p,price){if(p.mode==='sh')return Math.max(0,Math.floor(+p.shares||0));const amt=+p.amount||0;let s=Math.floor(amt/price);while(s>0&&s*price+_v101Fee(s*price)>amt)s--;return s;}
+// 從 since 到今天，每個扣款日 → 實際交易日
+function v101Due(p){const T=_twToday(),D=_v101Days(),out=[];if(!p||!p.on||!(p.days||[]).length)return out;
+  let y=+p.since.slice(0,4),m=+p.since.slice(5,7);const ty=+T.slice(0,4),tm=+T.slice(5,7);
+  while(y<ty||(y===ty&&m<=tm)){const last=new Date(y,m,0).getDate();
+    [...new Set(p.days)].sort((a,b)=>a-b).forEach(d=>{const dd=`${y}-${String(m).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`;if(dd<p.since||dd>T)return;
+      const td=D.find(x=>x>=dd);const ok=td&&td<=T&&(new Date(td)-new Date(dd))/864e5<=7&&dd>=(D[0]||'9999');
+      out.push({sched:dd,trade:ok?td:null,px:ok?_v101Px.days[td][p.code]:null,key:p.id+'|'+dd});});
+    m++;if(m>12){m=1;y++;}}
+  return out;}
+function _v101Has(p,x){const real=getFamilyDB().accounts[_v101Real(p.member)];if(!real)return true;
+  if((real.log||[]).some(l=>l.autoKey===x.key))return true;
+  const acc=getFamilyAccount(p.member),hi=_addDays(x.trade||x.sched,3);
+  return(acc.log||[]).some(l=>l.type==='buy'&&l.code===p.code&&!l.autoKey&&(l.date||'')>=x.sched&&(l.date||'')<=hi);}
+// 借用原本的「💰 存入」存一筆（畫面藏著，不會跳出來）
+function v101Book(p,x){const real=getFamilyDB().accounts[_v101Real(p.member)];const ids=new Set((real.log||[]).map(l=>l.id));
+  const sh=_v101Shares(p,x.px);if(!(sh>0))return false;const mo=document.getElementById('familyQuickBuyModal');
+  const _c=window.confirm,_t=window.toast;window.confirm=()=>true;window.toast=()=>{};mo?.classList.add('v101-ghost');
+  try{openFamilyQuickBuy(p.member);const sel=document.getElementById('fqb-code-sel');
+    if([...sel.options].some(o=>o.value===p.code)){sel.value=p.code;}else{sel.value='__new__';document.getElementById('fqb-new-code').value=p.code;document.getElementById('fqb-new-name').value=p.name||'';}
+    sel.dispatchEvent(new Event('change'));
+    document.getElementById('fqb-date').value=x.trade;document.getElementById('fqb-shares').value=sh;document.getElementById('fqb-price').value=x.px;
+    ['fqb-shares','fqb-price'].forEach(id=>document.getElementById(id).dispatchEvent(new Event('input',{bubbles:true})));
+    try{if(typeof updateFqbTotal==='function')updateFqbTotal();}catch(e){}
+    document.getElementById('fqb-remark').value='定期定額（自動・當天均價）';_v25Src='regular';
+    saveQuickBuy();}catch(e){console.warn('v101 book',e);}
+  finally{window.confirm=_c;window.toast=_t;try{closeModal('familyQuickBuyModal');}catch(e){}mo?.classList.remove('v101-ghost');}
+  const l=(real.log||[]).find(z=>!ids.has(z.id));if(!l)return false;
+  l.auto='plan';l.autoKey=x.key;l.src='regular';const t=_famTxnOf(real,l);if(t){t.auto='plan';t.autoKey=x.key;t.src='regular';}return true;}
+async function v101Run(){if(_v101Busy)return;const P=v101Plans().filter(p=>p.on);if(!P.length)return;_v101Busy=true;
+  try{await v101LoadPx();if(!_v101Px)return;let n=0;
+    P.forEach(p=>v101Due(p).forEach(x=>{if(!x.trade||!(x.px>0)||_v101Has(p,x))return;if(v101Book(p,x))n++;}));
+    if(n){_famKidCache=null;save();try{renderFamilyPage();}catch(e){}toast(`🔁 定期定額自動記了 ${n} 筆（用當天成交均價）`);}
+  }finally{_v101Busy=false;}}
+// ── 存摺頁小卡（S2）
+function _v101Next(p){const T=_twToday();let best=null;for(let k=0;k<3;k++){const b=new Date(T);b.setMonth(b.getMonth()+k);const y=b.getFullYear(),m=b.getMonth()+1,last=new Date(y,m,0).getDate();
+  [...(p.days||[])].sort((a,b)=>a-b).forEach(d=>{const dd=`${y}-${String(m).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`;if(dd>T&&(!best||dd<best))best=dd;});if(best)break;}return best;}
+function v101Card(){document.getElementById('v101-card')?.remove();const s=curFamilyMember(),box=document.getElementById('fam2');if(!s||!box)return;
+  const P=v101Plans().filter(p=>p.member===s),on=P.filter(p=>p.on);let txt;
+  if(!P.length)txt='<span class="mu">還沒設定・設好之後扣款日會自動記帳</span>';
+  else if(!on.length)txt=`<span class="mu">${P.length} 檔都暫停中</span>`;
+  else{const days=[...new Set(on.flatMap(p=>p.days))].sort((a,b)=>a-b);const nx=on.map(p=>({p,d:_v101Next(p)})).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
+    txt=`${on.length} 檔・每月 ${days.join('、')} 號${nx?`・下一筆 <b>${_b6md(nx.d)}</b> ${_ae(nx.p.code)}`:''}`;}
+  const h=`<div id="v101-card"><b>🔁 定期定額</b><span class="tx">${txt}</span><button onclick="v101Open()">設定 ›</button></div>`;
+  const anchor=document.getElementById('v94-band')||box.querySelector('.f2top');if(anchor)anchor.insertAdjacentHTML('afterend',h);}
+(function(){const _p=fam2Paint;fam2Paint=function(){const r=_p.apply(this,arguments);try{v101Card();v101Tags();}catch(e){console.warn('v101 card',e);}return r;};})();
+// 存摺裡自動記的那筆標「🤖 自動」
+function v101Tags(){const box=document.getElementById('fam2');const s=curFamilyMember();if(!box||!s)return;const rows=[...box.querySelectorAll('.f2led .f2l')],{L}=_v95Rows(s);if(rows.length!==L.length)return;
+  rows.forEach((r,i)=>{if(L[i].autoKey&&!r.querySelector('.v101-tag')){const a=r.querySelector('.f2src,.f2chip')||r.querySelector('.f2mu:last-of-type');(a||r.querySelector('b'))?.insertAdjacentHTML('afterend','<span class="v101-tag">🤖 自動</span>');}});}
+// ── 設定視窗
+function v101Open(){const s=curFamilyMember();if(!s)return;_v101Edit={member:s,rows:v101Plans().filter(p=>p.member===s).map(p=>({...p,days:[...p.days]}))};v101Paint();document.getElementById('v101m').classList.add('open');}
+function v101Close(){document.getElementById('v101m')?.classList.remove('open');_v101Edit=null;}
+function v101Add(){const acc=getFamilyAccount(_v101Edit.member),h=(acc.holdings||[])[0];_v101Edit.rows.push({id:'p'+Date.now().toString(36),member:_v101Edit.member,code:h?.code||'',name:h?.name||'',days:[6],mode:'sh',shares:100,amount:3000,on:true,since:_twToday(),_new:1});v101Paint();}
+function v101Set(i,k,v){const r=_v101Edit.rows[i];if(!r)return;
+  if(k==='code'){r.code=String(v).trim().toUpperCase();const h=(getFamilyAccount(_v101Edit.member).holdings||[]).find(x=>x.code===r.code);r.name=h?.name||r.name||'';}
+  else if(k==='days'){r.days=[...new Set(String(v).split(/[,，、\s]+/).map(x=>parseInt(x)).filter(x=>x>=1&&x<=31))].sort((a,b)=>a-b);}
+  else if(k==='on'){r.on=!!v;}else if(k==='mode'){r.mode=v;}else if(k==='val'){if(r.mode==='sh')r.shares=Math.max(0,parseInt(v)||0);else r.amount=Math.max(0,Math.round(+v||0));}
+  v101Paint();}
+function v101Del(i){if(!confirm('刪掉這一檔的定期定額設定？（已經記過的不會刪）'))return;_v101Edit.rows.splice(i,1);v101Paint();}
+function v101Save(){const E=_v101Edit;if(!E)return;const bad=E.rows.find(r=>!r.code||!r.days.length||(r.mode==='sh'?!(r.shares>0):!(r.amount>0)));
+  if(bad)return toast('⚠️ 每一檔都要有代號、扣款日和股數／金額');
+  const f=getFamilyDB();f.autoPlans=v101Plans().filter(p=>p.member!==E.member).concat(E.rows.map(r=>{const o={...r};delete o._new;return o;}));
+  save();v101Close();try{fam2Paint();}catch(e){}toast('🔁 定期定額設定已存');v101Run();}
+function v101Paint(){let o=document.getElementById('v101m');if(!o){o=document.createElement('div');o.id='v101m';o.onclick=e=>{if(e.target===o)v101Close();};document.body.appendChild(o);}
+  const E=_v101Edit;if(!E)return;const H=(getFamilyAccount(E.member).holdings||[]);
+  const rows=E.rows.map((r,i)=>{const opts=H.map(h=>`<option value="${_ae(h.code)}"${h.code===r.code?' selected':''}>${_ae(h.code)} ${_ae(h.name||'')}</option>`).join('')+(r.code&&!H.some(h=>h.code===r.code)?`<option value="${_ae(r.code)}" selected>${_ae(r.code)}</option>`:'');
+    return`<tr class="${r.on?'':'off'}"><td><select onchange="v101Set(${i},'code',this.value)">${opts}</select><input class="cd" placeholder="或打代號" onchange="if(this.value)v101Set(${i},'code',this.value)"></td>
+     <td><input class="dy" value="${r.days.join(', ')}" onchange="v101Set(${i},'days',this.value)" placeholder="6, 16"><small>號</small></td>
+     <td><select onchange="v101Set(${i},'mode',this.value)"><option value="sh"${r.mode==='sh'?' selected':''}>固定股數</option><option value="amt"${r.mode==='amt'?' selected':''}>固定金額</option></select>
+       <input class="vl" type="number" min="1" value="${r.mode==='sh'?r.shares:r.amount}" onchange="v101Set(${i},'val',this.value)"><small>${r.mode==='sh'?'股':'元'}</small></td>
+     <td class="c"><label class="sw"><input type="checkbox"${r.on?' checked':''} onchange="v101Set(${i},'on',this.checked)"><i></i></label></td>
+     <td class="c"><button class="dl" onclick="v101Del(${i})" title="刪掉這一檔">🗑</button></td></tr>`;}).join('');
+  o.innerHTML=`<div class="v101-box"><div class="v101-hd"><b>🔁 ${_ae(E.member)}・定期定額設定</b><button onclick="v101Close()">✕</button></div>
+   <div class="v101-tw"><table class="v101-t"><thead><tr><th>標的</th><th>每月幾號</th><th>扣多少</th><th class="c">開</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="e">還沒有，按下面「＋ 新增一檔」</td></tr>'}</tbody></table></div>
+   <button class="v101-add" onclick="v101Add()">＋ 新增一檔</button>
+   <div class="v101-note">・每月幾號可以填好幾個，用逗號分開，例如「6, 16, 26」。遇到假日，用下一個交易日。<br>・價格用證交所「當天成交均價」，跟券商實際成交可能差幾分錢；要改就到 🔒 完整模式的歷史紀錄修改那一筆。<br>・從存好設定那天以後開始記，不會往回補。同一天你自己記過的就不會重複記。${famIsKid(E.member)?`<br>・這裡是 ${_ae(E.member)} 自己的部分，會記到 ${_ae(famSplitParent())} 並全部算給 ${_ae(E.member)}。`:''}</div>
+   <div class="v101-ft"><button onclick="v101Close()">取消</button><button class="ok" onclick="v101Save()">儲存</button></div></div>`;}
+setTimeout(v101Run,2500);
+(function(){const _g=fam2Go;fam2Go=function(){const r=_g.apply(this,arguments);setTimeout(v101Run,300);return r;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
