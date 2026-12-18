@@ -22356,7 +22356,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v98';
+const DASH_VER='v100';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24956,6 +24956,8 @@ body.privacy #fam2 .privacy-mask:has(canvas)::after,body.privacy #family-content
 .v96-sr .bar{grid-column:1/-1;height:3px;background:#f1f5f9;border-radius:2px;overflow:hidden;margin-top:-2px}.v96-sr .bar i{display:block;height:100%}
 .v96-hint{font-size:11.5px;color:#94a3b8;margin-top:6px}
 @media(max-width:560px){.v96-nav{margin-left:0}.v96-sr{grid-template-columns:minmax(0,1fr) 40px 80px 34px;font-size:12.5px}}
+.v99-del{margin-left:8px!important;color:#dc2626!important;border-color:#fecaca!important;background:#fef2f2!important}.v99-del:hover{background:#fee2e2!important}
+.v100-nx{margin-top:3px;font-size:12px;font-weight:700;color:#dc2626;white-space:nowrap;cursor:pointer}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25376,6 +25378,25 @@ function v97Auto(){if(!_v94Ann||!db||!Array.isArray(db.investments))return 0;db.
   if(add||upd||del){save();try{renderDivs();}catch(e){}try{render();}catch(e){}if(add)toast(`💰 自動加入 ${add} 筆股息（照配息公告）`);}
   return add+upd+del;}
 (function(){const _c=v94Credit;v94Credit=function(){const r=_c.apply(this,arguments);try{v97Auto();}catch(e){console.warn('v97 auto',e);}return r;};})();
+
+// ══ v99（2026/12/18）觀察股：點一列展開後，那排按鈕最右邊直接放「🗑 刪除」（D1）
+//   刪除沿用原本的 deleteWatch（一樣先問確定），只是不用再進編輯視窗
+function v99DelWatch(id,ev){if(ev)ev.stopPropagation();const w=(db.watchlist||[]).find(x=>x.id===id);if(!w)return;
+  const sv=editWatchId;editWatchId=id;try{deleteWatch();}finally{if(!(db.watchlist||[]).some(x=>x.id===id)){_wOpen=null;editWatchId=null;try{renderWatchPage();}catch(e){}}else editWatchId=sv;}}
+function v99Btns(){document.querySelectorAll('#dbpage-watch [onclick^="openWatchModal(\'"]').forEach(b=>{const row=b.parentElement;if(!row||row.querySelector('.v99-del'))return;
+  const m=b.getAttribute('onclick').match(/openWatchModal\('([^']+)'\)/);if(!m)return;
+  row.insertAdjacentHTML('beforeend',`<button class="${b.className||''} v99-del" onclick="v99DelWatch('${m[1]}',event)">🗑 刪除</button>`);});}
+(function(){const _r=renderWatchPage;renderWatchPage=function(){const r=_r.apply(this,arguments);try{v99Btns();}catch(e){console.warn('v99',e);}return r;};})();
+
+// ══ v100（2026/12/19）
+//   ① 自己的持股：每月股息下面加一行「🔔 將配息・01/13 入帳」（K3）。資料就是股息紀錄裡入帳日還沒到的那筆（手動或自動建的都算）
+//   ② 家族帳戶的小標文字「股息即將入帳」改成「將配息」
+function _v100Next(code){const T=_twToday();return(db.dividends||[]).filter(d=>d.code===code&&d.date&&d.date>T&&(+d.amount||0)>0).sort((a,b)=>a.date.localeCompare(b.date))[0];}
+function v100Mark(){const body=document.getElementById('invest-l1-body');if(!body)return;
+  body.querySelectorAll('div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]').forEach(r=>{if(r.querySelector('.v100-nx'))return;const code=r.querySelector('b')?.textContent.trim();const cell=r.children[2];if(!code||!cell)return;
+    const d=_v100Next(code);if(!d)return;cell.insertAdjacentHTML('beforeend',`<div class="v100-nx" onclick="event.stopPropagation();dbShowPage('dividend')" title="${_ae(code)} ${_b6md(d.date)} 入帳 ${_b6m(d.amount)}">🔔 將配息・${_b6md(d.date)} 入帳</div>`);});}
+(function(){const _o=_renderInvestL1Body;_renderInvestL1Body=function(){const r=_o.apply(this,arguments);try{v100Mark();}catch(e){console.warn('v100',e);}return r;};})();
+(function(){const _t=_v94BadgeTxt;_v94BadgeTxt=function(){const t=_t.apply(this,arguments);return t==='股息即將入帳'?'將配息':t;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
