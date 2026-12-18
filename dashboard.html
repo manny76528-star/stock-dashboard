@@ -22356,7 +22356,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v102';
+const DASH_VER='v103';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24957,7 +24957,9 @@ body.privacy #fam2 .privacy-mask:has(canvas)::after,body.privacy #family-content
 .v96-hint{font-size:11.5px;color:#94a3b8;margin-top:6px}
 @media(max-width:560px){.v96-nav{margin-left:0}.v96-sr{grid-template-columns:minmax(0,1fr) 40px 80px 34px;font-size:12.5px}}
 .v99-del{margin-left:8px!important;color:#dc2626!important;border-color:#fecaca!important;background:#fef2f2!important}.v99-del:hover{background:#fee2e2!important}
-.v100-nx{margin-top:3px;font-size:12px;font-weight:700;color:#dc2626;white-space:nowrap;cursor:pointer}
+.v100-nx{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:99px;padding:2px 9px;white-space:nowrap;cursor:pointer}.v100-nx:hover{background:#fde68a}
+/* v103：現金跑道上方四格（現金合計、最低點、離下次股息、每月差額）拿掉，走勢圖往上 */
+#v53-run>.v53-k4{display:none!important}
 #familyQuickBuyModal.v101-ghost{visibility:hidden!important;opacity:0!important;transition:none!important}
 #v101-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:9px 14px;margin:10px 0 14px;font-size:13px;color:#334155}
 #v101-card b{color:#0f172a}#v101-card .tx b{color:#1d4ed8;font-family:'JetBrains Mono',monospace}#v101-card .mu{color:#94a3b8}
@@ -25412,13 +25414,14 @@ function v99Btns(){document.querySelectorAll('#dbpage-watch [onclick^="openWatch
   row.insertAdjacentHTML('beforeend',`<button class="${b.className||''} v99-del" onclick="v99DelWatch('${m[1]}',event)">🗑 刪除</button>`);});}
 (function(){const _r=renderWatchPage;renderWatchPage=function(){const r=_r.apply(this,arguments);try{v99Btns();}catch(e){console.warn('v99',e);}return r;};})();
 
+// v103：「將配息」改金黃色膠囊（E2），不寫入帳日（上面「30 天內股息」已經有）
 // ══ v100（2026/12/19）
 //   ① 自己的持股：每月股息下面加一行「🔔 將配息・01/13 入帳」（K3）。資料就是股息紀錄裡入帳日還沒到的那筆（手動或自動建的都算）
 //   ② 家族帳戶的小標文字「股息即將入帳」改成「將配息」
 function _v100Next(code){const T=_twToday();return(db.dividends||[]).filter(d=>d.code===code&&d.date&&d.date>T&&(+d.amount||0)>0).sort((a,b)=>a.date.localeCompare(b.date))[0];}
 function v100Mark(){const body=document.getElementById('invest-l1-body');if(!body)return;
   body.querySelectorAll('div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]').forEach(r=>{if(r.querySelector('.v100-nx'))return;const code=r.querySelector('b')?.textContent.trim();const cell=r.children[2];if(!code||!cell)return;
-    const d=_v100Next(code);if(!d)return;cell.insertAdjacentHTML('beforeend',`<div class="v100-nx" onclick="event.stopPropagation();dbShowPage('dividend')" title="${_ae(code)} ${_b6md(d.date)} 入帳 ${_b6m(d.amount)}">🔔 將配息・${_b6md(d.date)} 入帳</div>`);});}
+    const d=_v100Next(code);if(!d)return;cell.insertAdjacentHTML('beforeend',`<div><span class="v100-nx" onclick="event.stopPropagation();dbShowPage('dividend')" title="${_ae(code)} ${_b6md(d.date)} 入帳 ${_b6m(d.amount)}">🔔 將配息</span></div>`);});}
 (function(){const _o=_renderInvestL1Body;_renderInvestL1Body=function(){const r=_o.apply(this,arguments);try{v100Mark();}catch(e){console.warn('v100',e);}return r;};})();
 (function(){const _t=_v94BadgeTxt;_v94BadgeTxt=function(){const t=_t.apply(this,arguments);return t==='股息即將入帳'?'將配息':t;};})();
 
