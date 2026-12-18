@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v91';
+const DASH_VER='v92';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24906,7 +24906,6 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:hidden;filter:none}
 .v91-t tfoot td{position:sticky;bottom:0;background:#f1f5f9;border-top:2px solid #e2e8f0;font-weight:700;color:#0f172a}.v91-t tfoot td:first-child{text-align:left;font-family:inherit}
 .v91-emp{text-align:center!important;color:#94a3b8;padding:24px!important;font-family:inherit!important}
 .v91-ft{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 16px 12px;font-size:11.5px;color:#94a3b8;border-top:1px solid #f1f5f9}
-body.privacy #v91 .privacy-mask{visibility:hidden}
 @media(max-width:560px){#v91{padding:0;align-items:flex-end}.v91-box{border-radius:14px 14px 0 0;max-height:92vh}.v91-t{font-size:12px}.v91-t col.c1{width:46px}.v91-t col.c3{width:66px}.v91-t col.c5{width:74px}.v91-t td,.v91-t th{padding:7px 5px}.v91-t td.nm .ic{display:none}.v91-nv{margin-left:0}.v91-cd{margin-left:0}}
 .v91-pv{background:#fffbeb;color:#92400e;font-size:12px;padding:6px 16px;border-bottom:1px solid #fde68a}
 </style>
@@ -25052,6 +25051,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
 // v89（2026/12/17）買入明細不管有沒有開「隱藏金額」都照樣顯示金額（跟今天頁存摺一樣）；本來就沒有現價、市值、損益
 // v90（2026/12/17）琁＆軒這種共同帳戶：報表上面切換「合併｜琁｜軒」，切到孩子就只算他分到的股數和他出的錢（J2）
 
+// v92：這個視窗的金額在隱藏金額模式也照常顯示（交易明細分頁照舊隱藏）
 // ══ v91（2026/12/18）Line Bank 網銀式「交易明細查詢」：在現金跑道的 Line Bank 帳戶卡點「明細 ›」跳出查詢視窗
 //   資料直接用 v87Entries()（股息、信貸、基金、手動調整），期間算法借用 _v87Range()，不另外重算
 let _v91P={m:'m',a:null,cs:'',ce:''};
@@ -25073,19 +25073,18 @@ function v91Html(){const D=v87Entries(),f=v=>Math.round(Math.abs(v)).toLocaleStr
   let rows='',lastM='';
   [...E].reverse().forEach(e=>{const ym=e.date.slice(0,7);if(multiM&&ym!==lastM){rows+=`<tr class="mh"><td colspan="5">${+ym.slice(0,4)} 年 ${+ym.slice(5)} 月</td></tr>`;lastM=ym;}
     const old=e.date<since,adj=e.kind==='adj';
-    rows+=`<tr class="${adj?'adj':''}"${adj?` onclick="v87Note('${e.adj.id}')" title="點一下寫原因"`:e.tip?` title="${_ae(e.tip)}"`:''}><td class="d">${e.date.slice(5).replace('-','/')}</td><td class="nm"><span class="ic">${IC[e.kind]}</span>${_ae(e.label)}${adj?'<em>✎</em>':''}</td><td class="out privacy-mask">${e.amt<0?f(e.amt):''}</td><td class="in privacy-mask">${e.amt>0?f(e.amt):''}</td><td class="bal privacy-mask${old?' old':''}">${old?'≈':''}${sg(e.after)}</td></tr>`;});
+    rows+=`<tr class="${adj?'adj':''}"${adj?` onclick="v87Note('${e.adj.id}')" title="點一下寫原因"`:e.tip?` title="${_ae(e.tip)}"`:''}><td class="d">${e.date.slice(5).replace('-','/')}</td><td class="nm"><span class="ic">${IC[e.kind]}</span>${_ae(e.label)}${adj?'<em>✎</em>':''}</td><td class="out">${e.amt<0?f(e.amt):''}</td><td class="in">${e.amt>0?f(e.amt):''}</td><td class="bal${old?' old':''}">${old?'≈':''}${sg(e.after)}</td></tr>`;});
   const tabs=[['y','年'],['h','半年'],['q','季'],['m','月'],['c','自訂']].map(([k,n])=>`<button class="${_v91P.m===k?'on':''}" onclick="v91Mode('${k}')">${n}</button>`).join('');
   const per=_v91P.m==='c'?`<span class="v91-cd"><input type="date" value="${R.s}" max="${T}" onchange="v91Date('cs',this.value)"> ～ <input type="date" value="${R.e}" max="${T}" onchange="v91Date('ce',this.value)"></span>`
     :`<span class="v91-nv"><button onclick="v91Nav(-1)">‹</button><b>${R.lab}</b><button onclick="v91Nav(1)"${R.e>=T?' disabled':''}>›</button></span>`;
   const oOld=R.s<=since;
   return`<div class="v91-box"><div class="v91-hd"><b>🏦 ${_ae(D.lb.bank||'Line Bank')}・交易明細查詢</b><button class="x" onclick="v91Close()" title="關閉（Esc）">✕</button></div>
-   ${document.body.classList.contains('privacy')?'<div class="v91-pv">👁 現在是隱藏金額模式，金額不會顯示・按左下「顯示金額」就看得到</div>':''}
    <div class="v91-q"><span class="lb">期間</span><span class="v91-tabs">${tabs}</span>${per}</div>
    <div class="v91-tw"><table class="v91-t"><colgroup><col class="c1"><col><col class="c3"><col class="c3"><col class="c5"></colgroup>
    <thead><tr><th>交易日</th><th>摘要</th><th>支出</th><th>存入</th><th>餘額</th></tr></thead><tbody>
-   ${future?'':`<tr class="ob"><td></td><td class="nm">期初餘額</td><td></td><td></td><td class="bal privacy-mask${oOld?' old':''}">${oOld?'≈':''}${sg(open)}</td></tr>`}
+   ${future?'':`<tr class="ob"><td></td><td class="nm">期初餘額</td><td></td><td></td><td class="bal${oOld?' old':''}">${oOld?'≈':''}${sg(open)}</td></tr>`}
    ${rows||`<tr><td colspan="5" class="v91-emp">這段期間沒有紀錄</td></tr>`}</tbody>
-   <tfoot><tr><td colspan="2">共 ${E.length} 筆</td><td class="out privacy-mask">${f(outT)}</td><td class="in privacy-mask">${f(inT)}</td><td class="bal privacy-mask">${future?'—':sg(close)}</td></tr></tfoot></table></div>
+   <tfoot><tr><td colspan="2">共 ${E.length} 筆</td><td class="out">${f(outT)}</td><td class="in">${f(inT)}</td><td class="bal">${future?'—':sg(close)}</td></tr></tfoot></table></div>
    <div class="v91-ft"><span>${R.e>=T?'最後一格是現在餘額':'最後一格是期末餘額'}</span><span>✏️ 那筆可以點一下寫原因・≈ 是 ${_b6md(since)} 前往回推算的</span></div></div>`;}
 function v91Render(){const o=document.getElementById('v91');if(!o||!o.classList.contains('open'))return;const sc=o.querySelector('.v91-tw')?.scrollTop||0;o.innerHTML=v91Html();const tw=o.querySelector('.v91-tw');if(tw)tw.scrollTop=sc;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v91')?.classList.contains('open'))v91Close();});
