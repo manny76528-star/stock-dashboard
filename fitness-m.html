@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1153</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1154</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2204,6 +2204,93 @@ function rpFlow(d){const S=db.sessions.filter(s=>s.date===d&&(s.items||[]).lengt
     const seq=F.map((f,i)=>`${i+1}. ${f.ex.n}${f.ex.bw&&bwAt(d)?`（自重・體重 ${(+bwAt(d)).toFixed(1)}KG）`:''}：${v21Sets(f.st,f.ex.bw)}`);
     return[...head,'【訓練順序】',...seq,...keep].join('\n');}).join('\n\n');
 }catch(e){console.warn('v1153 rp',e);return t;}};})();
+
+// ══ v1154（2026/12/18）教練課表關卡卡片
+//   ① 照片完整顯示（不裁切）放左邊，右邊放名稱、共幾組、目標、休息秒數、倒數、📊 紀錄；橫拍的照片改放上面整排
+//   ② 每個動作看得到共幾組：正在練的用圓點，其他關卡右邊寫「2 組」「1／2 組」「3／3 組」
+//   ③ 器材有人用：「🔀 器材有人用・先練別的」→ 挑一個還沒練的先做；原本的排到最後、標「⏳ 等器材」，做過的組數保留；
+//      輪回來時提示「器材空了就開始」，還沒空可以再換。存在 s.prog.later（等器材的關卡）、s.prog.now（先練的關卡）
+// ══
+(function(){const o=cpCurIdx;cpCurIdx=function(s){try{const d=cpDay(s);if(!d||!s||!s.prog)return o.apply(this,arguments);
+  const L=s.prog.later||[],open=i=>{const st=cpState(s,i,d.items[i]);return st!=='done'&&st!=='skip';};
+  if(s.prog.now!=null&&d.items[s.prog.now]&&open(s.prog.now))return s.prog.now;
+  for(let i=0;i<d.items.length;i++)if(open(i)&&!L.includes(i))return i;
+  for(const i of L)if(d.items[i]&&open(i))return i;return -1;}catch(e){return o.apply(this,arguments);}};})();
+function cpSetsDone(s,i,it){if(!it||it.cardio)return 0;const x=(s.items||[]).find(y=>y.ex===cpExOf(s,i,it));return x?(x.sets||[]).filter(z=>+z.r).length:0;}
+function cpSwap(){const s=sess(CUR);if(!s||!s.prog)return;const d=cpDay(s),ci=cpCurIdx(s);if(ci<0)return;const L=s.prog.later||[];
+  const nmOf=(i,it)=>{const id=it.cardio?null:cpExOf(s,i,it);return id&&db.ex[id]?db.ex[id].n:it.n;};
+  const C=[];d.items.forEach((it,i)=>{if(i===ci)return;const st=cpState(s,i,it);if(st==='done'||st==='skip')return;C.push({i,it,later:L.includes(i)});});
+  C.sort((a,b)=>(a.later-b.later)||a.i-b.i);
+  document.getElementById('cps')?.remove();const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="pks-in"><div class="pks-h"></div><b style="font-size:17px">${esc(nmOf(ci,d.items[ci]))} 有人在用？先練哪一個</b>
+   <div class=mu style="margin:2px 0 8px">選好後它會排到最後、標「⏳ 等器材」，已經做的組數會留著</div>
+   ${C.length?C.map(c=>{const k=cpSetsDone(s,c.i,c.it);return`<div class="cp-sw" onclick="cpSwapTo(${c.i})"><span class="cp-sw-n">${c.i+1}</span><b>${esc(nmOf(c.i,c.it))}</b><small>${c.it.cardio?c.it.min+' 分':(k?`${k}／`:'')+c.it.sets+' 組'}${c.later?'・⏳ 等器材':''}</small></div>`;}).join(''):'<div class=mu style="padding:8px 2px">其他關卡都練完了</div>'}
+   <div class="cp-sw ghost" onclick="document.getElementById('cps').remove()">⏳ 等一下就好（不換）</div>
+   <div class="cp-sw ghost red" onclick="document.getElementById('cps').remove();cpSkip(${ci})">⏭ 今天不練這個（跳過）</div></div>`;document.body.appendChild(el);}
+function cpSwapTo(j){const s=sess(CUR);if(!s||!s.prog)return;const ci=cpCurIdx(s);const L=(s.prog.later=s.prog.later||[]);
+  if(ci>=0&&ci!==j&&!L.includes(ci))L.push(ci);const k=L.indexOf(j);if(k>=0)L.splice(k,1);s.prog.now=j;
+  try{if(OPEN){cleanEx();OPEN=null;try{localStorage.removeItem('ft_open');}catch(e){}}}catch(e){OPEN=null;}
+  touch(s);save();document.getElementById('cps')?.remove();render();const d=cpDay(s),it=d.items[j];const id=it.cardio?null:cpExOf(s,j,it);toast(`🔀 先練 ${id&&db.ex[id]?db.ex[id].n:it.n}`);}
+// ── 畫面：照片左邊＋右邊資訊、共幾組、等器材 ──
+function cpHero(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||s.prog.free)return;const d=cpDay(s);if(!d)return;
+  const map=document.querySelector('.cp-map');if(!map)return;const ns=[...map.children].filter(x=>x.classList.contains('cp-n'));if(ns.length!==d.items.length)return;
+  const ci=s.end?-1:cpCurIdx(s),L=s.prog.later||[];
+  // ② 其他關卡：共幾組
+  ns.forEach((n,i)=>{if(i===ci||n.querySelector('.cp-sets'))return;const it=d.items[i];if(it.cardio)return;const st=cpState(s,i,it),k=cpSetsDone(s,i,it);
+    const t=st==='done'?`${k}／${it.sets} 組`:st==='skip'?'':k?`${k}／${it.sets} 組`:`${it.sets} 組`;if(!t)return;
+    const w=L.includes(i)&&st!=='done';const box=n.querySelector(':scope>div')||n;
+    (n.querySelector('.cp-ed')||null)?n.querySelector('.cp-ed').insertAdjacentHTML('beforebegin',`<span class="cp-sets${st==='done'?' ok':''}${w?' wait':''}">${w?'⏳ 等器材・':''}${t}</span>`):n.insertAdjacentHTML('beforeend',`<span class="cp-sets${st==='done'?' ok':''}${w?' wait':''}">${w?'⏳ 等器材・':''}${t}</span>`);});
+  // ③ 等器材的關卡排到最後（還沒練完的）
+  L.forEach(i=>{const n=ns[i],it=d.items[i];if(!n||!it)return;const st=cpState(s,i,it);if(st==='done'||st==='skip'||i===ci)return;map.appendChild(n);});
+  if(ci>=0&&L.includes(ci))map.appendChild(ns[ci]);
+  if(ci<0)return;const it=d.items[ci];const cur=ns[ci],cd=cur.querySelector('.cp-cd');if(!cd||cd.dataset.hero)return;cd.dataset.hero=1;
+  // 跳過 → 器材有人用・先練別的
+  const sk=[...cd.querySelectorAll('.cp-act span')].find(x=>/跳過這關/.test(x.textContent));if(sk){sk.textContent='🔀 器材有人用・先練別的';sk.setAttribute('onclick','cpSwap()');}
+  if(L.includes(ci))cd.insertAdjacentHTML('afterbegin',`<div class="cp-back">⏳ 剛剛器材有人用・空了就開始<span onclick="event.stopPropagation();cpSwap()">還沒空，再換</span></div>`);
+  if(it.cardio)return;const k=cpSetsDone(s,ci,it),N=it.sets;
+  const dots=`<div class="cp-dots">${Array.from({length:N},(_,j)=>`<i class="${j<k?'d':''}"></i>`).join('')}<span>${k<N?`第 ${k+1}／${N} 組`:`${N} 組都做完`}</span></div>`;
+  const ban=cd.querySelector('.cp-ban');
+  if(!ban){const nm=cd.querySelector(':scope>b');if(nm)nm.insertAdjacentHTML('afterend',dots);return;}
+  // ① 照片完整＋右邊資訊
+  const id=cpExOf(s,ci,it),e=db.ex[id],src=(ban.querySelector('img')||{}).src||'';const pad=getComputedStyle(cd);
+  const hero=document.createElement('div');hero.className='cp-hero';hero.style.margin=`-${pad.paddingTop} -${pad.paddingRight} 8px -${pad.paddingLeft}`;
+  const nmH=(ban.querySelector('.cp-bt b')||{}).innerHTML||esc(e?e.n:it.n),note=(ban.querySelector('.cp-bt div')||{}).innerHTML||'';
+  hero.innerHTML=`<div class="cp-ban cp-hp" onclick="eqSheet('${id}')">${src?`<img class="fg" src="${src}" alt=""><img class="bgi" src="${src}" alt="">`:''}</div>
+    <div class="cp-side"><b class="cp-hn">${nmH}</b>${note?`<div class="cp-hno">${note}</div>`:''}${dots}<div class="cp-slot-t"></div><div class="cp-slot-r"></div><div class="cp-slot-b"></div><span class="cp-hlk" onclick="event.stopPropagation();exOpen('${id}')">📊 紀錄 ›</span></div>`;
+  ban.replaceWith(hero);
+  const tg=cd.querySelector('.cp-tg');if(tg)hero.querySelector('.cp-slot-t').appendChild(tg);
+  const rs=cd.querySelector('.cp-rsg');if(rs)hero.querySelector('.cp-slot-r').appendChild(rs);
+  const rb=cd.querySelector('.cp-rb');if(rb)hero.querySelector('.cp-slot-b').appendChild(rb);
+  const fg=hero.querySelector('img.fg'),chk=()=>{if(fg&&fg.naturalWidth&&fg.naturalWidth>fg.naturalHeight*1.15)hero.classList.add('land');};if(fg){fg.complete?chk():fg.addEventListener('load',chk);}
+  if(e&&e.ph&&!src)eqUrl(e.ph).then(u=>{if(!u)return;const p=document.querySelector('.cp-hp');if(p&&!p.querySelector('img'))p.innerHTML=`<img class="fg" src="${u}" alt=""><img class="bgi" src="${u}" alt="">`;const f=p&&p.querySelector('img.fg');if(f)f.addEventListener('load',()=>{if(f.naturalWidth>f.naturalHeight*1.15)document.querySelector('.cp-hero')?.classList.add('land');});}).catch(()=>{});
+}catch(e){console.warn('cp hero',e);}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);cpHero();return r;};})();
+// 倒數條每次重畫後，搬回右邊資訊區
+(function(){const o=cpRestPaint;cpRestPaint=function(){const r=o.apply(this,arguments);try{const slot=document.querySelector('.cp-hero .cp-slot-b'),rb=document.querySelector('.cp-rb');if(slot&&rb&&rb.parentNode!==slot)slot.appendChild(rb);}catch(e){}return r;};})();
+// 照片網址晚到時，模糊底圖也一起換
+(function(){const o=eqUrl;eqUrl=function(){const p=o.apply(this,arguments);try{p.then(u=>{if(!u)return;document.querySelectorAll('.cp-hp img').forEach(im=>{if(!im.src||im.src.startsWith('data:'))im.src=u;});}).catch(()=>{});}catch(e){}return p;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.cp-hero{display:flex;align-items:stretch;border-radius:13px 13px 0 0;overflow:hidden;background:#f0fdfa}
+.cp-hero .cp-hp{position:relative;flex:0 0 46%;height:auto;min-height:190px;max-height:270px;border-radius:0;background:#334155;overflow:hidden;cursor:pointer}
+.cp-hero .cp-hp:after{display:none}
+.cp-hero .cp-hp img.bgi{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(14px) brightness(.75);z-index:0}
+.cp-hero .cp-hp img:not(.bgi){position:relative;z-index:1;display:block;width:100%;height:100%;max-height:270px;object-fit:contain;inset:auto}
+.cp-side{flex:1;min-width:0;padding:9px 10px 8px;display:flex;flex-direction:column;gap:5px}
+.cp-hn{font-size:16px;font-weight:900;color:#0f172a;line-height:1.25}.cp-hno{font-size:11px;color:#64748b;line-height:1.3}
+.cp-side .cp-tg{font-size:14px!important;line-height:1.35;margin:0!important;white-space:normal}.cp-side .cp-rir{display:block;font-size:10.5px}
+.cp-side .cp-rsg{margin:0;gap:5px;font-size:11px;flex-wrap:wrap}.cp-side .cp-rsg small{display:none}.cp-side .cp-rsg .seg span{padding:2px 8px;font-size:12px}
+.cp-side .cp-rb{margin:0}.cp-side .cp-rb.sl{padding:5px 9px;gap:7px}.cp-side .cp-rb.sl b.m{font-size:16px;min-width:38px}.cp-side .cp-rb .r{font-size:10.5px}
+.cp-hlk{margin-top:auto;font-size:12px;font-weight:800;color:#0f766e;cursor:pointer}
+.cp-hero.land{flex-direction:column}.cp-hero.land .cp-hp{flex:none;min-height:0;max-height:230px;height:auto}.cp-hero.land .cp-hp img:not(.bgi){height:auto;max-height:230px}
+.cp-dots{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#0f766e;font-weight:800}.cp-dots i{width:9px;height:9px;border-radius:50%;border:1.6px solid #0d9488;background:#fff;display:inline-block}.cp-dots i.d{background:#0d9488}.cp-dots span{margin-left:3px}
+.cp-sets{flex:none;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;background:#f1f5f9;color:#475569;margin-left:6px;white-space:nowrap;align-self:center}
+.cp-sets.ok{background:#ccfbf1;color:#0f766e}.cp-sets.wait{background:#fef3c7;color:#92400e}
+.cp-back{display:flex;align-items:center;gap:8px;background:#fffbeb;border:1px solid #f0c75e;color:#92400e;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:12.5px;font-weight:700}
+.cp-back span{margin-left:auto;background:#fff;border:1px solid #f0c75e;border-radius:99px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.cp-sw{display:flex;align-items:center;gap:10px;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:7px;cursor:pointer;font-size:14px}.cp-sw:active{background:#f0fdfa}
+.cp-sw b{flex:1;min-width:0}.cp-sw small{color:#64748b;font-size:12px;white-space:nowrap}.cp-sw-n{width:24px;height:24px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.cp-sw.ghost{border-style:dashed;color:#64748b;justify-content:center}.cp-sw.ghost.red{color:#b91c1c;border-color:#fecaca}
+`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
