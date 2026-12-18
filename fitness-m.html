@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1154</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1155</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2171,15 +2171,17 @@ function cdDel(id){if(!confirm('刪掉這筆有氧？'))return;walkDel(id);rende
 
 // ══ v1152（2026/12/17）每個動作自己選組間休息（R1）：目標那行底下「組間休息 90 秒｜2 分」，點一下就換、會記住
 //    存在 cpD().restBy[動作 id]（跟著同步；換課表版本不會洗掉）；選回教練建議的那個＝跟教練規則走；正在倒數的也馬上照新秒數算 ══
+// v1155：多一個「2分50」（教練要大重量動作休久一點）；秒數顯示：90 秒、2 分、2分50
+function cpRestTt(v){return v<120&&v%60?`${v} 秒`:v%60?`${Math.floor(v/60)}分${String(v%60).padStart(2,'0')}`:`${v/60} 分`;}
 function cpRestDef(s,id){try{const RR=cpRestRule(s),P=cpItemFor(s,id);const isBig=P&&P.big!=null?!!P.big:cpRestSec(id)===120;return isBig?RR.big:RR.small;}catch(e){return 90;}}
 function cpRestMine(id){const m=(cpD().restBy||{})[id];return +m||0;}
-(function(){const o=cpRestLock;cpRestLock=function(){const L=o.apply(this,arguments);try{if(L&&OPEN){const v=cpRestMine(OPEN);if(v&&v!==L.need){L.need=v;L.left=Math.max(0,v-L.el);L.lbl=`你設定・休息 ${v%60?v+' 秒':v/60+' 分'}`;}}}catch(e){}return L;};})();
+(function(){const o=cpRestLock;cpRestLock=function(){const L=o.apply(this,arguments);try{if(L&&OPEN){const v=cpRestMine(OPEN);if(v&&v!==L.need){L.need=v;L.left=Math.max(0,v-L.el);L.lbl=`你設定・休息 ${cpRestTt(v)}`;}}}catch(e){}return L;};})();
 function cpRestSet(id,v){const s=sess(CUR),D=cpD(),def=cpRestDef(s,id);D.restBy=D.restBy||{};if(v===def)delete D.restBy[id];else D.restBy[id]=v;cpSave();
   document.querySelectorAll('.cp-rsg .seg span').forEach(x=>x.classList.toggle('on',+x.dataset.v===v));try{cpRestPaint();}catch(e){}
-  toast(`⏱ ${(db.ex[id]||{}).n||'這個動作'}：組間休息 ${v%60?v+' 秒':v/60+' 分'}${v===def?'（教練建議）':''}`);}
+  toast(`⏱ ${(db.ex[id]||{}).n||'這個動作'}：組間休息 ${cpRestTt(v)}${v===def?'（教練建議）':''}`);}
 function cpRestSeg(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||s.prog.free||s.end)return;const cd=document.querySelector('.cp-n.cur .cp-cd');if(!cd||cd.querySelector('.cp-rsg'))return;
   const d=cpDay(s),ci=cpCurIdx(s),it=d&&d.items[ci];if(!it||it.cardio)return;const id=cpExOf(s,ci,it);if(!id)return;
-  const def=cpRestDef(s,id),cur=cpRestMine(id)||def,O=[...new Set([90,120,def])].sort((a,b)=>a-b),tt=v=>v%60?`${v} 秒`:`${v/60} 分`;
+  const def=cpRestDef(s,id),cur=cpRestMine(id)||def,O=[...new Set([90,120,170,def])].sort((a,b)=>a-b),tt=cpRestTt;
   const h=`<div class="cp-rsg" onclick="event.stopPropagation()">組間休息 <span class="seg">${O.map(v=>`<span data-v="${v}" class="${v===cur?'on':''}" onclick="cpRestSet('${id}',${v})">${tt(v)}</span>`).join('')}</span><small>教練建議 ${tt(def)}</small></div>`;
   const tg=cd.querySelector('.cp-tg');if(tg)tg.insertAdjacentHTML('afterend',h);else{const ed=cd.querySelector('.ed');if(ed)ed.insertAdjacentHTML('beforebegin',h);}}catch(e){console.warn('cp rest seg',e);}}
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);cpRestSeg();return r;};})();
@@ -2187,6 +2189,7 @@ function cpRestSeg(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||
 .cp-rsg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#64748b;margin:4px 0 2px}.cp-rsg small{font-size:11.5px;color:#94a3b8}
 .cp-rsg .seg{display:inline-flex;border:1.5px solid #99f6e4;border-radius:99px;overflow:hidden}.cp-rsg .seg span{padding:4px 12px;color:#0f766e;font-weight:800;cursor:pointer;font-size:13px}
 .cp-rsg .seg span.on{background:#0d9488;color:#fff}
+.cp-rsg{flex-wrap:wrap;row-gap:3px;white-space:nowrap}.cp-rsg .seg{flex:none}.cp-rsg .seg span{white-space:nowrap;padding:4px 10px}.cp-rsg small{white-space:nowrap}
 `;document.head.appendChild(st);})();
 
 // ══ v1153（2026/12/17）給教練：照教練課表練的那天，動作照實際練的順序列（1. 2. 3.…），不再按部位分【胸】【背】
