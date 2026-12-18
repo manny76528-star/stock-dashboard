@@ -1,7 +1,9 @@
 name: Dividend Announcements
 
-# 每天早上 8:20（台灣時間）抓證交所／櫃買中心公開的配息公告，寫成 div_ann.json
-# 只有公開的市場資料（代號、除息日、入帳日、每股金額），沒有任何個人持股或金額
+# 每天早上 8:20（台灣時間）抓證交所／櫃買中心的公開資料：
+#   div_ann.json：配息公告（代號、除息日、入帳日、每股金額）
+#   px_hist.json：最近 12 個交易日每一檔的成交均價（給家族帳戶定期定額自動記帳用）
+# 都是公開的市場資料，沒有任何個人持股或金額
 on:
   schedule:
     - cron: '20 0 * * *'
@@ -17,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch dividend announcements
+        continue-on-error: true
         run: |
           python3 - << 'EOF'
           import urllib.request, json, datetime, re, sys
@@ -127,12 +130,105 @@ jobs:
               main()
           EOF
 
-      - name: Commit div_ann.json
+      - name: Fetch daily average prices
+        continue-on-error: true
+        run: |
+          python3 - << 'EOF'
+          import urllib.request, json, datetime, re
+
+          def get(url, timeout=60):
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return json.loads(r.read().decode('utf-8-sig'))
+
+          def day(v):
+              d = re.sub(r'\D', '', str(v or ''))
+              if len(d) == 7: y, m, dd = int(d[:3]) + 1911, int(d[3:5]), int(d[5:7])
+              elif len(d) == 8: y, m, dd = int(d[:4]), int(d[4:6]), int(d[6:8])
+              else: return None
+              try: return datetime.date(y, m, dd).isoformat()
+              except ValueError: return None
+
+          def f(v):
+              try:
+                  x = float(str(v).replace(',', '').strip())
+                  return x if x > 0 else None
+              except (ValueError, TypeError):
+                  return None
+
+          def avg_px(vol, val, close):
+              v, a, c = f(vol), f(val), f(close)
+              if v and a: return round(a / v, 2)   # 當天成交均價 = 成交金額 ÷ 成交股數
+              return round(c, 2) if c else None
+
+          def parse_twse(j):
+              # rwd 版：{"date":"20261218","fields":[證券代號,證券名稱,成交股數,成交金額,開盤價,最高價,最低價,收盤價,...],"data":[[...]]}
+              out, dt = {}, None
+              if isinstance(j, dict):
+                  dt = day(j.get('date'))
+                  fl = j.get('fields') or []
+                  ix = {k: i for i, k in enumerate(fl)}
+                  iC, iV, iA, iP = ix.get('證券代號', 0), ix.get('成交股數', 2), ix.get('成交金額', 3), ix.get('收盤價', 7)
+                  for r in j.get('data') or []:
+                      p = avg_px(r[iV], r[iA], r[iP]) if len(r) > max(iV, iA, iP) else None
+                      if p: out[str(r[iC]).strip()] = p
+              elif isinstance(j, list):  # openapi 版：[{Date,Code,TradeVolume,TradeValue,ClosingPrice}]
+                  for r in j:
+                      dt = dt or day(r.get('Date'))
+                      p = avg_px(r.get('TradeVolume'), r.get('TradeValue'), r.get('ClosingPrice'))
+                      if p: out[str(r.get('Code', '')).strip()] = p
+              return dt, out
+
+          def parse_tpex(j):
+              out, dt = {}, None
+              for r in j or []:
+                  dt = dt or day(r.get('Date'))
+                  p = avg_px(r.get('TradingShares'), r.get('TransactionAmount'), r.get('Close'))
+                  if p: out[str(r.get('SecuritiesCompanyCode', '')).strip()] = p
+              return dt, out
+
+          def merge(old, adds, keep=12):
+              days = dict((old or {}).get('days') or {})
+              for dt, px in adds:
+                  if dt and px:
+                      days.setdefault(dt, {}).update(px)
+              ks = sorted(days)[-keep:]
+              return {'updated': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'note': '每天成交均價（成交金額÷成交股數）', 'days': {k: days[k] for k in ks}}
+
+          def main():
+              adds = []
+              for name, url, fn in [
+                  ('上市', 'https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json', parse_twse),
+                  ('上市(openapi)', 'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', parse_twse),
+                  ('上櫃', 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes', parse_tpex)]:
+                  if name == '上市(openapi)' and any(a[2] == '上市' for a in adds):
+                      continue
+                  try:
+                      dt, px = fn(get(url))
+                      print(name, dt, len(px))
+                      if dt and px: adds.append((dt, px, name.split('(')[0]))
+                      elif px: print(name, '抓到資料但沒有日期，略過')
+                  except Exception as e:
+                      print(name, '失敗', e)
+              if not adds:
+                  print('都沒抓到，保留舊檔'); return
+              old = {}
+              try: old = json.load(open('px_hist.json', encoding='utf-8'))
+              except Exception: pass
+              j = merge(old, [(a[0], a[1]) for a in adds])
+              json.dump(j, open('px_hist.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+              print('寫出 px_hist.json', list(j['days'].keys()))
+
+          if __name__ == '__main__':
+              main()
+          EOF
+
+      - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add div_ann.json 2>/dev/null || true
+          for f in div_ann.json px_hist.json; do [ -f "$f" ] && git add "$f"; done
           git diff --staged --quiet && exit 0
-          git commit -m "div_ann: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git commit -m "div_ann/px_hist: $(date -u +'%Y-%m-%d %H:%M') UTC"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1
