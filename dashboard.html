@@ -22355,7 +22355,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v94';
+const DASH_VER='v95';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24932,6 +24932,7 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:hidden;filter:none}
 #v94-buy.off{background:#f8fafc;color:#64748b;font-size:12px;padding:6px 12px}#v94-buy.off a{color:#16a34a;font-weight:800;cursor:pointer;text-decoration:underline}
 @media(max-width:560px){#v94{padding:0;align-items:flex-end}.v94-box{border-radius:14px 14px 0 0;max-height:92vh}.v94-t{font-size:12px}.v94-t td,.v94-t th{padding:6px 5px}.v94-t td:first-child small{display:none}.v94-k b{font-size:15px}}
 .v94-badge.in{position:static;display:inline-block;margin-left:8px;vertical-align:3px;box-shadow:none;font-size:10.5px;padding:2px 8px}
+.v95-px{margin-left:-2px}.f2chip.v95-chip{cursor:pointer;margin-right:6px}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25253,6 +25254,30 @@ document.addEventListener('click',e=>{if(_v94Buy&&e.target.closest&&e.target.clo
 // 存檔後重算
 ['saveQuickBuy','saveFamilyBuy','saveFamilyDiv'].forEach(fn=>{const _o=window[fn];if(typeof _o!=='function')return;window[fn]=function(){const r=_o.apply(this,arguments);try{_famKidCache=null;v94Refresh();}catch(e){}return r;};});
 setTimeout(v94Load,1500);
+
+// ══ v95（2026/12/18）家族帳戶三個修正
+// ① 背景重畫（雲端同步、補拍快照、更新股價會跑 render()）會把成員總表叫出來，疊在正在看的存摺上 → 有選成員時就藏回去
+(function(){const _r=renderFamilyMemberCards;renderFamilyMemberCards=function(){const r=_r.apply(this,arguments);try{
+  const m=curFamilyMember(),c=document.getElementById('family-content'),w=document.getElementById('family-cards-grid');
+  if(m&&w&&(document.getElementById('fam2')||(c&&c.style.display!=='none')))w.style.display='none';}catch(e){console.warn('v95 cards',e);}return r;};})();
+// ② 存摺頁按「錢從哪裡來」的分類 → 右邊存摺只列那個來源的買入
+// ③ 存摺每一筆買入／賣出補上當時的成交價（@ $58.2）
+function _v95Rows(member){const acc=getFamilyAccount(member),logs=(acc.log||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return{acc,L:logs.filter(l=>(!_fam2Code||l.code===_fam2Code)&&(!_fam2Y||(l.date||'').startsWith(_fam2Y)))};}
+function v95Ledger(){const box=document.getElementById('fam2');if(!box)return;const member=curFamilyMember();if(!member)return;
+  const rows=[...box.querySelectorAll('.f2led .f2l')],{acc,L}=_v95Rows(member);if(rows.length!==L.length)return;
+  const F=typeof _famSrcFilter!=='undefined'?_famSrcFilter:'';let shown=0;
+  rows.forEach((r,i)=>{const l=L[i];
+    if((l.type==='buy'||l.type==='sell')&&+l.price>0&&!r.querySelector('.v95-px')){const sh=[...r.querySelectorAll('.f2mu')].find(x=>/股$/.test(x.textContent.trim()));
+      const px=`<span class="f2mu v95-px">@ $${(+l.price).toLocaleString(undefined,{maximumFractionDigits:2})}</span>`;if(sh)sh.insertAdjacentHTML('afterend',px);else r.querySelector('b')?.insertAdjacentHTML('afterend',px);}
+    const ok=!F||(l.type==='buy'&&famSrcOfLog(acc,l)===F);r.style.display=ok?'':'none';if(ok)shown++;});
+  const led=box.querySelector('.f2led');led.querySelector('.v95-empty')?.remove();
+  const h=led.querySelector('.f2h');h?.querySelector('.v95-chip')?.remove();
+  if(F&&FAM_SRC[F]){const S=FAM_SRC[F];h?.querySelector('select')?.insertAdjacentHTML('beforebegin',`<span class="f2chip v95-chip" style="background:${S.bg};color:${S.fg}" onclick="famSrcFilterSet('${F}')">${S.e} ${_ae(S.n)} ✕</span>`);
+    if(!shown)led.querySelector('.f2list')?.insertAdjacentHTML('afterbegin','<div class="f2e v95-empty">這個來源在目前條件下沒有紀錄</div>');}}
+(function(){const _p=fam2Paint;fam2Paint=function(){const r=_p.apply(this,arguments);try{v95Ledger();}catch(e){console.warn('v95 ledger',e);}return r;};})();
+// 換成員時清掉來源篩選
+(function(){const _g=fam2Go;fam2Go=function(){try{_famSrcFilter='';}catch(e){}return _g.apply(this,arguments);};})();
 
 </script>
 </body>
