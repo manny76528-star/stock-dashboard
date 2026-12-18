@@ -2,7 +2,7 @@ name: Dividend Announcements
 
 # 每天早上 8:20（台灣時間）抓證交所／櫃買中心的公開資料：
 #   div_ann.json：配息公告（代號、除息日、入帳日、每股金額）
-#   px_hist.json：最近 12 個交易日每一檔的成交均價（給家族帳戶定期定額自動記帳用）
+#   px_hist.json：最近 25 個交易日（約 1 個月）每一檔的成交均價（給家族帳戶定期定額自動記帳用）
 # 都是公開的市場資料，沒有任何個人持股或金額
 on:
   schedule:
@@ -187,7 +187,7 @@ jobs:
                   if p: out[str(r.get('SecuritiesCompanyCode', '')).strip()] = p
               return dt, out
 
-          def merge(old, adds, keep=12):
+          def merge(old, adds, keep=25):
               days = dict((old or {}).get('days') or {})
               for dt, px in adds:
                   if dt and px:
