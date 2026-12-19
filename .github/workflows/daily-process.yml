@@ -306,9 +306,10 @@ jobs:
                 return cBank === deductBankName || cBank.includes(deductBankName) || deductBankName.includes(cBank);
               });
               if (acc) {
-                acc.cash = (acc.cash || 0) - Math.round(l.monthly || 0);
+                const amt = Math.round((l.payByYm && l.payByYm[ym]) || l.monthly || 0); // v106：有還款表（寬限期／利率分段）就照那個月的金額
+                acc.cash = (acc.cash || 0) - amt;
                 db._loanDeducted[key] = true;
-                msgs.push(`🏦 信貸扣款 ${l.bank} -$${Math.round(l.monthly || 0).toLocaleString()}`);
+                msgs.push(`🏦 信貸扣款 ${l.bank} -$${amt.toLocaleString()}`);
                 changed = true;
               } else {
                 console.warn(`找不到扣款帳戶: ${l.deductBank} (${l.bank})`);
