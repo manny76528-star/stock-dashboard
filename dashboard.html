@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v106';
+const DASH_VER='v107';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25096,6 +25096,15 @@ body.privacy #fam2 .v106-pv{display:none}
 .v106-pill b{font-family:'JetBrains Mono',monospace;font-size:11.5px}
 .v106-pill.on{border-color:var(--c)}
 .v106-k b .privacy-mask{font-size:inherit;font-weight:inherit}
+/* v107 持股表最後的專戶列（H3） */
+.v107-h{padding:9px 14px;background:#f8fafc;border-top:1px solid #f1f5f9;color:#475569;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}
+.v107-h span{font-weight:400;color:#94a3b8}
+.v107-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 10px;padding:9px 12px;border:1px dashed #5eead4;background:#f0fdfa;border-radius:10px;font-size:12.5px;color:#0f172a;cursor:pointer}
+.v107-r:last-child{margin-bottom:10px}
+.v107-t{font-size:11px;font-weight:700;background:#ccfbf1;color:#0f766e;border-radius:5px;padding:1px 7px}
+.v107-m{color:#64748b}.v107-m b{font-family:'JetBrains Mono',monospace;color:#0f172a}
+.v107-go{margin-left:auto;color:#0f766e;font-weight:700}
+body.privacy .v107-pv{display:none}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25921,6 +25930,18 @@ function _v106Base(){let tC=0,tM=0;(db.investments||[]).forEach(inv=>{const c=ca
   const S=k=>FAM_SRC[k]||{e:'✍️',n:'其他',c:'#94a3b8',bg:'#f1f5f9',fg:'#475569'},ks=Object.keys(g).sort((a,b)=>g[b].a-g[a].a);
   const pills=ks.map(k=>{const s=S(k),p=tot?Math.round(g[k].a/tot*100):0;return`<span class="v106-pill${_famSrcFilter===k?' on':''}" style="background:${s.bg};color:${s.fg};--c:${s.c}" title="${g[k].n} 筆" onclick="v96Pick('${k}')">${s.e} ${_ae(s.n)} <b>${p}%</b></span>`;}).join('');
   return h.slice(0,i)+`<div class="v106-pills">${pills}</div>`+h.slice(j);}catch(e){console.warn('v106 pills',e);return h;}};})();
+
+// ── v107：股票「我的持股」表格最後加一行「▸ 🌱 專戶 N 個（不算在上面合計）」（H3），點開是每個專戶一條，點了跳到專戶 ──
+function v107Toggle(){try{localStorage.setItem('v107_open',localStorage.getItem('v107_open')==='1'?'0':'1');}catch(e){}v107Row();}
+function v107Go(i){const x=v106Sp()[i];if(!x)return;try{dbShowPage('family');}catch(e){}setTimeout(()=>{try{fam2Go(x.m);}catch(e){}},50);}
+function v107Row(){const body=document.getElementById('invest-l1-body');if(!body)return;body.querySelectorAll('.v107').forEach(e=>e.remove());const S=v106Sp();if(!S.length)return;
+  const row=body.querySelector('div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]');const box=row?row.parentElement:[...body.querySelectorAll('div')].find(d=>(d.getAttribute('style')||'').includes('border-radius:12px;overflow:hidden;margin-bottom:12px'));if(!box)return;
+  let open=false;try{open=localStorage.getItem('v107_open')==='1';}catch(e){}
+  let h=`<div class="v107 v107-h" onclick="v107Toggle()">${open?'▾':'▸'} 🌱 專戶 ${S.length} 個<span>（不算在上面合計）</span></div>`;
+  if(open)h+=S.map((x,i)=>{const D=v106GrowData(x.m),hs=(x.acc.holdings||[]).map(hh=>({c:hh.code,s:calcFamilyHolding(hh).shares})).filter(z=>z.s>0),up=D.gain>=0;
+    return`<div class="v107 v107-r" onclick="v107Go(${i})"><b>${_ae(x.m)}</b><span class="v107-t">信貸專戶</span><span class="v107-m">${hs.map(z=>`${_ae(z.c)} ${z.s.toLocaleString()} 股`).join('、')||'還沒買'}<span class="v107-pv">・市值 <b>$${Math.round(D.mkt).toLocaleString()}</b></span>・長了 <b style="color:${up?'#dc2626':'#16a34a'}">${up?'+':''}${D.pct.toFixed(1)}%</b></span><span class="v107-go">看專戶 ›</span></div>`;}).join('');
+  box.insertAdjacentHTML('beforeend',h);}
+(function(){const _o=_renderInvestL1Body;_renderInvestL1Body=function(){const r=_o.apply(this,arguments);try{v107Row();}catch(e){console.warn('v107',e);}return r;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
