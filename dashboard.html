@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v105';
+const DASH_VER='v106';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25022,6 +25022,80 @@ body.privacy #fam2 .privacy-mask:has(canvas)::after,body.privacy #family-content
 #v104-e{min-height:18px;font-size:12.5px;color:#b91c1c;margin-top:5px}
 .v104-bt{display:flex;gap:8px;margin-top:6px}.v104-bt button{flex:1;border:1px solid #e2e8f0;background:#fff;border-radius:10px;padding:9px;font-weight:800;font-size:14px;cursor:pointer}.v104-bt .p{background:#2563eb;border-color:#2563eb;color:#fff}
 #v104-pw::placeholder{letter-spacing:0}
+/* v106 信貸還款方式 */
+#v106-plan{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:4px 0 10px;background:#fff;font-size:12.5px;color:#0f172a}
+#v106-plan .v106-h{font-weight:800;font-size:13px;margin-bottom:6px}
+#v106-plan .v106-r{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+#v106-plan .k{font-weight:700;color:#334155;min-width:92px}
+.v106-sub{font-size:11.5px;color:#64748b}
+.v106-seg{display:inline-flex;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}
+.v106-seg button{border:0;background:#fff;padding:5px 11px;font-size:12px;cursor:pointer;color:#334155;font-family:inherit}
+.v106-seg button+button{border-left:1px solid #e2e8f0}
+.v106-seg button.on{background:#0d9488;color:#fff;font-weight:700}
+.v106-t{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}
+.v106-t th,.v106-t td{padding:5px 6px;border-bottom:1px solid #f1f5f9;text-align:left}
+.v106-t th{color:#64748b;font-weight:600}
+.v106-t input{width:64px;border:1px solid #e2e8f0;border-radius:6px;padding:3px 6px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.v106-d{margin-left:6px;color:#dc2626;font-weight:700;font-size:11.5px}
+.v106-del{cursor:pointer;color:#94a3b8}
+.v106-add{margin-top:6px;border:1px dashed #94a3b8;background:#fff;border-radius:7px;padding:4px 10px;font-size:12px;color:#475569;cursor:pointer;font-family:inherit}
+.v106-sch{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.v106-sch div{background:#f8fafc;border-radius:9px;padding:7px 9px;font-size:12px}
+.v106-sch span{display:block;font-size:11px;color:#64748b}
+.v106-sch b{font-family:'JetBrains Mono',monospace;font-size:15px}
+/* v106 專戶：列表、設定視窗 */
+.v96-type.sp{border-color:#99f6e4;background:#f0fdfa;color:#0f766e}
+.v106-ed{cursor:pointer;margin-left:6px;font-size:13px;opacity:.75;vertical-align:1px}
+.v106-ed:hover{opacity:1}
+.v106-new{margin-right:6px;background:#f0fdfa!important;color:#0f766e!important}
+#v106m{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:9200;display:none;align-items:center;justify-content:center;padding:16px}
+.v106-box{background:#fff;border-radius:14px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:16px 18px;font-size:13px;color:#0f172a;box-shadow:0 16px 40px rgba(15,23,42,.25)}
+.v106-mt{font-size:15px;font-weight:800;margin-bottom:10px}
+.v106-f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;flex:1;min-width:0}
+.v106-f label{font-size:11.5px;color:#64748b;font-weight:600}
+.v106-f input,.v106-f select{border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;background:#f8fafc;width:100%;box-sizing:border-box}
+.v106-f2{display:flex;gap:10px}
+.v106-ck{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;margin:2px 0 10px;cursor:pointer}
+.v106-bt{display:flex;gap:8px;margin-top:12px}
+.v106-bt button{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.v106-bt .p{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:700}
+.v106-bt .x{color:#b91c1c;border-color:#fecaca}
+#v106-hint{color:#b45309}
+/* v106 成長紀錄卡 */
+#v106-grow{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;margin:14px 0;font-size:12.5px;color:#0f172a}
+.v106-gh{display:flex;align-items:center;gap:2px}
+.v106-gh b{font-size:14px}
+.v106-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.v106-k div{background:#f8fafc;border-radius:10px;padding:8px 10px;min-width:0}
+.v106-k span{display:block;font-size:11px;color:#64748b}
+.v106-k b{font-family:'JetBrains Mono',monospace;font-size:17px}
+.v106-svg{display:block;margin-top:4px}
+body.privacy .v106-ln{display:none}
+body.privacy #fam2 .v106-pv{display:none}
+.v106-lg{display:flex;gap:14px;font-size:11.5px;margin-top:2px;flex-wrap:wrap}
+.v106-lg i{display:inline-block;width:14px;vertical-align:3px;margin-right:4px}
+.v106-lg i.a{height:3px;background:#0d9488}
+.v106-lg i.b{height:0;border-top:2px dashed #94a3b8}
+.v106-lg .mu,.v106-pg .mu{color:#64748b}
+.v106-pg{margin-top:10px}
+.v106-pg .r{display:flex;gap:8px;font-size:12px;margin-bottom:4px;flex-wrap:wrap}
+.v106-pg .r .mu{margin-left:auto}
+.v106-pg .bar{height:9px;background:#f1f5f9;border-radius:5px;overflow:hidden}
+.v106-pg .bar i{display:block;height:100%;background:#0d9488;border-radius:5px}
+.v106-tg{cursor:pointer;color:#0f766e;font-weight:700;margin-top:10px;padding-top:9px;border-top:1px solid #f1f5f9;user-select:none}
+.v106-dy{margin-top:6px}
+.v106-dy .ms{display:flex;gap:10px;padding:6px 0 6px 12px;border-left:2px solid #99f6e4;margin-left:6px;position:relative;flex-wrap:wrap}
+.v106-dy .ms::before{content:'';position:absolute;left:-6px;top:10px;width:10px;height:10px;border-radius:50%;background:#0d9488}
+.v106-dy .ms.fu::before{background:#fff;border:2px solid #cbd5e1;width:8px;height:8px}
+.v106-dy .ms.fu{color:#64748b}
+.v106-dy .d{font-family:'JetBrains Mono',monospace;color:#64748b;flex:none}
+@media(max-width:600px){.v106-k b{font-size:14px}.v106-f2{flex-direction:column;gap:0}}
+/* v106 錢從哪裡來：膠囊 */
+.v106-pills{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px}
+.v106-pill{display:inline-flex;align-items:center;gap:3px;border-radius:14px;padding:3px 9px;font-size:12px;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.v106-pill b{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.v106-pill.on{border-color:var(--c)}
+.v106-k b .privacy-mask{font-size:inherit;font-weight:inherit}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25591,6 +25665,262 @@ function v104Ok(){const v=document.getElementById('v104-pw')?.value||'';if(v!==F
 (function(){const _q=qrCopyPrompt;qrCopyPrompt=function(){const a=arguments,t=this;v104Guard('季報',()=>_q.apply(t,a));};})();
 (function(){const _a=advCopy;advCopy=function(txt,label){if(label==='關於我'){const t=this;return v104Guard('關於我',()=>_a.call(t,txt,label));}return _a.apply(this,arguments);};})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v104g')?.classList.contains('open'))v104Close();});
+
+// ══════════════════════════════════════════════════════════════
+// v106（2026/12/19）
+//   1. 信貸：可設「前幾期只繳息」（寬限期）＋「利率從第幾期起調整」（可加好幾段）
+//      → 每期月付照還款表算；月付、剩餘本金、還清日、現金跑道、交易明細、信貸走勢都照表
+//   2. 家族帳戶「信貸專戶」：可隨時改名、市值算進淨資產、💳 信貸撥款來源（撥款入帳／買入自動扣現金）
+//   3. 專戶頁「成長紀錄」卡：數字＋成長曲線＋還款進度，下面「成長日記」可展開
+//   4. 「💧 錢從哪裡來」改膠囊標籤（S3）
+// ══════════════════════════════════════════════════════════════
+
+// ── 1. 還款表 ──
+function _v106Dim(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
+function _v106PDate(l,k){const s=String(l.start);const y0=+s.slice(0,4),m0=+s.slice(5,7),d0=+s.slice(8,10);const dd=parseInt(l.deductDay)||d0;
+  let m=m0+k;const y=y0+Math.floor((m-1)/12);m=((m-1)%12)+1;return`${y}-${String(m).padStart(2,'0')}-${String(Math.min(dd,_v106Dim(y,m))).padStart(2,'0')}`;}
+function v106MkPlan(P,n,rate){return{n:+n,grace:Math.max(0,Math.min(+n-1,+P.grace||0)),rates:[{from:1,rate:+rate},...(P.rates||[]).filter(x=>+x.from>=2&&isFinite(+x.rate)&&String(x.rate)!=='').map(x=>({from:Math.round(+x.from),rate:+x.rate}))].sort((a,b)=>a.from-b.from)};}
+const _v106C=new Map();
+function v106Sched(l){if(!l||!l.plan||!(+l.amount>0)||!l.start)return null;const P=l.plan;const key=JSON.stringify([l.amount,l.start,l.deductDay,P]);if(_v106C.has(key))return _v106C.get(key);
+  const n=Math.max(1,+P.n||0),g=Math.min(n-1,Math.max(0,+P.grace||0));const R=(P.rates||[]).filter(x=>x&&+x.from>=1&&isFinite(+x.rate)).map(x=>({from:+x.from,rate:+x.rate})).sort((a,b)=>a.from-b.from);
+  const rateAt=k=>{let r=R.length?R[0].rate:0;R.forEach(x=>{if(x.from<=k)r=x.rate;});return r;};
+  let bal=+l.amount,pmt=null,cr=null;const rows=[];
+  for(let k=1;k<=n;k++){const rt=rateAt(k),r=rt/1200,it=bal*r;let pay,prin;
+    if(k<=g){pay=it;prin=0;}
+    else{if(pmt==null||rt!==cr){const left=n-k+1;pmt=r>0?bal*r/(1-Math.pow(1+r,-left)):bal/left;cr=rt;}pay=pmt;prin=pay-it;if(k===n){prin=bal;pay=bal+it;}}
+    bal=Math.max(0,bal-prin);rows.push({k,date:_v106PDate(l,k),rate:rt,pay:Math.round(pay),int:it,prin,bal});}
+  const o={n,g,rows,rateAt,totInt:rows.reduce((s,x)=>s+x.int,0)};if(_v106C.size>200)_v106C.clear();_v106C.set(key,o);return o;}
+function v106Paid(l){const S=v106Sched(l);if(!S)return 0;const T=_twToday();return S.rows.filter(r=>r.date<=T).length;}
+function v106Remain(l){const S=v106Sched(l);if(!S)return 0;const p=v106Paid(l);return p?Math.round(S.rows[p-1].bal):Math.round(+l.amount);}
+function v106PayYm(l,y,m){const S=v106Sched(l);if(!S)return null;const ym=`${y}-${String(m).padStart(2,'0')}`;const r=S.rows.find(x=>x.date.slice(0,7)===ym);return r?r.pay:null;}
+// 把「這一期」的月付、利率寫回信貸（其他畫面、自動扣款、雲端排程都讀 monthly／payByYm）
+function v106Sync(){let ch=false;const T=_twToday();(db.loans||[]).forEach(l=>{const S=v106Sched(l);if(!S)return;
+  const nx=S.rows.find(r=>r.date>=T)||S.rows[S.rows.length-1];const map={};S.rows.forEach(r=>map[r.date.slice(0,7)]=r.pay);const due=S.rows[S.rows.length-1].date;
+  if(l.monthly!==nx.pay){l.monthly=nx.pay;ch=true;}if(l.rate!==nx.rate){l.rate=nx.rate;ch=true;}
+  if(JSON.stringify(l.payByYm||{})!==JSON.stringify(map)){l.payByYm=map;ch=true;}if(l.due!==due){l.due=due;ch=true;}});return ch;}
+(function(){const o=calcLoanRemain;calcLoanRemain=function(l){try{if(l&&l.plan&&v106Sched(l))return v106Remain(l);}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=_cfLoanEnd;_cfLoanEnd=function(l){try{const S=l&&l.plan&&v106Sched(l);if(S){const B=v106Remain(l);if(!(B>0))return null;return{ym:S.rows[S.n-1].date.slice(0,7).replace('-','/'),n:S.n-v106Paid(l),B};}}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=_b6LoanBalAt;_b6LoanBalAt=function(l,ymIdx){try{const S=l&&l.plan&&v106Sched(l);if(S){const ymOf=s=>{const[y,m]=s.slice(0,7).split('-').map(Number);return y*12+m;};
+  const s0=ymOf(l.start);if(ymIdx<s0)return 0;if(l.clearedDate&&ymIdx>=ymOf(l.clearedDate))return 0;const k=ymIdx-s0;if(k<=0)return Math.round(+l.amount);return Math.round(S.rows[Math.min(k,S.n)-1].bal);}}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=v19Card;v19Card=function(l){try{const S=l&&l.plan&&v106Sched(l);if(S){const st=String(l.start);
+  return{name:l.bank||'信貸',paid:v106Paid(l),tot:S.n,sy:+st.slice(0,4),sm:+st.slice(5,7),dd:parseInt(l.deductDay)||+st.slice(8,10),mo:l.monthly,rate:l.rate||0,bal:S.rows.map(r=>Math.round(r.bal))};}}catch(e){}return o.apply(this,arguments);};})();
+// 信貸餘額走勢：有還款表的那幾筆照表畫，其他照舊
+(function(){const o=_b6DebtData;_b6DebtData=function(){let P=[];try{P=_b6ActiveLoans().filter(l=>l.plan&&v106Sched(l));}catch(e){}if(!P.length)return o.apply(this,arguments);
+  const keep=db.loans;let D;db.loans=keep.filter(l=>!P.includes(l));try{D=o.apply(this,arguments);}finally{db.loans=keep;}
+  try{const ymOf=s=>{const[y,m]=s.slice(0,7).split('-').map(Number);return y*12+m;};const lab=i=>{const y=Math.floor((i-1)/12),m=((i-1)%12)+1;return`${y}/${String(m).padStart(2,'0')}`;};
+    const now=D.now,s0=Math.min(D.s0,...P.map(l=>ymOf(l.start))),e1=Math.max(D.s0+D.labels.length-1,...P.map(l=>ymOf(v106Sched(l).rows.at(-1).date))),sh=D.s0-s0;
+    const labels=[],hist=[],fc=[],ev={};Object.entries(D.ev||{}).forEach(([j,a])=>{ev[+j+sh]=a.slice();});
+    for(let k=s0;k<=e1;k++){const i=k-D.s0,inD=i>=0&&i<D.labels.length;labels.push(lab(k));let h=inD?D.hist[i]:(k<=now?0:null),f=inD?D.fc[i]:(k>=now?0:null);
+      P.forEach(l=>{const b=k===now?calcLoanRemain(l):_b6LoanBalAt(l,k);if(k<=now&&h!=null)h+=b;if(k>=now&&f!=null)f+=b;});hist.push(h);fc.push(f);}
+    P.forEach(l=>{const a=ymOf(l.start)-s0,b=ymOf(v106Sched(l).rows.at(-1).date)-s0;(ev[a]=ev[a]||[]).push('📍 '+(l.bank||'信貸')+' 借入 '+_b6w(l.amount||0));(ev[b]=ev[b]||[]).push('✅ '+(l.bank||'信貸')+' 還清');});
+    return{...D,labels,hist,fc,ev,s0,endLab:lab(e1),cur:(D.cur||0)+P.reduce((s,l)=>s+calcLoanRemain(l),0)};}catch(e){console.warn('v106 debt',e);return D;}};})();
+// 現金跑道／交易明細：逐月拿那個月真的要扣的金額（寬限期 195、之後 3,435…）
+let _v106Hk=false;
+function _v106PayHack(fn){return function(){if(_v106Hk)return fn.apply(this,arguments);let P=[];try{P=(db.loans||[]).filter(l=>l.plan&&v106Sched(l));}catch(e){}if(!P.length)return fn.apply(this,arguments);
+  _v106Hk=true;const od=_b6Dim;let last=null;_b6Dim=function(y,m){last=[y,m];return od(y,m);};const ds=P.map(l=>[l,Object.getOwnPropertyDescriptor(l,'monthly')]);
+  P.forEach(l=>{const base=l.monthly;Object.defineProperty(l,'monthly',{configurable:true,enumerable:true,get(){if(last){const L=last;last=null;const v=v106PayYm(l,L[0],L[1]);if(v!=null)return v;}return base;},set(v){}});});
+  try{return fn.apply(this,arguments);}finally{_b6Dim=od;ds.forEach(([l,d])=>{if(d)Object.defineProperty(l,'monthly',d);else delete l.monthly;});_v106Hk=false;}};}
+cashRunway=_v106PayHack(cashRunway);v13Runway=_v106PayHack(v13Runway);if(typeof v87Entries==='function')v87Entries=_v106PayHack(v87Entries);
+
+// ── 信貸視窗：還款方式 ──
+let _v106P=null;
+function _v106Form(){const g=id=>document.getElementById(id);return{amount:+g('l-amt')?.value||0,start:g('l-start')?.value||'',due:g('l-due')?.value||'',deductDay:parseInt(g('l-dday')?.value)||'',rate:+g('l-rate')?.value||0};}
+function _v106N(s,d){if(!s||!d)return 0;return(+d.slice(0,4)-+s.slice(0,4))*12+(+d.slice(5,7)-+s.slice(5,7));}
+function _v106On(){const P=_v106P;return !!(P&&(P.grace>0||P.rates.length));}
+function v106PlanPaint(){let box=document.getElementById('v106-plan');
+  if(!box){const pv=document.getElementById('loan-prev');if(!pv)return;pv.insertAdjacentHTML('beforebegin','<div id="v106-plan"></div>');box=document.getElementById('v106-plan');
+    ['l-dday','l-start','l-due','l-amt','l-rate'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>{if(_v106On())v106PlanPaint();}));}
+  const P=_v106P||(_v106P={grace:0,rates:[]}),F=_v106Form(),n=_v106N(F.start,F.due),cus=![0,3,6].includes(P.grace);
+  let h=`<div class="v106-h">📐 還款方式</div>
+  <div class="v106-r"><span class="k">前幾期只繳息</span><span class="v106-seg">${[[0,'不用'],[3,'3 期'],[6,'6 期']].map(([v,t])=>`<button type="button" class="${P.grace===v?'on':''}" onclick="v106G(${v})">${t}</button>`).join('')}<button type="button" class="${cus?'on':''}" onclick="v106G('c')">${cus?P.grace+' 期':'自訂'}</button></span></div>
+  <div class="v106-r"><span class="k">📈 利率</span><span class="v106-sub">機動利率調整時，從那一期起加一段</span></div>
+  <table class="v106-t"><tr><th>從第幾期</th><th>年利率</th><th></th></tr><tr><td>第 1 期</td><td>${F.rate||'—'}%<span class="v106-sub">（上面的年利率）</span></td><td></td></tr>
+  ${P.rates.map((x,i)=>`<tr><td>第 <input type="number" min="2" value="${x.from}" onchange="v106RS(${i},'from',this.value)"> 期</td><td><input type="number" step="0.001" value="${x.rate}" onchange="v106RS(${i},'rate',this.value)"> %${i===0&&F.rate&&x.rate!==''?`<span class="v106-d">${(x.rate-F.rate>=0?'+':'')+(Math.round((x.rate-F.rate)*1000)/1000)}</span>`:i>0&&x.rate!==''&&P.rates[i-1].rate!==''?`<span class="v106-d">${(x.rate-P.rates[i-1].rate>=0?'+':'')+(Math.round((x.rate-P.rates[i-1].rate)*1000)/1000)}</span>`:''}</td><td><span class="v106-del" onclick="v106RD(${i})">🗑</span></td></tr>`).join('')}</table>
+  <button type="button" class="v106-add" onclick="v106RA()">＋ 新增一段利率</button>`;
+  if(_v106On()){if(F.amount>0&&F.start&&n>0&&F.rate>0){const l={amount:F.amount,start:F.start,deductDay:F.deductDay,plan:v106MkPlan(P,n,F.rate)},S=v106Sched(l),seg=[];
+      S.rows.forEach(r=>{const t=seg[seg.length-1];if(t&&(t.pay===r.pay||(r.k===S.n&&Math.abs(t.pay-r.pay)<=5)))t.b=r.k;else seg.push({a:r.k,b:r.k,pay:r.pay,io:r.k<=S.g});});
+      h+=`<div class="v106-sch">${seg.map(s=>`<div><span>第 ${s.a}${s.b>s.a?'–'+s.b:''} 期${s.io?'・只繳息':''}</span><b>${s.pay.toLocaleString()}</b> /月</div>`).join('')}</div>
+      <div class="v106-sub" style="margin-top:6px">共 ${S.n} 期・總利息約 <b>${Math.round(S.totInt).toLocaleString()}</b>・扣款日用下面選的那天</div>`;
+      const mo=document.getElementById('l-mo');if(mo)mo.value=(S.rows.find(r=>r.date>=_twToday())||S.rows[0]).pay;const pv=document.getElementById('loan-prev');if(pv)pv.style.display='none';}
+    else h+=`<div class="v106-sub" style="margin-top:6px">填好金額、年利率、起始日、到期日，就會算出每一期要繳多少</div>`;}
+  box.innerHTML=h;}
+function _v106Re(){if(_v106On())v106PlanPaint();else{try{calcLoan();}catch(e){}v106PlanPaint();}}
+function v106G(v){if(v==='c'){const x=prompt('前幾期只繳息？（填數字）',_v106P.grace||12);if(x==null)return;v=Math.max(0,parseInt(x)||0);}_v106P.grace=+v;_v106Re();}
+function v106RA(){const P=_v106P,last=P.rates[P.rates.length-1],F=_v106Form();P.rates.push({from:last?last.from+6:13,rate:Math.round(((last?last.rate:F.rate)+0.125)*1000)/1000});_v106Re();}
+function v106RD(i){_v106P.rates.splice(i,1);_v106Re();}
+function v106RS(i,k,v){const x=_v106P.rates[i];if(!x)return;if(k==='from')x.from=Math.max(2,parseInt(v)||2);else x.rate=v===''?'':+v;_v106P.rates.sort((a,b)=>a.from-b.from);_v106Re();}
+(function(){const o=openLoanModal;openLoanModal=function(id){const r=o.apply(this,arguments);try{const l=id?(db.loans||[]).find(x=>x.id===id):null;
+  _v106P=l&&l.plan?{grace:+l.plan.grace||0,rates:(l.plan.rates||[]).filter(x=>x.from>1).map(x=>({...x}))}:{grace:0,rates:[]};
+  if(l&&l.plan&&(l.plan.rates||[])[0]){const e=document.getElementById('l-rate');if(e)e.value=l.plan.rates[0].rate;}v106PlanPaint();}catch(e){console.warn('v106 open',e);}return r;};})();
+(function(){const o=calcLoan;calcLoan=function(){const r=o.apply(this,arguments);try{if(_v106On())v106PlanPaint();}catch(e){}return r;};})();
+(function(){const o=saveLoan;saveLoan=function(){const id=editId,P=_v106P?JSON.parse(JSON.stringify(_v106P)):null,F=_v106Form(),n=_v106N(F.start,F.due),before=new Set((db.loans||[]).map(l=>l.id));
+  const r=o.apply(this,arguments);
+  try{if(document.getElementById('loanModal')?.classList.contains('open'))return r;const l=id?(db.loans||[]).find(x=>x.id===id):(db.loans||[]).find(x=>!before.has(x.id));
+    if(l){if(P&&(P.grace>0||P.rates.length)&&n>0&&F.rate>0)l.plan=v106MkPlan(P,n,F.rate);else{delete l.plan;delete l.payByYm;}v106Sync();save();render();renderAssetsPage();}}catch(e){console.warn('v106 save',e);}return r;};})();
+(function(){const o=runDailyProcess;runDailyProcess=function(){try{const a=v106Sync(),b=v106Cash();if(a||b)save();}catch(e){console.warn('v106 daily',e);}return o.apply(this,arguments);};})();
+setTimeout(()=>{try{const a=v106Sync(),b=v106Cash();if(a||b){save();render();}}catch(e){}},3000);
+
+// ── 2. 家族「信貸專戶」 ──
+FAM_SRC.loan={e:'💳',n:'信貸撥款',c:'#4f46e5',bg:'#e0e7ff',fg:'#4338ca'};FAM_SRC_DEF.loan={...FAM_SRC.loan};try{famSrcApplyNames();}catch(e){}
+function v106Sp(){const f=getFamilyDB();return(f.members||[]).filter(m=>f.accounts[m]&&f.accounts[m].special).map(m=>({m,acc:f.accounts[m],sp:f.accounts[m].special}));}
+function v106IsSp(m){const a=m&&getFamilyDB().accounts[m];return !!(a&&a.special);}
+function v106Loan(sp){if(!sp||!sp.loanId)return null;return(db.loans||[]).find(x=>x.id===sp.loanId)||(db.clearedLoans||[]).find(x=>x.id===sp.loanId)||null;}
+function v106Mkt(acc){return Math.round((acc.holdings||[]).reduce((s,h)=>{const c=calcFamilyHolding(h);return s+(c.mktVal!=null?c.mktVal:(c.cost||0));},0));}
+function v106NetAdd(){try{return v106Sp().filter(x=>x.sp.inNet!==false).reduce((s,x)=>s+v106Mkt(x.acc),0);}catch(e){return 0;}}
+function _v106Js(m){return String(m).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+function _v106Move(a,amt,note){const T=_twToday(),before=_b6Bal(a);a.cash=(a.cash||0)+amt;
+  try{const lb=_v87Lb();if(lb&&lb.id===a.id){_v87Since();(db.lbAdjLogs=db.lbAdjLogs||[]).push({id:uid(),date:T,ts:Date.now(),amt:Math.round(amt),before:Math.round(before),after:Math.round(_b6Bal(a)),note});}}catch(e){}}
+// 撥款入帳＋「💳 信貸撥款」買入自動扣現金（改金額、刪掉都會跟著調）
+function v106Cash(){let ch=false;const T=_twToday(),A=db.cashAccounts||[],msg=[];
+  v106Sp().forEach(({m,acc,sp})=>{const L=v106Loan(sp);
+    if(sp.inAcc&&L&&!sp.inDone&&L.start&&L.start<=T){const a=A.find(x=>x.id===sp.inAcc);if(a){_v106Move(a,+L.amount||0,`💳 ${L.bank||'信貸'} 撥款`);sp.inDone=T;ch=true;msg.push(`💳 ${L.bank||'信貸'} 撥款 +$${Math.round(+L.amount||0).toLocaleString()} → ${a.bank}`);}}
+    sp.cashLog=sp.cashLog||{};const want={};(acc.log||[]).forEach(l=>{if(l.type==='buy'&&famSrcOfLog(acc,l)==='loan')want[l.id]=Math.round(+l.amount||0);});
+    const a=sp.buyAcc&&A.find(x=>x.id===sp.buyAcc);
+    if(a)Object.keys(want).forEach(id=>{const c=sp.cashLog[id];const was=c?c.amt:0;const d=want[id]-was;if(!d)return;const aa=c?A.find(x=>x.id===c.acc)||a:a;
+      _v106Move(aa,-d,`🌱 ${m} 買入`);sp.cashLog[id]={acc:aa.id,amt:want[id]};ch=true;msg.push(`🌱 ${m} 買入 ${d>0?'−':'+'}$${Math.abs(d).toLocaleString()}（${aa.bank}）`);});
+    Object.keys(sp.cashLog).forEach(id=>{if(want[id]!=null)return;const c=sp.cashLog[id],a2=A.find(x=>x.id===c.acc);if(a2&&c.amt){_v106Move(a2,+c.amt,`🌱 ${m} 刪除買入退回`);msg.push(`🌱 ${m} 刪掉一筆買入，退回 $${c.amt.toLocaleString()}`);}delete sp.cashLog[id];ch=true;});});
+  if(msg.length)setTimeout(()=>msg.forEach((t,i)=>setTimeout(()=>toast(t),i*1500)),400);return ch;}
+['saveQuickBuy','saveFamilyBuy','saveFamilySell','delFamilyTxn'].forEach(n=>{if(typeof window[n]!=='function')return;const o=window[n];window[n]=function(){const r=o.apply(this,arguments);try{if(v106Cash()){save();try{renderAssetsPage();}catch(e){}}}catch(e){console.warn('v106 '+n,e);}return r;};});
+// 改名（成員名字就是帳戶的 key，一起搬）
+function v106Rename(old,ev){if(ev)ev.stopPropagation();const nw=prompt('專戶名字（隨時可以改）',old);if(nw==null)return;v106RenameDo(old,nw.trim());}
+function v106RenameDo(old,nw){const f=getFamilyDB();if(!nw||nw===old)return false;if(f.members.includes(nw)){toast('已經有「'+nw+'」這個名字');return false;}
+  const i=f.members.indexOf(old);if(i<0)return false;const wasCur=curFamilyMember()===old;
+  f.members[i]=nw;f.accounts[nw]=f.accounts[old];delete f.accounts[old];if(f.targets&&old in f.targets){f.targets[nw]=f.targets[old];delete f.targets[old];}
+  (f.autoPlans||[]).forEach(p=>{if(p.member===old)p.member=nw;});save();try{renderFamilyMemberSel();}catch(e){}
+  if(wasCur){const sel=document.getElementById('family-member-sel');if(sel)sel.value=nw;try{fam2Go(nw);}catch(e){}}else{try{renderFamilyMemberCards();}catch(e){}}
+  toast('✅ 已改名為「'+nw+'」');return true;}
+// 設定視窗（新增／編輯）
+let _v106M=null;
+function v106Open(m,ev){if(ev)ev.stopPropagation();const f=getFamilyDB(),acc=m?f.accounts[m]:null,sp=acc?.special||{},isNew=!acc;_v106M=m||null;
+  const loans=[...(db.loans||[]),...(db.clearedLoans||[])],A=db.cashAccounts||[],lb=_b6Acc('Line Bank');
+  const inAcc=isNew?(lb?.id||''):(sp.inAcc||''),buyAcc=isNew?(lb?.id||''):(sp.buyAcc||'');
+  const opt=(sel,none)=>`<option value="">${none}</option>`+A.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${_ae(a.bank||'帳戶')}</option>`).join('');
+  let bg=document.getElementById('v106m');if(!bg){bg=document.createElement('div');bg.id='v106m';document.body.appendChild(bg);bg.addEventListener('click',e=>{if(e.target===bg)v106Close();});}
+  bg.innerHTML=`<div class="v106-box"><div class="v106-mt">${isNew?'🌱 新增信貸專戶':'⚙️ 專戶設定'}</div>
+    <div class="v106-f"><label>名字</label><input id="v106-n" value="${_ae(m||'')}" placeholder="例：🌱 十萬種子"></div>
+    <div class="v106-f"><label>連結信貸</label><select id="v106-l" onchange="v106LPick()"><option value="">— 先不連（之後再選）—</option>${loans.map(l=>`<option value="${l.id}"${l.id===sp.loanId?' selected':''}>${_ae(l.bank||'信貸')}・${Math.round(+l.amount||0).toLocaleString()}・${l.start||''}</option>`).join('')}</select></div>
+    <div class="v106-f2"><div class="v106-f"><label>起點日期</label><input id="v106-s" type="date" value="${sp.start||''}"></div><div class="v106-f"><label>起點金額</label><input id="v106-p" type="number" value="${sp.principal||''}" placeholder="例：100000"></div></div>
+    <label class="v106-ck"><input type="checkbox" id="v106-net"${sp.inNet===false?'':' checked'}> 市值算進我的淨資產（信貸負債和這些股票互相抵掉）</label>
+    <div class="v106-f"><label>撥款入帳：撥款日把借款金額加到</label><select id="v106-in">${opt(inAcc,'不自動加（我自己改餘額）')}</select></div>
+    <div class="v106-f"><label>資金來源選「💳 信貸撥款」的買入，從這個帳戶扣</label><select id="v106-buy">${opt(buyAcc,'不自動扣')}</select></div>
+    <div class="v106-sub" id="v106-hint"></div>
+    <div class="v106-bt">${isNew?'':`<button class="x" onclick="v106Unset()">取消專戶</button>`}<span style="flex:1"></span><button onclick="v106Close()">取消</button><button class="p" onclick="v106SaveSp()">儲存</button></div></div>`;
+  bg.style.display='flex';v106LPick(true);}
+function v106Close(){const b=document.getElementById('v106m');if(b)b.style.display='none';}
+function v106LPick(keep){const id=document.getElementById('v106-l')?.value,L=[...(db.loans||[]),...(db.clearedLoans||[])].find(x=>x.id===id),s=document.getElementById('v106-s'),p=document.getElementById('v106-p'),h=document.getElementById('v106-hint');
+  if(L){if(!keep||!s.value)s.value=L.start||'';if(!keep||!p.value)p.value=L.amount||'';}
+  const sp=_v106M?getFamilyDB().accounts[_v106M]?.special:null;
+  if(h)h.innerHTML=L&&L.start&&L.start<=_twToday()&&!(sp&&sp.inDone)?'⚠️ 撥款日已經過了：選了「撥款入帳」的帳戶，儲存後會馬上把借款加進去。<b>如果你已經自己改過餘額，請選「不自動加」</b>':'';}
+function v106SaveSp(){const f=getFamilyDB(),g=id=>document.getElementById(id);let nm=(g('v106-n').value||'').trim();if(!nm)return toast('請填名字');
+  const data={loanId:g('v106-l').value||'',start:g('v106-s').value||'',principal:+g('v106-p').value||0,inNet:g('v106-net').checked,inAcc:g('v106-in').value||'',buyAcc:g('v106-buy').value||''};
+  let m=_v106M;
+  if(!m){if(f.members.includes(nm))return toast('已經有「'+nm+'」這個名字');f.members.push(nm);f.accounts[nm]={holdings:[],log:[],special:{...data,cashLog:{},since:_twToday()}};m=nm;}
+  else{const acc=f.accounts[m],sp=acc.special=acc.special||{cashLog:{},since:_twToday()};
+    if(data.buyAcc&&!sp.buyAcc){sp.cashLog=sp.cashLog||{};(acc.log||[]).forEach(l=>{if(l.type==='buy'&&famSrcOfLog(acc,l)==='loan'&&!sp.cashLog[l.id])sp.cashLog[l.id]={acc:data.buyAcc,amt:Math.round(+l.amount||0)};});}// 之前就有的買入不補扣
+    if(data.loanId!==sp.loanId)sp.inDone='';Object.assign(sp,data);if(nm!==m&&v106RenameDo(m,nm))m=nm;}
+  v106Cash();save();v106Close();try{renderFamilyMemberSel();}catch(e){}
+  if(!_v106M){const sel=g('family-member-sel');if(sel)sel.value=m;try{fam2Go(m);}catch(e){}}else{try{if(curFamilyMember()===m)fam2Paint();else renderFamilyMemberCards();}catch(e){}}
+  toast('✅ 已儲存「'+m+'」');}
+function v106Unset(){const m=_v106M;if(!m)return;if(!confirm('把「'+m+'」改回一般家族成員？（紀錄都保留，只是不再算進淨資產、不再顯示成長紀錄）'))return;delete getFamilyDB().accounts[m].special;save();v106Close();try{if(curFamilyMember()===m)fam2Paint();else renderFamilyMemberCards();}catch(e){}}
+// 成員列表：專戶標籤、✏️ 改名、⚙️ 設定、＋新增專戶
+function v106L1(){const g=document.getElementById('family-member-cards');if(!g)return;
+  const btn=g.querySelector('.v53-ft th .v53-btn');if(btn&&!g.querySelector('.v106-new'))btn.insertAdjacentHTML('beforebegin','<span class="v53-btn g v106-new" onclick="v106Open()">🌱 新增專戶</span> ');
+  g.querySelectorAll('tr[onclick^="fam2Go("]').forEach(r=>{const mm=(r.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/);const m=mm?mm[1].replace(/\\(.)/g,'$1'):'';if(!v106IsSp(m))return;
+    const sp=getFamilyDB().accounts[m].special,t=r.querySelector('.v96-type'),b=r.querySelector('.v53-fm b');
+    if(t&&!t.classList.contains('sp')){t.classList.add('sp');t.textContent=sp.inNet!==false?'信貸專戶・算進淨資產':'信貸專戶';}
+    r.querySelector('.v53-gap')?.remove();// 信貸專戶一次買進，不用提醒「多久沒存」
+    if(b&&!r.querySelector('.v106-ed'))b.insertAdjacentHTML('afterend',`<span class="v106-ed" title="改名字" onclick="v106Rename('${_v106Js(m)}',event)">✏️</span><span class="v106-ed" title="專戶設定" onclick="v106Open('${_v106Js(m)}',event)">⚙️</span>`);
+    const L=v106Loan(sp),sub=r.querySelector('.v53-fm .v15-sub');if(sub&&L&&!sub.querySelector('.v106-ln'))sub.insertAdjacentHTML('beforeend',`<span class="v106-ln">・信貸剩 <span class="privacy-mask">${calcLoanRemain(L).toLocaleString()}</span></span>`);});}
+(function(){const _r=renderFamilyMemberCards;renderFamilyMemberCards=function(){const r=_r.apply(this,arguments);try{v106L1();}catch(e){console.warn('v106 L1',e);}return r;};})();
+// 「💳 信貸撥款」只在專戶的買入視窗出現
+function v106HideLoanChip(){const rm=(sel,m)=>{if(v106IsSp(m))return;document.querySelectorAll(sel).forEach(b=>{if((b.getAttribute('onclick')||'').includes("'loan'"))b.remove();});};
+  rm('#fb-src-chips button',curFamilyMember());rm('#v25-qb-src button',typeof _quickBuyMember!=='undefined'?_quickBuyMember:curFamilyMember());}
+(function(){const o=famSrcChips;famSrcChips=function(){const r=o.apply(this,arguments);try{v106HideLoanChip();}catch(e){}return r;};})();
+if(typeof v25QbChips==='function')(function(){const o=v25QbChips;v25QbChips=function(){const r=o.apply(this,arguments);try{v106HideLoanChip();}catch(e){}return r;};})();
+
+// ── 3. 成長紀錄卡（G1＋G2，日記可展開） ──
+const _v106w=v=>(Math.round(v/1000)/10).toLocaleString()+' 萬';
+function _v106pm(v){return`<span class="privacy-mask">$${Math.round(v).toLocaleString()}</span>`;}
+function v106GrowData(m){const f=getFamilyDB(),acc=f.accounts[m],sp=acc.special,L=v106Loan(sp),T=_twToday();
+  const logs=(acc.log||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const start=sp.start||L?.start||logs[0]?.date||T,P0=+sp.principal||+L?.amount||0,src=l=>famSrcOfLog(acc,l);
+  const upTo=d=>{let divIn=0,divUsed=0,loanBuy=0,other=0;logs.forEach(l=>{if((l.date||'')<start||(l.date||'')>d)return;if(l.type==='div')divIn+=+l.amount||0;else if(l.type==='buy'){const s=src(l);if(s==='div')divUsed+=+l.amount||0;else if(s==='loan')loanBuy+=+l.amount||0;else other+=+l.amount||0;}});
+    return{divIn,divUsed,loanBuy,other,cash:Math.max(0,divIn-divUsed),left:loanBuy>0?Math.max(0,P0-loanBuy):0};};
+  const U=upTo(T),mkt=v106Mkt(acc),now=mkt+U.cash+U.left,gain=now-P0-U.other,pct=P0?gain/P0*100:0;
+  // 曲線：起點、每週五市值快照、今天
+  const pts=[{d:start,v:P0}];(acc.mktHistory||[]).filter(r=>r.date>start&&r.date<T).forEach(r=>{const u=upTo(r.date);pts.push({d:r.date,v:(+r.mkt||0)+u.cash+u.left});});if(T>start)pts.push({d:T,v:now});
+  const S=L&&L.plan?v106Sched(L):null;let lp=[],end=null,rem=L?calcLoanRemain(L):0,left=null;
+  if(L&&L.start){if(S){lp=[{d:L.start,v:+L.amount},...S.rows.map(r=>({d:r.date,v:r.bal}))];end=S.rows.at(-1).date;left=S.n-v106Paid(L);}
+    else{const ymOf=s=>{const[y,mm]=s.slice(0,7).split('-').map(Number);return y*12+mm;};const s0=ymOf(L.start),e=_cfLoanEnd(L);const eI=e?ymOf(e.ym.replace('/','-')):ymOf(L.due||T);
+      for(let k=s0;k<=eI;k++){const y=Math.floor((k-1)/12),mo=((k-1)%12)+1;lp.push({d:`${y}-${String(mo).padStart(2,'0')}-${String(Math.min(parseInt(L.deductDay)||1,_v106Dim(y,mo))).padStart(2,'0')}`,v:k===s0?+L.amount:_b6LoanBalAt(L,k)});}
+      end=lp.at(-1)?.d||L.due;left=e?e.n:null;if(!(rem>0))left=0;}}
+  return{m,acc,sp,L,S,start,P0,U,mkt,now,gain,pct,pts,lp,end,rem,left,T};}
+function _v106Svg(D,W){W=Math.max(360,Math.min(1200,Math.round(W||520)));const H=142,x0=36,x1=W-10,yT=14,yB=122,t=d=>Date.parse(d+'T00:00:00Z');
+  const a=t(D.start),b=Math.max(t(D.end||D.T),t(D.T),a+86400000*30);const X=d=>x0+(t(d)-a)/(b-a)*(x1-x0);
+  const vmax=Math.max(D.P0,...D.pts.map(p=>p.v),...D.lp.map(p=>p.v),1)*1.12,Y=v=>yB-(v/vmax)*(yB-yT);
+  const step=vmax>400000?100000:vmax>150000?50000:vmax>60000?20000:10000,gr=[];for(let v=0;v<=vmax;v+=step)gr.push(v);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" class="v106-svg">`;
+  gr.forEach(v=>{s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="${v?'#f1f5f9':'#e2e8f0'}"/><text x="0" y="${Y(v)+3}" class="v106-pv" font-size="10" fill="#94a3b8">${v?(v/10000)+' 萬':'0'}</text>`;});
+  if(D.S&&D.S.g>0){const d=D.S.rows[D.S.g].date,xx=X(d);s+=`<line x1="${xx}" y1="${yT}" x2="${xx}" y2="${yB}" stroke="#cbd5e1" stroke-dasharray="2 3"/><text x="${xx-3}" y="${yB-4}" font-size="10" fill="#64748b" text-anchor="end">開始還本</text>`;}
+  if(D.S)D.L.plan.rates.filter(r=>r.from>1&&r.from<=D.S.n).forEach(r=>{const d=D.S.rows[r.from-1].date,xx=X(d),pv=D.S.rateAt(r.from-1),df=Math.round((r.rate-pv)*1000)/1000;s+=`<line x1="${xx}" y1="${yT}" x2="${xx}" y2="${yB}" stroke="#fcd34d" stroke-dasharray="2 3"/><text x="${xx-3}" y="${yT+10}" font-size="10" fill="#b45309" text-anchor="end">利率 ${df>=0?'+':''}${df}</text>`;});
+  if(D.lp.length)s+=`<polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" points="${D.lp.map(p=>X(p.d).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`;
+  s+=`<polyline fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round" points="${D.pts.map(p=>X(p.d).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`;
+  const L=D.pts[D.pts.length-1];if(L){const lx=X(L.d),ly=Y(L.v),rt=lx>x1-90;s+=`<circle cx="${lx}" cy="${ly}" r="4" fill="#0d9488"/><text x="${rt?lx-8:lx+8}" y="${ly-6}" font-size="10.5" fill="#0f766e" font-weight="600" text-anchor="${rt?'end':'start'}" class="v106-pv">現在 ${_v106w(L.v)}</text>`;}
+  if(D.end)s+=`<text x="${x1}" y="${yB+16}" font-size="10" fill="#94a3b8" text-anchor="end">${D.end.slice(0,7).replace('-','/')} 還清</text>`;
+  s+=`<text x="${x0}" y="${yB+16}" font-size="10" fill="#94a3b8">${D.start.slice(0,7).replace('-','/')}</text>`;
+  return s+'</svg>';}
+function _v106Diary(D){const out=[],acc=D.acc,src=l=>famSrcOfLog(acc,l),T=D.T;
+  const first=(acc.log||[]).filter(l=>l.type==='buy'&&src(l)==='loan'&&l.date>=D.start).sort((a,b)=>a.date.localeCompare(b.date));
+  const fd=first[0]?.date,fb=first.filter(l=>l.date===fd),buy=fb.map(l=>`${_ae(l.code)} ${(+l.shares||0).toLocaleString()} 股 @ ${l.price}`).join('、');
+  out.push({d:D.start,t:`借 ${_v106pm(D.P0)}${buy?'，買 '+buy:''}`});
+  if(D.S&&D.S.g>0){const d=D.S.rows[D.S.g].date;let sh=0;(acc.log||[]).forEach(l=>{if(l.type==='buy'&&src(l)==='div'&&l.date>=D.start&&l.date<d)sh+=+l.shares||0;});out.push({d,t:`開始還本${d<=T&&sh?`・前 ${D.S.g} 期配息再買了 ${sh.toLocaleString()} 股`:''}`});}
+  if(D.S)D.L.plan.rates.filter(r=>r.from>1&&r.from<=D.S.n).forEach(r=>{const d=D.S.rows[r.from-1].date,a=D.S.rows[r.from-2],b=D.S.rows[r.from-1];out.push({d,t:`利率調整 ${a.rate}% → ${b.rate}%，月付 ${a.pay.toLocaleString()} → ${b.pay.toLocaleString()}`});});
+  if(D.L&&D.T>D.start&&(!D.end||D.T<D.end)){const p=D.L.amount?Math.round((1-D.rem/D.L.amount)*100):0;out.push({d:T,t:`現在：已還本金 ${p}%・配息累計 ${_v106pm(D.U.divIn)}`,now:1});}
+  if(D.end){if(D.end<=T){const pv=D.pts.filter(p=>p.d<=D.end).pop();out.push({d:D.end,t:`🎉 信貸還清，這 ${_v106pm(D.P0)} 長成 ${_v106pm(pv?pv.v:D.now)}`});}else out.push({d:D.end,t:'🎉 信貸還清（預計）',fu:1});}
+  out.sort((a,b)=>a.d.localeCompare(b.d)||(a.now?1:0)-(b.now?1:0));return out;}
+function v106Card(){document.getElementById('v106-grow')?.remove();const m=curFamilyMember(),box=document.getElementById('fam2');if(!box||!v106IsSp(m))return;
+  const D=v106GrowData(m),dy=_v106Diary(D);let open=false;try{open=localStorage.getItem('v106_diary')==='1';}catch(e){}
+  const paidP=D.L?Math.max(0,(+D.L.amount||0)-D.rem):0,pp=D.L&&D.L.amount?paidP/D.L.amount*100:0,up=D.gain>=0;
+  const h=`<div id="v106-grow"><div class="v106-gh"><b>${_ae(m)}・成長紀錄</b><span class="v106-ed" title="改名字" onclick="v106Rename('${_v106Js(m)}',event)">✏️</span><span class="v106-ed" title="專戶設定" onclick="v106Open('${_v106Js(m)}',event)">⚙️</span><span class="v106-sub" style="margin-left:auto">起點 ${D.start.replace(/-/g,'/')}</span></div>
+    <div class="v106-k"><div><span>起點（借來的）</span><b>${_v106pm(D.P0)}</b></div><div><span>現在：市值＋配息</span><b>${_v106pm(D.now)}</b></div><div><span>長了</span><b style="color:${up?'#dc2626':'#16a34a'}">${up?'+':''}${D.pct.toFixed(1)}%</b></div></div>
+    ${_v106Svg(D,(box.querySelector('.f2top')?.clientWidth||552)-34)}
+    <div class="v106-lg"><span><i class="a"></i>市值＋領到還沒再買的配息</span>${D.lp.length?'<span class="mu"><i class="b"></i>信貸剩下本金</span>':''}</div>
+    ${D.L?`<div class="v106-pg"><div class="r"><span>已還本金 ${_v106pm(paidP)} / ${_v106pm(+D.L.amount||0)}</span><span class="mu">${D.left?`還剩 ${D.left} 期・這期 ${Math.round(D.L.monthly||0).toLocaleString()}`:D.rem>0?'':'已還清 🎉'}</span></div><div class="bar"><i style="width:${Math.min(100,pp).toFixed(1)}%"></i></div></div>`:`<div class="v106-sub" style="margin-top:8px">還沒連結信貸：按 ⚙️ 選一筆，就會畫出還款進度</div>`}
+    <div class="v106-sub" style="margin-top:6px">配息累計 ${_v106pm(D.U.divIn)}（再投入 ${_v106pm(D.U.divUsed)}）${D.U.other?`・另外投入 ${_v106pm(D.U.other)}（不算在「長了」裡）`:''}</div>
+    <div class="v106-tg" onclick="v106Diary()">📜 成長日記（${dy.length} 筆）${open?'▾ 收起':'▸ 點開'}</div>
+    ${open?`<div class="v106-dy">${dy.map(x=>`<div class="ms${x.fu||x.d>D.T?' fu':''}"><span class="d">${x.d.replace(/-/g,'/')}</span><span>${x.t}</span></div>`).join('')}</div>`:''}</div>`;
+  const top=box.querySelector('.f2top');if(top)top.insertAdjacentHTML('afterend',h);}
+function v106Diary(){let o=false;try{o=localStorage.getItem('v106_diary')==='1';localStorage.setItem('v106_diary',o?'0':'1');}catch(e){}v106Card();}
+(function(){const _p=fam2Paint;fam2Paint=function(){try{if(v106Cash())save();}catch(e){console.warn('v106 cash',e);}const r=_p.apply(this,arguments);try{v106Card();}catch(e){console.warn('v106 card',e);}return r;};})();
+
+// ── 淨資產：專戶市值算進去（總覽、股票頁、財務規劃、週五快照） ──
+function _v106Base(){let tC=0,tM=0;(db.investments||[]).forEach(inv=>{const c=calcInv(inv);tC+=c.tCost;if(c.mktVal)tM+=c.mktVal;});
+  const cT=(db.cashAccounts||[]).reduce((s,c)=>s+(c.cash||0)+(c.d1||0)+(c.d2||0),0),lR=(db.loans||[]).reduce((s,l)=>s+calcLoanRemain(l),0)+(db.flexLoans||[]).reduce((s,f)=>s+(f.used||f.remain||0),0),inv=tM>0?tM:tC;
+  return{tot:inv+cT,lR,net:inv+cT-lR};}
+(function(){const o=renderSum;renderSum=function(){const r=o.apply(this,arguments);try{const add=v106NetAdd();if(add>0){const B=_v106Base(),net=B.net+add,tot=B.tot+add,dR=tot>0?B.lR/tot*100:0;
+  document.querySelectorAll('#sum-tbl .sum-kpi-card').forEach(c=>{const lb=c.querySelector('.sum-kpi-label')?.textContent,v=c.querySelector('.sum-kpi-value');if(!v)return;
+    if(lb==='淨資產'){v.textContent='$'+Math.round(net).toLocaleString();const s=c.querySelector('.sum-kpi-sub');if(s)s.textContent='資金總額 - 信貸 - 不限用途 + 信貸專戶';}if(lb==='負債比')v.textContent=dR.toFixed(1)+'%';});
+  const st=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};st('qb-net','$'+Math.round(net).toLocaleString());st('sb-dr',dR.toFixed(1)+'%');st('qb-dr',dR.toFixed(1)+'%');}}catch(e){console.warn('v106 sum',e);}return r;};})();
+(function(){const o=renderOvKpi;renderOvKpi=function(){const r=o.apply(this,arguments);try{const add=v106NetAdd();if(add>0){const B=_v106Base(),net=B.net+add,M=v=>'$'+Math.round(v).toLocaleString();
+  const e=document.getElementById('ov-net');if(e)e.textContent=M(net);const snaps=(db.snapshots||[]).slice().sort((a,b)=>a.ym.localeCompare(b.ym));
+  const s=document.getElementById('ov-net-sub');if(s&&snaps.length>=2){const d=Math.round(net)-snaps[snaps.length-2].net;s.textContent='較上週快照'+(d>=0?'+':'')+M(d);}
+  const dr=document.getElementById('ov-dr');if(dr){const v=net>0?Math.round(B.lR/(B.tot+add)*1000)/10:0;dr.textContent='負債比 '+v+'%';}}}catch(e){console.warn('v106 ov',e);}return r;};})();
+(function(){const o=renderInvestPage;renderInvestPage=function(){const r=o.apply(this,arguments);try{const add=v106NetAdd();const el=document.getElementById('inv-kpi-net');if(add>0&&el){let tMkt=0;(db.investments||[]).forEach(inv=>{const c=calcInv(inv);if(c.tLots>0&&c.mktVal!=null)tMkt+=c.mktVal;});
+  const tCash=(db.cashAccounts||[]).reduce((s,c)=>s+(c.cash||0)+(c.d1||0)+(c.d2||0),0),tLoan=(db.loans||[]).filter(l=>!l.settled).reduce((s,l)=>s+(l.remain||calcLoanRemain(l)),0),tFlex=(db.flexLoans||[]).reduce((s,f)=>s+(f.used||0),0);
+  const n=tCash+tMkt-tLoan-tFlex+add;el.textContent=fmt(n);el.style.color=n>=0?'#1e293b':'#dc2626';}}catch(e){console.warn('v106 inv',e);}return r;};})();
+(function(){const o=initFinPlan;initFinPlan=function(){const r=o.apply(this,arguments);try{const add=v106NetAdd(),el=document.getElementById('fp-a-net');if(add>0&&el){let tC=0,tM=0;(db.investments||[]).forEach(inv=>{const c=calcInv(inv);tC+=c.tCost;if(c.mktVal)tM+=c.mktVal;});
+  const cT=(db.cashAccounts||[]).reduce((s,c)=>s+(c.cash||0)+(c.d1||0)+(c.d2||0),0),lR=(db.loans||[]).reduce((s,l)=>s+calcLoanRemain(l),0)+(db.flexLoans||[]).reduce((s,f)=>s+(f.used||0),0);
+  el.textContent='$'+Math.round((tM>0?tM:tC)+cT-lR+add).toLocaleString();}}catch(e){}return r;};})();
+(function(){const o=recordSnapshot;recordSnapshot=async function(){const add=v106NetAdd();const r=await o.apply(this,arguments);
+  try{if(add>0){const key=new Date().toISOString().slice(0,10),s=(db.snapshots||[]).find(x=>x.ym===key);if(s&&s._v106==null){s.net=Math.round(s.net+add);s._v106=Math.round(add);const tot=s.net+(s.debt||0);s.debtRatio=tot>0?Math.round((s.debt||0)/tot*1000)/10:0;save();}}}catch(e){console.warn('v106 snap',e);}return r;};})();
+
+// ── 4. 錢從哪裡來：膠囊標籤（S3） ──
+(function(){const o=_v96SrcHtml;_v96SrcHtml=function(member){const h=o.apply(this,arguments);try{const i=h.indexOf('<div class="v96-sl">'),j=h.indexOf('<div class="v96-hint">');if(i<0||j<0)return h;
+  const {acc,L}=_v95Rows(member),B=L.filter(l=>l.type==='buy'&&_v96In(l.date)),tot=B.reduce((a,l)=>a+(+l.amount||0),0),g={};
+  B.forEach(l=>{const k=famSrcOfLog(acc,l);(g[k]=g[k]||{n:0,a:0}).n++;g[k].a+=+l.amount||0;});
+  const S=k=>FAM_SRC[k]||{e:'✍️',n:'其他',c:'#94a3b8',bg:'#f1f5f9',fg:'#475569'},ks=Object.keys(g).sort((a,b)=>g[b].a-g[a].a);
+  const pills=ks.map(k=>{const s=S(k),p=tot?Math.round(g[k].a/tot*100):0;return`<span class="v106-pill${_famSrcFilter===k?' on':''}" style="background:${s.bg};color:${s.fg};--c:${s.c}" title="${g[k].n} 筆" onclick="v96Pick('${k}')">${s.e} ${_ae(s.n)} <b>${p}%</b></span>`;}).join('');
+  return h.slice(0,i)+`<div class="v106-pills">${pills}</div>`+h.slice(j);}catch(e){console.warn('v106 pills',e);return h;}};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
