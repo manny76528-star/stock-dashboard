@@ -1,6 +1,37 @@
 <!DOCTYPE html><!-- v20260411 -->
 <html lang="zh-TW">
 <head>
+<script>// ══ v105（2026/12/19）雲端檔超過 1 MB 也讀得到
+//   GitHub 讀檔（contents API）超過 1 MB 只回檔案資訊、不給內容 → 原本會變成「雲端資料讀取失敗，這次先不上傳」，下載也讀不到
+//   做法：這段放在最前面（比加密那層更早），加密那層拿到的就是補好內容的回應，後面全部照舊
+//   ・先用 download_url（原始檔）抓整個檔案；抓回來算 git 指紋，跟 GitHub 給的 sha 一樣才用（避免拿到幾分鐘前的舊版）
+//   ・對不上就重試，再不行改用 blobs API（照 sha 抓那一版）；都失敗就維持原狀（照舊不上傳，不會蓋掉雲端）
+(function(){
+  const W='https://dashboard-sync.manny76528.workers.dev',REPO='manny76528-star/stock-dashboard',nat=window.fetch.bind(window);
+  const b64=by=>{let s='';for(let i=0;i<by.length;i+=0x8000)s+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(s);};
+  const unb64=t=>{const bin=atob(String(t).replace(/\s/g,''));const by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return by;};
+  async function gsha(by){const pre=new TextEncoder().encode('blob '+by.length+'\0'),a=new Uint8Array(pre.length+by.length);a.set(pre);a.set(by,pre.length);
+    return[...new Uint8Array(await crypto.subtle.digest('SHA-1',a))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  async function big(j){
+    for(let i=0;i<3;i++){try{const u=j.download_url+(j.download_url.includes('?')?'&':'?')+'t='+Date.now()+i;const r=await nat(u,{cache:'no-store'});
+        if(r.ok){const by=new Uint8Array(await r.arrayBuffer());if(!j.sha||await gsha(by)===j.sha)return by;console.warn('[大檔] 原始檔還是舊版，再試一次');}}catch(e){console.warn('[大檔] 原始檔讀不到',e);}
+      await new Promise(s=>setTimeout(s,1200));}
+    if(j.sha){try{const r=await nat(`https://api.github.com/repos/${REPO}/git/blobs/${j.sha}`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+        if(r.ok){const b=await r.json();if(b&&b.content){const by=unb64(b.content);if(await gsha(by)===j.sha)return by;}}}catch(e){console.warn('[大檔] blobs 讀不到',e);}}
+    return null;}
+  window.fetch=async function(input,init){
+    const url=typeof input==='string'?input:(input&&input.url)||'';
+    const method=String((init&&init.method)||(typeof input!=='string'&&input&&input.method)||'GET').toUpperCase();
+    const r=await nat(input,init);
+    if(method!=='GET'||!r.ok||!url.startsWith(W+'/')||/^\/(price|index|ai)(\?|$)/.test(url.slice(W.length)))return r;
+    let j;try{j=await r.clone().json();}catch(e){return r;}
+    if(!j||typeof j!=='object'||j.content||!j.download_url||!(j.encoding==='none'||(+j.size||0)>1000000))return r;
+    const by=await big(j);if(!by){console.warn('[大檔] 補不到內容，維持原狀（不上傳）');return r;}
+    j.content=b64(by);j.encoding='base64';window._v105Big=(window._v105Big||0)+1;
+    return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});};
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
@@ -22356,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v104';
+const DASH_VER='v105';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
