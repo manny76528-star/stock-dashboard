@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1155</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1156</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -1592,7 +1592,10 @@ function cpInfo(){const c=cpD().ch,V=cpCur();if(!V)return;document.getElementByI
    <button class="pks-b" style="width:100%;margin-top:12px" onclick="document.getElementById('cps').remove()">關閉</button></div>`;document.body.appendChild(el);}
 (function(){const st=document.createElement('style');st.textContent=`
 .cp-mode{display:flex;background:#e2e8f0;border-radius:14px;padding:4px;margin-bottom:12px}.cp-mode span{flex:1;text-align:center;padding:10px 4px;border-radius:11px;color:#64748b;font-weight:800;cursor:pointer}.cp-mode span.on{background:#fff;color:#0f172a;font-weight:900;box-shadow:0 1px 3px rgba(0,0,0,.1)}.cp-mode span.on.co{color:#0d9488}
-.cp-pass{border:2px solid #0d9488}.cp-big{font-size:28px;font-weight:900;color:#0d9488}
+.cp-pass{border:2px solid #0d9488}.cp-tabs{display:flex;background:#f1f5f9;border-radius:12px;padding:3px;margin:10px 0 10px}.cp-tabs span{flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:14px;font-weight:800;color:#64748b;cursor:pointer;white-space:nowrap}.cp-tabs span.on{background:#fff;color:#0d9488;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cp-gear{margin-left:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#f0fdfa;border:1px solid #99f6e4;cursor:pointer;font-size:15px}
+.cp-dayin .cp-days{margin-top:6px}.cp-pn .cp-tip{margin-top:0;margin-bottom:8px}.cp-cdin{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.cp-big{font-size:28px;font-weight:900;color:#0d9488}
 .cp-bar{height:8px;border-radius:4px;background:#ccfbf1;overflow:hidden;margin-bottom:8px}.cp-bar i{display:block;height:100%;background:#0d9488;border-radius:4px}
 .cp-wk{display:flex;align-items:center;gap:7px;padding:4px 6px}.cp-wk>b{width:44px;font-size:13px;color:#475569;flex:none}.cp-wk.on{background:#f0fdfa;border-radius:10px}.cp-wk.on>b{color:#0d9488}
 .cp-wk.hd span{width:30px;text-align:center;font-size:11px;color:#94a3b8}.cp-wk .tg{margin-left:auto;font-size:12px;font-weight:800;color:#0d9488;width:auto!important;text-align:right}
@@ -2294,6 +2297,36 @@ function cpHero(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||s.p
 .cp-sw b{flex:1;min-width:0}.cp-sw small{color:#64748b;font-size:12px;white-space:nowrap}.cp-sw-n{width:24px;height:24px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
 .cp-sw.ghost{border-style:dashed;color:#64748b;justify-content:center}.cp-sw.ghost.red{color:#b91c1c;border-color:#fecaca}
 `;document.head.appendChild(st);})();
+
+// ══ v1156（2026/12/19）教練課表首頁：選天、集點卡、有氧收進同一張護照卡，上方三個分頁（F1）
+//   🏋️ 今天練（選一天＋這週還差幾練）｜🎯 集點卡（8 週格子、版本＆進步、結束挑戰）｜🏃 有氧（補記有氧）
+//   ⚙️ 課表設定移到護照卡右上角。只搬原本畫好的東西，不重寫功能；分頁記在 cp_tab
+function cpTab(t){localStorage.setItem('cp_tab',t);render();}
+function cpTabsApply(){if(V!=='home'||cpMode()!=='coach')return;const app=$('app');if(!app)return;const pass=app.querySelector('.cp-pass');if(!pass||pass.querySelector('.cp-tabs'))return;
+  const dayCard=[...app.querySelectorAll('.card')].find(c=>c.querySelector('.cp-days')&&!c.closest('.cp-pass'));
+  const setLk=[...app.querySelectorAll('.cp-lk')].find(x=>x.querySelector('[onclick="cpSet()"]')&&!x.closest('.cp-pass'));
+  const cardio=[...app.querySelectorAll('.cd-c')].find(x=>!x.closest('.cp-pass'));
+  let tab=localStorage.getItem('cp_tab')||'day';if(tab==='day'&&!dayCard)tab='pass';
+  // 頭：標題列右邊加 ⚙️
+  const head=pass.firstElementChild;if(head&&!head.querySelector('.cp-gear'))head.insertAdjacentHTML('beforeend','<span class="cp-gear" onclick="event.stopPropagation();cpSet()" title="課表設定：貼上／更新教練課表">⚙️</span>');
+  // 集點卡分頁：8 週格子＋下面的連結、證書
+  const bar=pass.querySelector('.cp-bar');const pPass=document.createElement('div');pPass.className='cp-pn';pPass.dataset.t='pass';
+  let n=bar?bar.nextElementSibling:null;const move=[];while(n){move.push(n);n=n.nextElementSibling;}
+  const tip=move.find(e=>e.classList.contains('cp-tip'));move.forEach(e=>{if(e!==tip)pPass.appendChild(e);});
+  // 今天練分頁：這週還差幾練＋選一天
+  const pDay=document.createElement('div');pDay.className='cp-pn';pDay.dataset.t='day';
+  if(tip)pDay.appendChild(tip);
+  if(dayCard){const inner=document.createElement('div');inner.className='cp-dayin';while(dayCard.firstChild)inner.appendChild(dayCard.firstChild);pDay.appendChild(inner);dayCard.remove();}
+  else pDay.insertAdjacentHTML('beforeend','<div class="mu" style="padding:8px 2px">還沒有課表，按右上角 ⚙️ 貼上教練課表</div>');
+  // 有氧分頁
+  const pCd=document.createElement('div');pCd.className='cp-pn';pCd.dataset.t='cd';
+  if(cardio){cardio.classList.remove('card');cardio.classList.add('cp-cdin');pCd.appendChild(cardio);}
+  if(setLk)setLk.remove();
+  const T=[['day','🏋️ 今天練'],['pass','🎯 集點卡'],['cd','🏃 有氧']];
+  const tabs=document.createElement('div');tabs.className='cp-tabs';tabs.innerHTML=T.map(([k,t])=>`<span class="${k===tab?'on':''}" onclick="event.stopPropagation();cpTab('${k}')">${t}</span>`).join('');
+  (bar||head).after(tabs);tabs.after(pDay,pPass,pCd);
+  [pDay,pPass,pCd].forEach(p=>p.style.display=p.dataset.t===tab?'':'none');}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{cpTabsApply();}catch(e){console.warn('cp tabs',e);}return r;};})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}

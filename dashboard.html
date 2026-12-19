@@ -22356,7 +22356,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v103';
+const DASH_VER='v104';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -24984,6 +24984,13 @@ body.privacy #fam2 .privacy-mask:has(canvas)::after,body.privacy #family-content
 .v101-t td:nth-child(2){grid-column:1;grid-row:2}.v101-t td:nth-child(4){grid-column:2;grid-row:2}.v101-t td:nth-child(5){grid-column:3;grid-row:2}.v101-t td:nth-child(3){grid-column:1/-1;grid-row:3}
 .v101-t td:nth-child(2)::before{content:'每月';color:#64748b;font-size:12px;margin-right:6px}.v101-t td.e{grid-column:1/-1}}
 #v101-card.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}#v101-card .fx{background:#fef3c7;border-color:#fcd34d;color:#92400e}#v101-card .sg{margin-left:0}
+#v104g{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10050;display:none;align-items:center;justify-content:center;padding:16px}#v104g.open{display:flex}
+.v104-box{background:#fff;border-radius:14px;width:min(380px,100%);padding:18px 18px 14px;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.v104-h{font-size:16px;font-weight:800;color:#b45309}.v104-d{font-size:13px;color:#475569;line-height:1.65;margin:8px 0 12px}
+#v104-pw{width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;letter-spacing:4px}#v104-pw:focus{outline:none;border-color:#2563eb}
+#v104-e{min-height:18px;font-size:12.5px;color:#b91c1c;margin-top:5px}
+.v104-bt{display:flex;gap:8px;margin-top:6px}.v104-bt button{flex:1;border:1px solid #e2e8f0;background:#fff;border-radius:10px;padding:9px;font-weight:800;font-size:14px;cursor:pointer}.v104-bt .p{background:#2563eb;border-color:#2563eb;color:#fff}
+#v104-pw::placeholder{letter-spacing:0}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -25535,6 +25542,24 @@ function v101Paint(){let o=document.getElementById('v101m');if(!o){o=document.cr
    <div class="v101-ft"><button onclick="v101Close()">取消</button><button class="ok" onclick="v101Save()">儲存</button></div></div>`;}
 setTimeout(v101Run,2500);
 (function(){const _g=fam2Go;fam2Go=function(){const r=_g.apply(this,arguments);setTimeout(v101Run,300);return r;};})();
+
+// ══ v104（2026/12/19）AI 回填中心：「季報」和「關於我」複製會帶出資產數字 → 先提醒，輸入 844X 那組密碼（FAITH_PWD）才複製（G1）
+//   包住原本的 qrCopyPrompt（季報，所有入口都走它）和 advCopy(…,'關於我')（回填中心、關於我視窗都走它）
+let _v104Go=null;
+const V104_WHAT={'季報':'淨資產、負債、負債比、股息和基金扣款金額','關於我':'歷年淨資產、負債、房貸、持股張數這些里程碑'};
+function v104Guard(kind,go){_v104Go=go;let o=document.getElementById('v104g');if(!o){o=document.createElement('div');o.id='v104g';o.onclick=e=>{if(e.target===o)v104Close();};document.body.appendChild(o);}
+  o.innerHTML=`<div class="v104-box"><div class="v104-h">⚠️ 這段會帶出你的資產數字</div>
+   <div class="v104-d">「${_ae(kind)}」的內容裡有${_ae(V104_WHAT[kind]||'資產金額')}。貼給 AI 之前，請輸入密碼確認。</div>
+   <input id="v104-pw" type="password" inputmode="numeric" autocomplete="off" placeholder="輸入密碼" onkeydown="if(event.key==='Enter')v104Ok()" oninput="document.getElementById('v104-e').textContent=''">
+   <div id="v104-e"></div>
+   <div class="v104-bt"><button onclick="v104Close()">取消</button><button class="p" onclick="v104Ok()">確認複製</button></div></div>`;
+  o.classList.add('open');setTimeout(()=>document.getElementById('v104-pw')?.focus(),80);}
+function v104Close(){document.getElementById('v104g')?.classList.remove('open');_v104Go=null;}
+function v104Ok(){const v=document.getElementById('v104-pw')?.value||'';if(v!==FAITH_PWD){const e=document.getElementById('v104-e');if(e)e.textContent='密碼不對，沒有複製';return;}
+  const go=_v104Go;v104Close();if(go)go();}
+(function(){const _q=qrCopyPrompt;qrCopyPrompt=function(){const a=arguments,t=this;v104Guard('季報',()=>_q.apply(t,a));};})();
+(function(){const _a=advCopy;advCopy=function(txt,label){if(label==='關於我'){const t=this;return v104Guard('關於我',()=>_a.call(t,txt,label));}return _a.apply(this,arguments);};})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v104g')?.classList.contains('open'))v104Close();});
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
