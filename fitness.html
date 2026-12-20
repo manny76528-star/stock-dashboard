@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1133</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1134</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1448,6 +1448,28 @@ function rpFlow(d){const S=db.sessions.filter(s=>s.date===d&&(s.items||[]).lengt
     const seq=F.map((f,i)=>`${i+1}. ${f.ex.n}${f.ex.bw&&bwAt(d)?`（自重・體重 ${(+bwAt(d)).toFixed(1)}KG）`:''}：${v21Sets(f.st,f.ex.bw)}`);
     return[...head,'【訓練順序】',...seq,...keep].join('\n');}).join('\n\n');
 }catch(e){console.warn('v1153 rp',e);return t;}};})();
+
+// ══ v1134（2026/12/20）①各部位訓練月曆：課表期間不再整段淡金底，改成照教練課表練的那天日期旁邊加 🎖️（每週第一天「第 N 波 W1／W2」、上方那行也用 🎖️）
+//    ②日誌：每次重訓右邊加綠色「⏱ 訓練時間」膠囊（第一組到最後一組，手機 v1151 起有記每組時間才會有）══
+(function(){const o=calHtml;calHtml=function(){const h=o.apply(this,arguments);try{if(!h.includes('cv-cp'))return h;const box=document.createElement('div');box.innerHTML=h;
+  box.querySelectorAll('.cv-d.cv-cp').forEach(el=>{el.classList.remove('cv-cp');el.classList.add('cv-cq');const n=el.querySelector('.cv-n');
+    if(n&&el.querySelector('.cv-cpg')&&!n.querySelector('.cv-md')&&!/第\d+波/.test((n.querySelector('.cv-wk')||{}).textContent||''))(n.querySelector('.cv-wk')||null)?n.querySelector('.cv-wk').insertAdjacentHTML('beforebegin','<span class="cv-md" title="照教練課表練">🎖️</span>'):n.insertAdjacentHTML('beforeend','<span class="cv-md" title="照教練課表練">🎖️</span>');});
+  box.querySelectorAll('.cv-wk,.cv-cpl').forEach(e=>{e.innerHTML=e.innerHTML.replace(/🎯\s?/g,'🎖️ ');});
+  return box.innerHTML;}catch(e){console.warn('v1134 cal',e);return h;}};})();
+function sDur(s){if(!s)return null;let T=[],n=0;(s.items||[]).forEach(it=>{const e=db.ex[it.ex];if(e&&e.g==='abs')return;(it.sets||[]).forEach(x=>{if(!+x.r)return;n++;const t=+x.at||+x.t;if(t>1e12)T.push(t);});});
+  if(T.length<2||T.length<n)return null;const a=Math.min(...T),b=Math.max(...T);if(b-a>5*3600e3)return null;return{a,b,ms:b-a,n};}
+const durTxt=ms=>{const m=Math.round(ms/60000);return m<60?m+' 分':Math.floor(m/60)+':'+String(m%60).padStart(2,'0');};
+const hmOf=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+(function(){const o=dayCards;dayCards=function(){const h=o.apply(this,arguments);try{if(!h.includes('dsum'))return h;const box=document.createElement('div');box.innerHTML=h;
+  box.querySelectorAll('.dl').forEach(l=>{const b=l.querySelector('.dact button[onclick^="emb(\'#s="]'),sum=l.querySelector('.dsum');if(!b||!sum||l.querySelector('.dur-p'))return;
+    const m=(b.getAttribute('onclick')||'').match(/#s=([^']+)'/),s=m&&db.sessions.find(x=>x.id===m[1]),D=sDur(s);
+    if(D)sum.insertAdjacentHTML('beforebegin',`<span class="dur-p" title="第一組 ${hmOf(D.a)} → 最後一組 ${hmOf(D.b)}・${D.n} 組">⏱ ${durTxt(D.ms)}</span>`);});
+  return box.innerHTML;}catch(e){console.warn('v1134 log',e);return h;}};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.cv-md{font-size:14px;margin-left:3px;line-height:1;vertical-align:-1px}
+.cv-cq .cv-b1{gap:2px;padding:2px 4px}
+.dur-p{display:inline-flex;align-items:center;gap:3px;background:#ccfbf1;color:#0f766e;border-radius:12px;padding:1px 9px;font-weight:800;font-size:12.5px;white-space:nowrap;margin-right:10px;font-family:'JetBrains Mono',ui-monospace,monospace}
+`;document.head.appendChild(st);})();
 
 try{render();}catch(e){}
 

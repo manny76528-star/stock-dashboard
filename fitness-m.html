@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1156</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1157</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2327,6 +2327,43 @@ function cpTabsApply(){if(V!=='home'||cpMode()!=='coach')return;const app=$('app
   (bar||head).after(tabs);tabs.after(pDay,pPass,pCd);
   [pDay,pPass,pCd].forEach(p=>p.style.display=p.dataset.t===tab?'':'none');}
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);try{cpTabsApply();}catch(e){console.warn('cp tabs',e);}return r;};})();
+
+// ══ v1157（2026/12/20）①首頁「最近 5 天」右邊加綠色「⏱ 訓練時間」膠囊（訓練紀錄那個 ⏱ 也改成同一款，比較顯眼）
+//    ②🎯 訓練計畫：每一波「💪 各肌群進步」六格（推估 1RM：這一波第一次練 → 最後一次），📒 紀錄最上面、歷屆卡片一行摘要、結業證書第二頁 ══
+(function(){const o=liDay;liDay=function(od){const h=o.apply(this,arguments);try{let ms=0;(od.ss||[]).forEach(s=>{const D=sDur(s);if(D)ms+=D.ms;});
+  if(ms>0)return h.replace('<span class="v">',`<span class="v"><span class="dur-p">⏱ ${durTxt(ms)}</span>`);}catch(e){}return h;};})();
+function wmData(c){const en=cpWEnd(c),T=today(),end=en<T?en:T;const SS=db.sessions.filter(s=>s.date>=c.start&&s.date<=end).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));
+  const ex={};SS.forEach(s=>(s.items||[]).forEach(it=>{const e=db.ex[it.ex];if(!e||!GN[e.g])return;let b=0;(it.sets||[]).forEach(x=>{if(+x.r){const v=e1rm(setLoad(e,x,s.date),x.r);if(v>b)b=v;}});if(!b)return;
+    const L=ex[it.ex]=ex[it.ex]||[],last=L[L.length-1];if(last&&last.d===s.date){if(b>last.v)last.v=b;}else L.push({d:s.date,v:b});}));
+  const G=GROUPS.map(([g,nm,col])=>{const C=Object.keys(ex).filter(id=>db.ex[id].g===g&&ex[id].length>=2).sort((a,b)=>ex[b].length-ex[a].length||ex[b][ex[b].length-1].v-ex[a][ex[a].length-1].v);
+    if(!C.length)return{g,nm,col,none:true};const id=C[0],L=ex[id],a=L[0].v,b=L[L.length-1].v;return{g,nm,col,id,n:db.ex[id].n,a,b,pct:(b-a)/a*100,L};});
+  return{G:G.filter(x=>!x.none).sort((a,b)=>b.pct-a.pct).concat(G.filter(x=>x.none)),st:c.start,end,run:en>=T&&!c.quit&&!c.cert};}
+const wmPct=p=>Math.abs(p)<0.5?'<span class="wm-0">持平</span>':`<span class="${p>0?'wm-u':'wm-d'}">${p>0?'＋':'−'}${Math.abs(p).toFixed(0)}%</span>`;
+function wmHtml(w){const D=wmData(w.c);if(!D.G.some(x=>!x.none))return'';
+  return`<div class="card wm" data-w="${w.n}"><div class="wm-h"><b>💪 第 ${w.n} 波 各肌群進步</b><span class=mu>${md(D.st)} → ${md(D.end)}${D.run?'・進行中':''}</span></div>
+   <div class="wm-g">${D.G.map(x=>x.none?`<div class="no"><b style="color:${x.col}">${x.nm}</b><div class="wm-0">—</div><div class=mu>不到 2 次</div></div>`:`<div onclick="wmX(${w.n},'${x.g}')"><b style="color:${x.col}">${x.nm}</b><div class="wm-p">${wmPct(x.pct)}</div><div class="mu mono">${Math.round(x.a)}→${Math.round(x.b)} kg</div></div>`).join('')}</div>
+   <div class="wm-x"></div><div class="mu" style="margin-top:6px;font-size:11.5px">推估 1RM（重量×次數換算）・起點＝這一波第一次練那個動作，${D.run?'現在':'結業'}＝最後一次・點一格看明細</div></div>`;}
+function wmX(n,g){const w=cpWaves()[n-1];if(!w)return;const x=wmData(w.c).G.find(z=>z.g===g);document.querySelectorAll(`.wm[data-w="${n}"] .wm-x`).forEach(el=>{
+  if(el.dataset.g===g){el.innerHTML='';el.dataset.g='';return;}el.dataset.g=g;
+  el.innerHTML=x&&!x.none?`<div class="wm-xd"><b style="color:${x.col}">${x.nm}・${esc(x.n)}</b>　${wmPct(x.pct)}<div class=mono>${x.L.map(p=>`${md(p.d)} <b>${Math.round(p.v)}</b>`).join(' → ')} kg</div></div>`:'';});}
+function wmLine(c){try{const D=wmData(c),L=D.G.filter(x=>!x.none).slice(0,3);if(!L.length)return'';return`<div class="wm-ln">💪 ${L.map(x=>`${x.nm}${wmPct(x.pct)}`).join('・')}</div>`;}catch(e){return'';}}
+(function(){const o=plCard;plCard=function(w){const h=o.apply(this,arguments);try{if(cpWState(w.c)==='soon')return h;return h.replace('<div class="pl-bt">',wmLine(w.c)+'<div class="pl-bt">');}catch(e){return h;}};})();
+(function(){const o=vPlanW;vPlanW=function(){const r=o.apply(this,arguments);try{const w=cpWaves()[PLW-1];if(w&&cpWState(w.c)!=='soon'){const c1=$('app').querySelector('.pl-w');if(c1)c1.insertAdjacentHTML('afterend',wmHtml(w));}}catch(e){console.warn('wm',e);}return r;};})();
+(function(){const o=certShow;certShow=function(celebrate,n){const r=o.apply(this,arguments);try{const W=cpWaves(),w=n?W[n-1]:W[W.length-1],p2=document.querySelector('#cert .cert-p2');
+  if(w&&p2&&!p2.querySelector('.wm')){const h=wmHtml(w);const hs=[...p2.querySelectorAll('.cert-h')].find(b=>b.textContent.includes('課表更新'));if(h)(hs?hs.insertAdjacentHTML('beforebegin',h):p2.insertAdjacentHTML('afterbegin',h));}}catch(e){console.warn('wm cert',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.dur-p{display:inline-block;background:#ccfbf1;color:#0f766e;border-radius:12px;padding:1px 8px;font-weight:800;font-size:12px;white-space:nowrap;margin-bottom:2px;font-family:'JetBrains Mono',ui-monospace,monospace}
+.li .v .dur-p{display:table;margin:0 0 4px auto}
+small.dur-h{display:inline-block;background:#ccfbf1;color:#0f766e!important;border-radius:12px;padding:0 8px;font-weight:800;font-size:11.5px;margin-left:6px;vertical-align:1px;opacity:1}
+.wm .wm-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.wm .wm-h b{font-size:15px}
+.wm-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.wm-g>div{border-radius:10px;padding:7px 8px;background:#f8fafc;cursor:pointer}.wm-g>div.no{cursor:default;opacity:.7}
+.wm-p{font-size:18px;font-weight:900;line-height:1.3}.wm-g .mono{font-size:11px}
+.wm-u{color:#dc2626;font-weight:900}.wm-d{color:#16a34a;font-weight:900}.wm-0{color:#64748b;font-weight:800}
+.wm-xd{margin-top:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.7}
+.wm-ln{font-size:12.5px;margin:-2px 0 8px;color:#334155}.wm-ln span{margin-left:1px}
+.cert-p2 .wm{box-shadow:none;border:1px solid #f0c75e;margin:10px 0}
+`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
