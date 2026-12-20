@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1135</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1136</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1515,7 +1515,7 @@ function vPlanD(){const W=kpWaves();const app=$('app');
     <div class=mu style="font-size:11.5px;margin-top:6px">推估 1RM・起點＝這一波第一次練那個動作，${M.run?'現在':'結業'}＝最後一次・點一格看明細</div>`:'<div class=mu>還沒開始</div>';
   const need=st==='run'&&V?days.filter(d=>!(S.S[wk]&&S.S[wk].has(d.name))).map(d=>d.name):[];
   const ver=V?`<div class="kp-vh"><b>📜 課表 v${V.v}</b>${v0&&v0.v!==V.v?`<span class=mu>（這一波從 v${v0.v} 開始，更新過 ${V.v-v0.v} 次）</span>`:''}</div><div class="kp-days">${V.days.map(d=>`<div><div class="kp-dn">${esc(d.name)}<span class=mu> ${esc(d.sub||'')}</span></div>${d.items.map(it=>`<div class="kp-it"><span>${it.big?'<b>':''}${esc(it.n)}${it.big?'</b>':''}</span><span class="mono">${it.cardio?kpW(it):`${it.sets}×${kpR(it)} @ ${kpW(it)}`}</span></div>`).join('')}</div>`).join('')}</div>`:'<div class=mu>沒有課表資料</div>';
-  const SS=db.sessions.filter(s=>s.prog&&kpDone(s)&&s.date>=c.start&&s.date<=en).sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
+  const SS=db.sessions.filter(s=>s.prog&&kpDone(s)&&s.date>=c.start&&s.date<=en).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));// v1136：最早的在最上面
   const rec=SS.length?SS.map(s=>{const k=kpWeekOf(c,s.date),St=sessStats(s),du=kpDur(s);return`<div class="kp-r" onclick="OPENROW='${s.date}';TAB='log';REF='${s.date}';PER='w';LOGG='all';render()"><b class="mono">W${k}</b><span class="mono">${md(s.date)}</span><span>${esc(s.prog.day)}</span><span class="mu">${(s.items||[]).filter(it=>(it.sets||[]).some(x=>+x.r)).length} 個動作</span><span style="margin-left:auto">${du?`<span class="dur-p">⏱ ${du}</span>`:''}<b class="mono">${St.sets} 組・${fmt(St.vol)} kg</b></span></div>`;}).join(''):'<div class=mu>這一波還沒有照課表練的紀錄</div>';
   const ph=(o,t)=>o?`<b>✓ ${md(o.date)}</b>`:`<i class=mu>${t}</i>`;
   app.innerHTML=`<div class="kp-wrap"><div class="kp-side"><div class="mu" style="padding:2px 4px 6px">📚 歷屆課表・只能看（在手機版開始／修改）</div>${list}</div>
