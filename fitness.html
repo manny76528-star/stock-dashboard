@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1134</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1135</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1469,6 +1469,116 @@ const hmOf=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+'
 .cv-md{font-size:14px;margin-left:3px;line-height:1;vertical-align:-1px}
 .cv-cq .cv-b1{gap:2px;padding:2px 4px}
 .dur-p{display:inline-flex;align-items:center;gap:3px;background:#ccfbf1;color:#0f766e;border-radius:12px;padding:1px 9px;font-weight:800;font-size:12.5px;white-space:nowrap;margin-right:10px;font-family:'JetBrains Mono',ui-monospace,monospace}
+`;document.head.appendChild(st);})();
+
+// ══ v1135（2026/12/20）🎖️ 訓練計畫（只能看）：新分頁＋總覽最上面一張「這一波」進度卡
+//    資料都是手機版「🎯 訓練計畫」記的（db.cfg.cp），電腦版只讀不改：不能開始新的一波、不能改課表、不能蓋章 ══
+function kpD(){return(db.cfg||{}).cp||{vers:[]};}
+function kpEnd(c){return addDays(c.start,c.weeks*7-1);}
+function kpWEnd(c){return c.quit||kpEnd(c);}
+function kpWeekOf(c,d){return Math.floor(dayDiff(d,c.start)/7)+1;}
+function kpDone(s){return(s.items||[]).some(it=>(it.sets||[]).some(x=>+x.r))||(s.cardio||[]).some(c=>+c.min);}
+function kpStamps(c){const m={};db.sessions.forEach(s=>{if(!s.prog||!kpDone(s))return;const w=kpWeekOf(c,s.date);if(w<1||w>c.weeks)return;(m[w]=m[w]||new Set()).add(s.prog.day);});return m;}
+function kpWaves(){const D=kpD(),L=(D.waves||[]).slice();if(D.ch&&D.ch.start)L.push(D.ch);return L.map((c,i)=>({c,n:i+1}));}
+function kpWState(c){const T=today();if(c.quit)return'early';if(c.cert||T>kpEnd(c))return'grad';if(T<c.start)return'soon';return'run';}
+function kpWVer(c){const vs=kpD().vers||[];if(!vs.length)return null;if(c.vN)return vs.find(x=>x.v===c.vN)||vs[vs.length-1];if(kpD().ch===c&&kpWState(c)!=='early'&&!c.own)return vs[vs.length-1];const en=kpWEnd(c);return vs.filter(x=>(x.d||'')<=en).pop()||vs[0];}
+function kpWV0(c){const vs=kpD().vers||[];if(c.v0&&vs.some(x=>x.v===c.v0))return vs.find(x=>x.v===c.v0);return vs.filter(y=>(y.d||'')<=c.start).pop()||vs[0]||null;}
+function kpWStat(c){const V=kpWVer(c);if(!V)return{got:0,tot:0,V:null,W:0,S:{}};const S=kpStamps(c),got=Object.values(S).reduce((a,x)=>a+[...x].filter(n=>V.days.some(d=>d.name===n)).length,0);
+  return{got,tot:c.weeks*V.days.length,V,W:Math.min(c.weeks,Math.max(1,kpWeekOf(c,c.quit||today()))),S};}
+const kpShort=n=>String(n).replace('上肢','上').replace('下肢','下');
+const kpW=it=>it.cardio?(it.min||'')+' 分':(it.bw&&!(it.w||[]).length?'自重':(it.w||[]).join('/')+(it.u==='lb'?'磅':'kg'));
+const kpR=it=>it.lo===it.hi?it.lo:it.lo+'–'+it.hi;
+function kpMus(c){const en=kpWEnd(c),T=today(),end=en<T?en:T;const SS=db.sessions.filter(s=>s.date>=c.start&&s.date<=end).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));
+  const ex={};SS.forEach(s=>(s.items||[]).forEach(it=>{const e=db.ex[it.ex];if(!e||!GN[e.g])return;let b=0;(it.sets||[]).forEach(x=>{if(+x.r){const v=e1rm(setLoad(e,x,s.date),x.r);if(v>b)b=v;}});if(!b)return;
+    const L=ex[it.ex]=ex[it.ex]||[],last=L[L.length-1];if(last&&last.d===s.date){if(b>last.v)last.v=b;}else L.push({d:s.date,v:b});}));
+  const G=GROUPS.map(([g,nm,col])=>{const C=Object.keys(ex).filter(id=>db.ex[id].g===g&&ex[id].length>=2).sort((a,b)=>ex[b].length-ex[a].length||ex[b][ex[b].length-1].v-ex[a][ex[a].length-1].v);
+    if(!C.length)return{g,nm,col,none:true};const id=C[0],L=ex[id],a=L[0].v,b=L[L.length-1].v;return{g,nm,col,id,n:db.ex[id].n,a,b,pct:(b-a)/a*100,L};});
+  return{G:G.filter(x=>!x.none).sort((a,b)=>b.pct-a.pct).concat(G.filter(x=>x.none)),st:c.start,end,run:kpWState(c)==='run'};}
+const kpPct=p=>Math.abs(p)<0.5?'<span class="kp-0">持平</span>':`<span class="${p>0?'kp-u':'kp-d'}">${p>0?'＋':'−'}${Math.abs(p).toFixed(0)}%</span>`;
+function kpTag(c){const s=kpWState(c),S=kpWStat(c);return s==='grad'?'<span class="kp-tg g">🏅 結業</span>':s==='early'?`<span class="kp-tg e">⏹ 第 ${S.W} 週提前結束</span>`:s==='soon'?`<span class="kp-tg r">${md(c.start)} 開始</span>`:'<span class="kp-tg r">進行中</span>';}
+function kpDur(s){try{const D=sDur(s);return D?durTxt(D.ms):'';}catch(e){return'';}}
+let KPW=null,KPX=null;
+function kpPick(n){KPW=n;KPX=null;render();}
+function kpXg(g){KPX=KPX===g?null:g;render();}
+// ── 分頁 ──
+function vPlanD(){const W=kpWaves();const app=$('app');
+  if(!W.length){app.innerHTML=`<div class="card" style="text-align:center;padding:40px 0"><div style="font-size:34px">🎖️</div><b>還沒有跑過教練課表</b><div class=mu style="margin-top:6px">在手機版「🎯 訓練計畫」開始第一波後，這裡就看得到進度、集點卡、肌群進步和課表</div></div>`;return;}
+  if(!KPW||!W[KPW-1])KPW=W.length;const w=W[KPW-1],c=w.c,S=kpWStat(c),st=kpWState(c),T=today(),en=kpWEnd(c),V=S.V,v0=kpWV0(c);
+  const list=W.slice().reverse().map(x=>{const s2=kpWStat(x.c),M=kpWState(x.c)==='soon'?null:kpMus(x.c),top=M?M.G.filter(z=>!z.none).slice(0,2):[];
+    return`<div class="kp-wi${x.n===KPW?' on':''}" onclick="kpPick(${x.n})"><div><b>第 ${x.n} 波</b> ${kpTag(x.c)}</div><div class=mu>${md(x.c.start)} – ${md(kpWEnd(x.c))}・${s2.got}/${s2.tot} 章</div>${top.length?`<div class="kp-ln">💪 ${top.map(z=>z.nm+kpPct(z.pct)).join('・')}</div>`:''}</div>`;}).join('');
+  const wk=st==='run'?kpWeekOf(c,T):st==='soon'?0:S.W,pct=st==='run'?Math.round((dayDiff(T,c.start)+1)/(c.weeks*7)*100):st==='soon'?0:100;
+  const days=V?V.days:[];const showW=Math.min(c.weeks,Math.max(wk,1));
+  const stamps=`<div class="kp-st" style="grid-template-columns:42px repeat(${Math.max(1,days.length)},1fr)"><b></b>${days.map(d=>`<b>${esc(d.name)}</b>`).join('')}${Array.from({length:c.weeks},(_,i)=>i+1).map(k=>`<b class="${k===wk&&st==='run'?'now':''}">W${k}</b>${days.map(d=>`<i class="${S.S[k]&&S.S[k].has(d.name)?'ok':k>showW?'fu':''}">${S.S[k]&&S.S[k].has(d.name)?'✓':'·'}</i>`).join('')}`).join('')}</div>`;
+  const M=st==='soon'?null:kpMus(c);
+  const six=M?`<div class="kp-six">${M.G.map(x=>x.none?`<div class="no"><b style="color:${x.col}">${x.nm}</b><div class="kp-0">—</div><div class=mu>不到 2 次</div></div>`:`<div class="${KPX===x.g?'on':''}" onclick="kpXg('${x.g}')"><b style="color:${x.col}">${x.nm}</b><div class="kp-p">${kpPct(x.pct)}</div><div class="mu mono">${Math.round(x.a)}→${Math.round(x.b)} kg</div></div>`).join('')}</div>
+    ${KPX?(()=>{const x=M.G.find(z=>z.g===KPX);return x&&!x.none?`<div class="kp-xd"><b style="color:${x.col}">${x.nm}・${esc(x.n)}</b>　${kpPct(x.pct)}<div class=mono>${x.L.map(p=>`${md(p.d)} <b>${Math.round(p.v)}</b>`).join(' → ')} kg</div></div>`:'';})():''}
+    <div class=mu style="font-size:11.5px;margin-top:6px">推估 1RM・起點＝這一波第一次練那個動作，${M.run?'現在':'結業'}＝最後一次・點一格看明細</div>`:'<div class=mu>還沒開始</div>';
+  const need=st==='run'&&V?days.filter(d=>!(S.S[wk]&&S.S[wk].has(d.name))).map(d=>d.name):[];
+  const ver=V?`<div class="kp-vh"><b>📜 課表 v${V.v}</b>${v0&&v0.v!==V.v?`<span class=mu>（這一波從 v${v0.v} 開始，更新過 ${V.v-v0.v} 次）</span>`:''}</div><div class="kp-days">${V.days.map(d=>`<div><div class="kp-dn">${esc(d.name)}<span class=mu> ${esc(d.sub||'')}</span></div>${d.items.map(it=>`<div class="kp-it"><span>${it.big?'<b>':''}${esc(it.n)}${it.big?'</b>':''}</span><span class="mono">${it.cardio?kpW(it):`${it.sets}×${kpR(it)} @ ${kpW(it)}`}</span></div>`).join('')}</div>`).join('')}</div>`:'<div class=mu>沒有課表資料</div>';
+  const SS=db.sessions.filter(s=>s.prog&&kpDone(s)&&s.date>=c.start&&s.date<=en).sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
+  const rec=SS.length?SS.map(s=>{const k=kpWeekOf(c,s.date),St=sessStats(s),du=kpDur(s);return`<div class="kp-r" onclick="OPENROW='${s.date}';TAB='log';REF='${s.date}';PER='w';LOGG='all';render()"><b class="mono">W${k}</b><span class="mono">${md(s.date)}</span><span>${esc(s.prog.day)}</span><span class="mu">${(s.items||[]).filter(it=>(it.sets||[]).some(x=>+x.r)).length} 個動作</span><span style="margin-left:auto">${du?`<span class="dur-p">⏱ ${du}</span>`:''}<b class="mono">${St.sets} 組・${fmt(St.vol)} kg</b></span></div>`;}).join(''):'<div class=mu>這一波還沒有照課表練的紀錄</div>';
+  const ph=(o,t)=>o?`<b>✓ ${md(o.date)}</b>`:`<i class=mu>${t}</i>`;
+  app.innerHTML=`<div class="kp-wrap"><div class="kp-side"><div class="mu" style="padding:2px 4px 6px">📚 歷屆課表・只能看（在手機版開始／修改）</div>${list}</div>
+   <div class="kp-main">
+    <div class="card"><div class="kp-hd"><b style="font-size:18px">🎖️ 第 ${w.n} 波</b>${kpTag(c)}<span class=mu>${st==='run'?`第 ${wk} / ${c.weeks} 週・`:''}${c.start.replace(/-/g,'/')} → ${en.replace(/-/g,'/')}${st==='run'?' 結業':''}</span><span style="margin-left:auto">${st==='grad'?`<button class="tb" onclick="kpCert(${w.n})">🏅 證書</button>`:''}</span></div>
+     <div class="kp-bar"><i style="width:${Math.min(100,pct)}%"></i></div>
+     <div class=mu>出席 <b style="color:#0f172a">${S.got}/${S.tot}</b> 章${need.length?`・這週還差 ${need.length} 練（${need.map(esc).join('、')}）`:st==='run'?'・這週都練完了 ✓':''}・📸 開始照 ${ph(c.ph0,'還沒拍')}・結業照 ${ph(c.ph1,md(kpEnd(c))+' 前後拍')}</div>
+     <div class="kp-two"><div><div class="kp-sh">🎯 集點卡</div>${stamps}</div><div><div class="kp-sh">💪 各肌群進步</div>${six}</div></div></div>
+    <div class="kp-two"><div class="card">${ver}</div><div class="card"><div class="kp-vh"><b>📒 每次照課表練的紀錄</b><span class=mu>${SS.length} 次・點一列看日誌</span></div>${rec}</div></div>
+   </div></div>`;}
+// ── 證書（只看重點）──
+function kpCert(n){const w=kpWaves()[n-1];if(!w)return;const c=w.c,S=kpWStat(c),en=kpWEnd(c),V=S.V,v0=kpWV0(c),M=kpMus(c);
+  const SS=db.sessions.filter(s=>s.prog&&kpDone(s)&&s.date>=c.start&&s.date<=en);let sets=0;SS.forEach(s=>(s.items||[]).forEach(it=>(it.sets||[]).forEach(x=>{if(+x.r)sets++;})));
+  let pr=0;const ids=[...new Set(SS.flatMap(s=>(s.items||[]).map(it=>it.ex)))];ids.forEach(id=>{if(!db.ex[id])return;let best=0;exHistory(id).sort((a,b)=>a.date.localeCompare(b.date)).forEach(h=>{if(h.best>best+0.01){if(best>0&&h.date>=c.start&&h.date<=en&&SS.some(s=>s.id===h.id))pr++;best=h.best;}});});
+  const rows=[];const seen=new Set();(V?V.days:[]).forEach(d=>d.items.forEach(it=>{if(it.cardio||seen.has(it.n))return;seen.add(it.n);let o=null;(v0?v0.days:[]).forEach(dd=>dd.items.forEach(x=>{if(!o&&x.n===it.n)o=x;}));
+    const a=o&&o.w&&+o.w[0],b=it.w&&+it.w[0];rows.push(`<tr><td>${it.big?'<b>':''}${esc(it.n)}${it.big?'</b>':''}</td><td class=mono>${o?esc(kpW(o)):'（新加）'} → <b>${esc(kpW(it))}</b></td><td>${a&&b?kpPct((b-a)/a*100):''}</td></tr>`);}));
+  document.getElementById('kpc')?.remove();const el=document.createElement('div');el.id='kpc';el.onclick=e=>{if(e.target===el)el.remove();};
+  el.innerHTML=`<div class="kpc-in"><div class="kpc-t">🏅 第 ${n} 波・${c.weeks} 週課表結業證書</div><div class=mu style="text-align:center">${c.start.replace(/-/g,'/')} – ${en.replace(/-/g,'/')}</div>
+   <div class="kpc-k"><div>出席<b>${S.got}/${S.tot}</b></div><div>總組數<b>${sets}</b></div><div>破紀錄<b>${pr} 次</b></div></div>
+   <div class="kp-sh">💪 各肌群進步</div><div class="kp-six">${M.G.map(x=>x.none?`<div class="no"><b style="color:${x.col}">${x.nm}</b><div class="kp-0">—</div></div>`:`<div style="cursor:default"><b style="color:${x.col}">${x.nm}</b><div class="kp-p">${kpPct(x.pct)}</div><div class="mu mono">${Math.round(x.a)}→${Math.round(x.b)} kg</div></div>`).join('')}</div>
+   <div class="kp-sh" style="margin-top:12px">📜 課表重量（開始 v${v0?v0.v:'?'} → 結業 v${V?V.v:'?'}）</div><table class="kpc-tb">${rows.join('')}</table>
+   <div style="text-align:right;margin-top:12px"><button class="tb" onclick="document.getElementById('kpc').remove()">關閉</button></div></div>`;document.body.appendChild(el);}
+// ── 總覽最上面：這一波進度卡 ──
+function kpOvCard(){const W=kpWaves();if(!W.length)return'';const w=W[W.length-1],c=w.c,st=kpWState(c);if(st!=='run'&&st!=='soon'&&dayDiff(today(),kpWEnd(c))>14)return'';
+  const S=kpWStat(c),T=today(),wk=st==='run'?kpWeekOf(c,T):0,pct=st==='run'?Math.round((dayDiff(T,c.start)+1)/(c.weeks*7)*100):st==='soon'?0:100,V=S.V;
+  const need=st==='run'&&V?V.days.filter(d=>!(S.S[wk]&&S.S[wk].has(d.name))).map(d=>d.name):[];const M=st==='soon'?null:kpMus(c),top=M?M.G.filter(z=>!z.none).slice(0,3):[];
+  return`<div class="card kp-ov" onclick="TAB='plan';KPW=${w.n};render()"><b>🎖️ 第 ${w.n} 波${st==='run'?`・第 ${wk} / ${c.weeks} 週`:''}</b>${kpTag(c)}
+   <div class="kp-bar" style="flex:1;min-width:120px;margin:0"><i style="width:${Math.min(100,pct)}%"></i></div>
+   <span class=mu>出席 <b style="color:#0f172a">${S.got}/${S.tot}</b>${need.length?`・這週還差 ${need.length} 練（${need.map(esc).join('、')}）`:st==='run'?'・這週練完了 ✓':''}</span>
+   ${top.length?`<span>💪 ${top.map(z=>z.nm+kpPct(z.pct)).join('・')}</span>`:''}<span class="kp-go">看完整 ›</span></div>`;}
+TABS.push(['plan','🎖️ 訓練計畫']);
+(function(){const o=render;render=function(){if(TAB==='plan'){tabs();Object.values(CH).forEach(c=>c.destroy());CH={};try{vPlanD();}catch(e){console.warn('v1135 plan',e);}return;}
+  try{return o.apply(this,arguments);}finally{try{if(TAB==='ov'){const h=kpOvCard();if(h&&!$('app').querySelector('.kp-ov'))$('app').insertAdjacentHTML('afterbegin',h);}}catch(e){console.warn('v1135 ov',e);}}};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.kp-wrap{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.kp-side{position:sticky;top:80px}
+.kp-wi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:13px;line-height:1.6}
+.kp-wi.on{border:2px solid #d4a72c;background:#fffbeb}
+.kp-ln{font-size:12px;color:#334155}
+.kp-tg{font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap}.kp-tg.g{background:#fef3c7;color:#92400e}.kp-tg.r{background:#dbeafe;color:#1d4ed8}.kp-tg.e{background:#f1f5f9;color:#475569}
+.kp-main{display:flex;flex-direction:column;gap:16px;min-width:0}.kp-main .card{margin:0}
+.kp-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kp-bar{height:8px;background:#f1f5f9;border-radius:4px;margin:10px 0 8px;overflow:hidden}.kp-bar i{display:block;height:100%;background:#0d9488;border-radius:4px}
+.kp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}.kp-main>.kp-two{margin-top:0}
+.kp-sh{font-weight:800;font-size:13.5px;margin-bottom:6px}
+.kp-st{display:grid;gap:4px;font-size:12px;text-align:center}.kp-st b{font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp-st b.now{color:#0d9488;font-weight:900}
+.kp-st i{font-style:normal;padding:3px 0;border-radius:6px;background:#f1f5f9;color:#94a3b8}.kp-st i.ok{background:#0d9488;color:#fff;font-weight:800}.kp-st i.fu{background:#f8fafc;color:#e2e8f0}
+.kp-six{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kp-six>div{background:#f8fafc;border-radius:10px;padding:7px 9px;cursor:pointer;border:1.5px solid transparent}.kp-six>div.on{border-color:#d4a72c}.kp-six>div.no{cursor:default;opacity:.7}
+.kp-p{font-size:19px;font-weight:900;line-height:1.3}.kp-six .mono{font-size:11.5px}
+.kp-u{color:#dc2626;font-weight:900}.kp-d{color:#16a34a;font-weight:900}.kp-0{color:#64748b;font-weight:800}
+.kp-xd{margin-top:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.7}
+.kp-vh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}.kp-vh b{font-size:14px}
+.kp-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.kp-dn{font-weight:800;margin-bottom:3px}
+.kp-it{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3px 0;border-bottom:1px solid #f1f5f9}.kp-it .mono{white-space:nowrap;color:#334155}
+.kp-r{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #f1f5f9;font-size:13px;cursor:pointer}.kp-r:hover{background:#f8fafc}
+.kp-ov{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;margin-bottom:16px;border:1.5px solid #f0c75e;font-size:13px}
+.kp-ov>b{font-size:15px}.kp-go{margin-left:auto;color:#0d9488;font-weight:800}
+#kpc{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+.kpc-in{background:#fffdf5;border:2px solid #d4a72c;border-radius:16px;padding:20px 24px;width:min(620px,100%);max-height:90vh;overflow:auto}
+.kpc-t{font-size:20px;font-weight:900;text-align:center;color:#92400e}
+.kpc-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.kpc-k div{background:#fff;border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#64748b}.kpc-k b{display:block;font-size:20px;color:#0f172a;font-family:'JetBrains Mono',monospace}
+.kpc-tb{width:100%;border-collapse:collapse;font-size:13px}.kpc-tb td{padding:5px 6px;border-bottom:1px solid #f1f5f9}
 `;document.head.appendChild(st);})();
 
 try{render();}catch(e){}
