@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1158</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1159</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2389,6 +2389,34 @@ function v58Resume(){try{const[s,it]=curIt();if(!s||!it||!it.endAt||s.date!==tod
 .v58-in{background:#fff;border-radius:16px;padding:18px 16px 14px;width:min(320px,100%);text-align:center}
 .v58-in b{display:block;font-size:17px;margin-bottom:6px}
 .v58-bt{display:flex;gap:8px;margin-top:14px}.v58-bt .btn{flex:1}
+`;document.head.appendChild(st);})();
+
+// ══ v1159（2026/12/21）回報教練（R3）：每一組的重量×次數＋組間休息、課表目標、做到上限標「可以加重」、總時間；
+//    畫面上的複製框只顯示第一行摘要（點「看全文」才展開），複製出去的還是完整內容 ══
+function v59W(e,x){return e.bw&&!(+x.w)?'自重':`${+x.w}${x.u==='lb'?'磅':'kg'}`;}
+(function(){const o=cpReport;cpReport=function(s){try{const d=cpDay(s);if(!d)return o.apply(this,arguments);let nEx=0,nSet=0;const L=[];
+  d.items.forEach((it,i)=>{const st=cpState(s,i,it);if(it.cardio){const c=(s.cardio||[]).find(c=>c.cp===i);L.push(`${i+1}. ${it.n} ${c?c.min+' 分':'（沒做）'}`);return;}
+    const id=cpExOf(s,i,it),e=db.ex[id]||{n:it.n},x=(s.items||[]).find(y=>y.ex===id),ok=x?(x.sets||[]).filter(z=>+z.r):[];
+    const nm=id!==it.ex?`${e.n}（代替${it.n}）`:it.n;
+    if(st==='skip'&&!ok.length){L.push(`${i+1}. ${nm}（跳過）`);return;}
+    if(!ok.length){L.push(`${i+1}. ${nm}（沒做）`);return;}
+    nEx++;nSet+=ok.length;let rt='';try{const r=cpRestMine(id)||cpRestDef(s,id);if(r)rt='・休 '+cpRestTt(r);}catch(_){}
+    const tg=+it.sets?`（目標 ${it.sets}×${it.lo===it.hi?it.lo:it.lo+'–'+it.hi}${rt}）`:'';
+    const line=ok.map((z,k)=>{const nx=ok[k+1];return`${v59W(e,z)}×${z.r}${nx&&+nx.rs>0?`（休 ${v18Rs(nx.rs)}）`:''}`;}).join(' → ');
+    const up=+it.hi&&ok.length>=(+it.sets||1)&&ok.every(z=>+z.r>=+it.hi)?' ⬆ 都到上限，可以加重':'';
+    L.push(`${i+1}. ${nm}${tg}`);L.push(`   ${line}${up}`);});
+  let du='';try{const D=sDur(s);if(D)du=`・⏱ ${durTxt(D.ms)}`;}catch(_){}
+  const H=`${md(s.date)}（${wd(s.date).slice(1)}）${d.name} 回報${du}・${nEx} 個動作 ${nSet} 組`;
+  const T=[H,...L,`💢 左手肘：${s.prog.elbow?'有痛':'沒痛'}`];if(s.note)T.push('備註：'+s.note);return T.join('\n');}catch(e){console.warn('v59 rep',e);return o.apply(this,arguments);}};})();
+function v59Fold(){document.querySelectorAll('pre.cp-rep').forEach(p=>{if(p.dataset.v59)return;p.dataset.v59=1;const full=p.textContent,first=full.split('\n')[0];
+  const card=p.closest('.card');const t=card&&card.querySelector('b');if(t&&/回報教練/.test(t.textContent))t.textContent='📤 回報教練（每一組＋休息）';
+  p.textContent=first;p.classList.add('v59-s');p.insertAdjacentHTML('afterend',`<div class="v59-mo" onclick="v59Tog(this)">👀 看全文 ▾</div>`);p.dataset.full=full;p.dataset.first=first;});}
+function v59Tog(b){const p=b.previousElementSibling;if(!p)return;const open=p.classList.toggle('v59-o');p.textContent=open?p.dataset.full:p.dataset.first;b.textContent=open?'收起 ▴':'👀 看全文 ▾';}
+(function(){const o=vSess;vSess=function(){const r=o.apply(this,arguments);try{v59Fold();}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+pre.cp-rep.v59-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:none}
+pre.cp-rep.v59-o{white-space:pre-wrap}
+.v59-mo{font-size:12.5px;color:#0d9488;font-weight:700;margin:-4px 0 10px;cursor:pointer;text-align:left}
 `;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
