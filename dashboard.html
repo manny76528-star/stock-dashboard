@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v109';
+const DASH_VER='v110';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25137,6 +25137,9 @@ body.privacy #dbpage-lbledger .privacy-mask{visibility:visible!important;filter:
 .v109-who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .v109-js{background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px;margin:-2px 0 10px;font-size:13px}
 .v109-js input{width:80px;border:1px solid #e2e8f0;border-radius:6px;padding:3px 6px;text-align:right;font-family:'JetBrains Mono',monospace;background:#fff}
+/* v110 基金表：淨值勾選框固定在最右邊 */
+#v15-fund .v46-tbl thead th.v46-a{text-align:right;white-space:nowrap;width:96px}
+#v15-fund .v46-tbl thead th.v46-a .v46-tg{display:inline-block;min-width:66px;text-align:center}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26161,6 +26164,12 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='fqb-shares'&&_
     L.forEach((x,j)=>{const fee=j===L.length-1?left:Math.round(totFee*x.sh/S);left-=fee;const t=_famTxnOf(x.a,x.l);x.l.fee=fee;x.l.amount=Math.round(x.sh*px+fee);if(t)t.fee=fee;});save();}catch(e){console.warn('v109 fee',e);}
   _v109J=false;try{closeModal('familyQuickBuyModal');}catch(e){}try{const cm=curFamilyMember();if(cm)fam2Paint();else renderFamilyMemberCards();}catch(e){}
   toast(`✅ 已記給 ${P.names.filter((k,i)=>v[i]>0).map((k,i)=>k).join('、')}（共 ${S.toLocaleString()} 股）`);return;};})();
+
+// ══ v110（2026/12/21）基金表：「淨值」勾選框固定在最右邊那一格，打勾／取消都不會跑位置 ══
+(function(){const o=v46FundTable;v46FundTable=function(){const r=o.apply(this,arguments);try{const t=document.querySelector('#v15-fund .v46-tbl thead tr');if(!t)return r;
+  const on=!!_v46Nav,mid=[...t.querySelectorAll('th')].find(th=>th.querySelector('.v46-tg.on')),last=t.querySelector('th.v46-a');
+  if(mid)mid.textContent='淨值';
+  if(last)last.innerHTML=`<span class="v46-tg${on?' on':''}" onclick="v46NavTog()" title="${on?'點一下隱藏淨值、單位、市值':'點一下顯示淨值、單位、市值'}">${on?'☑':'☐'} 淨值</span>`;}catch(e){console.warn('v110',e);}return r;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
