@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v108';
+const DASH_VER='v109';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25113,6 +25113,30 @@ body.privacy .v107-pv{display:none}
 .v108-grp .v106-sch div{background:#fff}
 .v108-lk{color:#0f766e;font-weight:700;cursor:pointer}
 .v106-f .v106-seg{align-self:flex-start;max-width:100%;flex-wrap:wrap}
+/* v109 Line Bank 交易明細：隱藏金額時也照常顯示 */
+body.privacy #dbpage-lbledger .privacy-mask{visibility:visible!important;filter:none!important}
+/* v109 拆開琁＆軒 */
+#v109m{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:9300;display:none;align-items:center;justify-content:center;padding:16px}
+.v109-box{background:#fff;border-radius:16px;width:min(820px,100%);max-height:92vh;overflow:auto;padding:16px 20px;font-size:13px;color:#0f172a;box-shadow:0 16px 40px rgba(15,23,42,.25)}
+.v109-t{font-size:16px;font-weight:800;margin-bottom:10px}
+.v109-joint{border:1px dashed #cbd5e1;background:#f8fafc;border-radius:12px;padding:10px 12px}
+.v109-ar{text-align:center;color:#64748b;font-weight:700;margin:8px 0}
+.v109-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v109-two>div{border:1.5px solid;border-radius:12px;padding:10px 12px}
+.v109-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.v109-ch{margin-left:auto;display:inline-flex;gap:4px}.v109-ch span{border:1px solid #e2e8f0;border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}.v109-ch .on{background:#0f172a;color:#fff;border-color:#0f172a}
+.v109-tw{max-height:46vh;overflow:auto;border:1px solid #f1f5f9;border-radius:10px}
+.v109-tb{width:100%;border-collapse:collapse;font-size:12.5px}.v109-tb th{position:sticky;top:0;background:#f8fafc;color:#64748b;font-weight:600;text-align:left;padding:6px}
+.v109-tb td{padding:6px;border-bottom:1px solid #f1f5f9;vertical-align:top}.v109-tb .r{text-align:right}
+.v109-tb input{width:84px;border:1px solid #e2e8f0;border-radius:6px;padding:3px 6px;text-align:right;font-family:'JetBrains Mono',monospace;background:#f8fafc}
+.v109-tb tr.warn{background:#fffbeb}.v109-tb tr.fix{background:#f0fdf4}
+.v109-tb .rm{max-width:220px}.v109-tb .wn{color:#b45309;font-size:11.5px;margin-top:2px}
+.v109-tb .ok{color:#0f766e;font-weight:700;white-space:nowrap}.v109-tb .nt{color:#7c3aed;font-weight:700;white-space:nowrap}.v109-tb .wa{color:#b45309;font-weight:700;white-space:nowrap}
+.v109-bt{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.v109-bt button{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+.v109-bt .p{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:700}
+.v109-b{background:#fff7ed!important;color:#9a3412!important}
+.v109-who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.v109-js{background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px;margin:-2px 0 10px;font-size:13px}
+.v109-js input{width:80px;border:1px solid #e2e8f0;border-radius:6px;padding:3px 6px;text-align:right;font-family:'JetBrains Mono',monospace;background:#fff}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26009,6 +26033,134 @@ function v108RateDue(){const T=_twToday(),y=+T.slice(0,4),m=+T.slice(5,7);if(m!=
 function v108RateGo(id){const l=(db.loans||[]).find(x=>x.id===id);if(!l)return;l.rateChk=_twToday().slice(0,7);save();dbShowPage('assets');setTimeout(()=>{try{editLoan(id);}catch(e){}},300);}
 (function(){const _i=v11Items;v11Items=function(){const X=_i.apply(this,arguments);try{v108RateDue().forEach(l=>{const m=+_twToday().slice(5,7);
   X.todo.push(['📈',`${l.bank||'信貸'} 利率可能調整了`,`${m} 月第一個營業日公告新利率・有變就加一段，沒變點開直接儲存`,'去看',`v108RateGo('${l.id}')`,'#b45309']);});}catch(e){console.warn('v108 rate',e);}return X;};})();
+
+// ══════════════════════════════════════════════════════════════
+// v109（2026/12/21）
+//   1. Line Bank 交易明細：隱藏金額時也照常顯示（CSS）
+//   2. 「琁＆軒」拆成「琁」「軒」兩個獨立帳戶：
+//      預覽 → 逐筆核對出資（有出資照出資；備註寫了誰出多少／誰全出 → 照備註；對不上的標 ⚠️ 可以改）→ 拆開
+//      拆前自動備份，30 天內可以一鍵還原；定期定額照預設比例拆成兩筆
+//   3. 拆完以後：琁／軒 的快速買入多「記給誰：琁／軒／兩個人一起」，兩個人一起的一次記完自動分到兩個帳戶
+// ══════════════════════════════════════════════════════════════
+function _v109K(){const p=famSplitParent();if(!p)return null;const acc=getFamilyDB().accounts[p];return{p,acc,K:(acc.defaultSplits||[]).map(x=>x.name),pct:(acc.defaultSplits||[]).map(x=>+x.pct||0)};}
+function _v109Tot(t){const S=t.shares||(t.lots||0)*1000;return Math.round(S*(+t.price||0)+(+t.fee||0));}
+// 從備註讀出資：「軒 1108、琁 403」「軒全額出資」「琁紅包」「各半」
+function _v109Parse(rem,K,tot){rem=String(rem||'');if(!rem)return null;const amt={};let any=false;
+  K.forEach(k=>{const re=new RegExp(k+'\\s*[:：]?\\s*\\$?\\s*([\\d,]+(?:\\.\\d+)?)\\s*(元|塊)?','g');let m;while((m=re.exec(rem))){const v=+m[1].replace(/,/g,'');if(v>0){amt[k]=(amt[k]||0)+v;any=true;}}});
+  if(any){const ks=Object.keys(amt);if(ks.length===K.length){const s=ks.reduce((a,k)=>a+amt[k],0);return{a:K.map(k=>Math.round(tot*amt[k]/s)),how:'備註金額'};}
+    if(ks.length===1){const i=K.indexOf(ks[0]),v=Math.min(tot,Math.round(amt[ks[0]]));if(v>=tot-2)return{a:K.map((k,j)=>j===i?tot:0),how:'備註'};return{a:K.map((k,j)=>j===i?v:tot-v),how:'備註金額（另一位補差額）',unsure:true};}}
+  const has=K.filter(k=>rem.includes(k));
+  if(/各半|平分|一人一半|對分/.test(rem))return{a:K.map((k,j)=>j===0?Math.round(tot/2):tot-Math.round(tot/2)),how:'備註各半'};
+  if(has.length===1){const i=K.indexOf(has[0]);return{a:K.map((k,j)=>j===i?tot:0),how:'備註只寫'+has[0],unsure:!/全額|全部|全出|出資|自己|紅包|壓歲|零用|存款|獎/.test(rem)};}
+  return null;}
+// 每一筆買入：建議怎麼分
+let _v109R=null;
+function v109Review(){const X=_v109K();if(!X)return[];const{acc,K,pct}=X;const rows=[];
+  (acc.holdings||[]).forEach(h=>(h.transactions||[]).forEach(t=>{if(t.type!=='buy')return;const tot=_v109Tot(t);if(!(tot>0))return;
+    const lg=(acc.log||[]).find(l=>l.txnId===t.id)||{},rem=t.remark||lg.remark||'',P=_v109Parse(rem,K,tot);
+    let sp=null;if(t.splits&&t.splits.length){const s=t.splits.reduce((a,z)=>a+(+z.amt||0),0);if(s>0){const a=K.map(k=>t.splits.filter(z=>z.name===k).reduce((x,z)=>x+(+z.amt||0),0));let fa=a.map(v=>Math.round(tot*v/s));fa[fa.length-1]=tot-fa.slice(0,-1).reduce((x,y)=>x+y,0);sp=fa;}}
+    let a,st,note='';
+    if(sp&&P){const diff=sp.some((v,i)=>Math.abs(v-P.a[i])>Math.max(2,tot*0.01));if(diff){a=P.a.slice();st='warn';note=`出資寫的是 ${K.map((k,i)=>k+' '+sp[i].toLocaleString()).join('／')}，照備註改成上面這樣`;}else{a=sp;st='ok';}}
+    else if(sp){a=sp;st='ok';}
+    else if(P){a=P.a.slice();st=P.unsure?'warn':'note';if(P.unsure)note='備註看不太出來，先這樣分，請確認';}
+    else{const s=pct.reduce((x,y)=>x+y,0)||K.length;a=K.map((k,i)=>Math.round(tot*(pct[i]||1)/s));a[a.length-1]=tot-a.slice(0,-1).reduce((x,y)=>x+y,0);st='def';}
+    rows.push({h,t,tot,rem,a,st,note,how:P?P.how:''});}));
+  rows.sort((x,y)=>(x.t.date||'').localeCompare(y.t.date||''));return rows;}
+// ── 預覽視窗 ──
+let _v109F='warn';
+function v109Open(){const X=_v109K();if(!X)return toast('找不到琁＆軒的共同帳戶');_v109R=v109Review();_v109F=_v109R.some(r=>r.st==='warn')?'warn':'all';v109Paint();document.getElementById('v109m').style.display='flex';}
+function v109Close(){const m=document.getElementById('v109m');if(m)m.style.display='none';}
+function _v109Sum(){const X=_v109K(),K=X.K,s=K.map(()=>0),n=K.map(()=>0);(_v109R||[]).forEach(r=>r.a.forEach((v,i)=>{s[i]+=v;if(v>0)n[i]++;}));return{K,s,n};}
+function v109Paint(){let bg=document.getElementById('v109m');if(!bg){bg=document.createElement('div');bg.id='v109m';document.body.appendChild(bg);bg.addEventListener('click',e=>{if(e.target===bg)v109Close();});}
+  const X=_v109K();if(!X)return;const{K,p,acc}=X,R=_v109R||[],W=R.filter(r=>r.st==='warn'),L=_v109F==='warn'?W:R,S=_v109Sum();
+  const hs=(acc.holdings||[]).map(h=>({c:h.code,n:(h.transactions||[]).reduce((a,t)=>a+(t.type==='sell'?-1:1)*(t.shares||(t.lots||0)*1000),0)})).filter(x=>x.n>0);
+  const divN=(acc.log||[]).filter(l=>l.type==='div').length,col=['#6d28d9','#be123c'];
+  bg.innerHTML=`<div class="v109-box"><div class="v109-t">✂️ 把「${_ae(p)}」拆成 ${K.map(_ae).join('、')} 兩個獨立帳戶</div>
+   <div class="v109-joint"><b>${_ae(p)}</b> <span class="v96-type">共同帳戶</span><div class=mu>${hs.map(x=>`${_ae(x.c)} ${x.n.toLocaleString()} 股`).join('・')||'沒有持股'}・買入 ${R.length} 筆・股息 ${divN} 筆</div></div>
+   <div class="v109-ar">▼ 照每一筆是誰出的錢分</div>
+   <div class="v109-two">${K.map((k,i)=>`<div style="border-color:${col[i%2]}55;background:${col[i%2]}0d"><b style="color:${col[i%2]};font-size:15px">${_ae(k)}</b><div class=mu>出資 <b class="v15-mono" style="color:#0f172a">$${S.s[i].toLocaleString()}</b>・${S.n[i]} 筆有出錢</div></div>`).join('')}</div>
+   <div class="v109-h"><b>核對每一筆是誰出的錢</b><span class=mu>共 ${R.length} 筆${W.length?`・<b style="color:#b45309">${W.length} 筆要你看一下</b>`:'・都對得上 ✓'}</span>
+    <span class="v109-ch"><span class="${_v109F==='warn'?'on':''}" onclick="_v109F='warn';v109Paint()">⚠️ 要看的 ${W.length} 筆</span><span class="${_v109F==='all'?'on':''}" onclick="_v109F='all';v109Paint()">全部 ${R.length} 筆</span></span></div>
+   <div class="v109-tw"><table class="v109-tb"><tr><th>日期</th><th>買入</th><th>備註</th>${K.map(k=>`<th class="r">${_ae(k)}</th>`).join('')}<th></th></tr>
+    ${L.length?L.map(r=>{const i=R.indexOf(r),tag=r.st==='ok'?'<span class="ok">✅ 照出資</span>':r.st==='note'?`<span class="nt">📝 ${_ae(r.how||'照備註')}</span>`:r.st==='def'?'<span class=mu>預設比例</span>':'<span class="wa">⚠️ 請確認</span>';
+      return`<tr class="${r.st}"><td class="v15-mono">${_b6md(r.t.date)}</td><td>${_ae(r.h.code)} ${(r.t.shares||0).toLocaleString()} 股<div class=mu>$${r.tot.toLocaleString()}</div></td><td class="rm">${_ae(r.rem)||'<span class=mu>—</span>'}${r.note?`<div class="wn">${_ae(r.note)}</div>`:''}</td>
+       ${K.map((k,j)=>`<td class="r"><input type="number" value="${r.a[j]}" onchange="v109Set(${i},${j},this.value)"></td>`).join('')}<td>${tag}</td></tr>`;}).join(''):`<tr><td colspan="${4+K.length}" class=mu style="text-align:center;padding:14px">沒有要核對的了 ✓</td></tr>`}</table></div>
+   <div class="mu" style="margin-top:8px;line-height:1.7">・兩個人的金額加起來一定等於那一筆的總金額，改一邊另一邊自動補<br>・股數照金額比例分成整數，股息照入帳當時各自的股數分<br>・定期定額照預設比例拆成兩筆；拆之前自動備份，30 天內可以一鍵還原</div>
+   <div class="v109-bt"><button onclick="v109Close()">取消</button><button class="p" onclick="v109Do()">確定拆開</button></div></div>`;}
+function v109Set(i,j,v){const r=_v109R[i];if(!r)return;v=Math.max(0,Math.min(r.tot,Math.round(+v||0)));r.a[j]=v;if(r.a.length===2)r.a[1-j]=r.tot-v;else{const o=r.a.reduce((a,b,k)=>k===j?a:a+b,0);if(o+v!==r.tot)r.a[r.a.length-1===j?0:r.a.length-1]+=r.tot-o-v;}r.st=r.st==='warn'?'fix':r.st;r.edited=1;v109Paint();}
+// ── 真的拆 ──
+function v109Do(){const X=_v109K();if(!X)return;const f=getFamilyDB(),{p,acc,K,pct}=X;
+  if(K.some(k=>f.members.includes(k)&&k!==p))return toast('已經有同名的成員，先改名再拆');
+  if(!confirm(`確定把「${p}」拆成 ${K.join('、')} 兩個獨立帳戶？\n（會先自動備份，30 天內可以還原）`))return;
+  const bak={date:_twToday(),ts:Date.now(),parent:p,acc:JSON.parse(JSON.stringify(acc)),members:f.members.slice(),targets:JSON.parse(JSON.stringify(f.targets||{})),autoPlans:JSON.parse(JSON.stringify(f.autoPlans||[])),kidsMerge:f.kidsMerge};
+  try{(_v109R||v109Review()).forEach(r=>{r.t.splits=K.map((k,i)=>({name:k,amt:r.a[i]}));});
+    _famKidCache=null;const out=famKidAlloc(p);const mapLog={};(acc.log||[]).forEach(l=>{if(l.txnId)mapLog[l.txnId]=l;});
+    const N={};K.forEach((k,i)=>{const o=out[k]||{holdings:[],log:[]};
+      const hold=o.holdings.map(h=>({id:h.id,code:h.code,name:h.name,url:h.url||'',transactions:h.transactions.filter(t=>(+t.shares||0)>0).map(t=>{const x={...t};delete x._amt;delete x._r;delete x.splits;x.price=Math.round((+x.price||0)*10000)/10000;x.fee=Math.round((+x.fee||0)*100)/100;return x;})})).filter(h=>h.transactions.length);
+      const log=o.log.filter(l=>l.type==='div'?(+l.amount||0)>0:(+l.shares||0)>0).map(l=>{const x={...l};const pl=l.txnId&&mapLog[l.txnId];if(pl){['auto','autoKey','src'].forEach(z=>{if(pl[z]!=null&&x[z]==null)x[z]=pl[z];});}x.fee=Math.round((+x.fee||0)*100)/100;return x;}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      // 每週市值：照當時各自的成本比例分
+      const costAt=d=>hold.reduce((a,h)=>a+h.transactions.filter(t=>(t.date||'')<=d).reduce((s,t)=>s+(t.type==='sell'?-1:1)*(+t.shares||0)*(+t.price||0),0),0);
+      N[k]={holdings:hold,log,_costAt:costAt};});
+    (acc.mktHistory||[]).forEach(r=>{const c=K.map(k=>Math.max(0,N[k]._costAt(r.date))),s=c.reduce((a,b)=>a+b,0);K.forEach((k,i)=>{(N[k].mktHistory=N[k].mktHistory||[]).push({...r,mkt:Math.round((+r.mkt||0)*(s>0?c[i]/s:1/K.length))});});});
+    const at=f.members.indexOf(p);f.members.splice(at,1,...K);K.forEach(k=>{const a=N[k];delete a._costAt;if(!a.mktHistory)a.mktHistory=[];f.accounts[k]=a;});delete f.accounts[p];delete f.kidsMerge;
+    if(f.targets&&p in f.targets)delete f.targets[p];K.forEach(k=>{if(f.targets&&f.targets[k]==null)f.targets[k]=300000;});
+    // 定期定額：照預設比例拆成兩筆
+    const sp=pct.reduce((a,b)=>a+b,0)||K.length,T=_twToday();(f.autoPlans||[]).filter(x=>x.member===p).slice().forEach(pl=>{const i0=f.autoPlans.indexOf(pl);
+      const nps=K.map((k,i)=>{const r=(pct[i]||1)/sp;return{...JSON.parse(JSON.stringify(pl)),id:uid(),member:k,shares:pl.mode==='sh'?Math.max(1,Math.round((+pl.shares||0)*r)):pl.shares,amount:pl.mode==='amt'?Math.round((+pl.amount||0)*r):pl.amount,since:T,from:pl.id};});
+      f.autoPlans.splice(i0,1,...nps);});
+    f.kidPair={names:K,pct,from:p,date:T};f._splitBak=bak;_famKidCache=null;
+    save();v109Close();try{renderFamilyMemberSel();}catch(e){}try{backToFamilyCards();}catch(e){try{renderFamilyMemberCards();}catch(_){}}
+    toast(`✅ 已拆成 ${K.join('、')} 兩個獨立帳戶`);}
+  catch(e){console.error('v109 split',e);Object.assign(f,{members:bak.members,targets:bak.targets,autoPlans:bak.autoPlans});f.accounts[p]=bak.acc;K.forEach(k=>{if(!bak.members.includes(k))delete f.accounts[k];});toast('⚠️ 拆的時候出錯，已經還原，什麼都沒改');}}
+function v109Undo(){const f=getFamilyDB(),b=f._splitBak;if(!b)return;const K=(f.kidPair||{}).names||[];
+  const added=K.some(k=>{const a=f.accounts[k];return a&&(a.log||[]).some(l=>(l.date||'')>=b.date&&!String(l.id||'').includes('_'));});
+  if(!confirm(`把 ${K.join('、')} 還原成「${b.parent}」共同帳戶？${added?'\n⚠️ 拆開以後在兩個帳戶新記的紀錄會不見（還原回拆之前的樣子）':''}`))return;
+  K.forEach(k=>delete f.accounts[k]);f.accounts[b.parent]=b.acc;f.members=b.members;f.targets=b.targets;f.autoPlans=b.autoPlans;if(b.kidsMerge)f.kidsMerge=b.kidsMerge;delete f.kidPair;delete f._splitBak;_famKidCache=null;
+  save();try{renderFamilyMemberSel();}catch(e){}try{backToFamilyCards();}catch(e){try{renderFamilyMemberCards();}catch(_){}}toast('↩ 已還原成「'+b.parent+'」');}
+// ── 第一層：拆開／還原按鈕、拆完的兩個人保留原本的顏色 ──
+function v109L1(){const g=document.getElementById('family-member-cards');if(!g)return;const f=getFamilyDB(),btn=g.querySelector('.v53-ft th .v53-btn:not(.v106-new)');
+  if(btn&&!g.querySelector('.v109-b')){if(famSplitParent())btn.insertAdjacentHTML('beforebegin',`<span class="v53-btn g v109-b" onclick="v109Open()">✂️ 拆開${_ae(famSplitParent())}</span> `);
+    else if(f._splitBak&&_dayDiff(_twToday(),f._splitBak.date)<=30)btn.insertAdjacentHTML('beforebegin',`<span class="v53-btn g v109-b" title="拆開以後 30 天內可以還原" onclick="v109Undo()">↩ 還原${_ae(f._splitBak.parent)}</span> `);}
+  const P=f.kidPair;if(P&&P.names)g.querySelectorAll('tr[onclick^="fam2Go("]').forEach(r=>{const mm=(r.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/);const m=mm?mm[1].replace(/\\(.)/g,'$1'):'';const i=P.names.indexOf(m);if(i<0)return;
+    const b=r.querySelector('.v96-bar');if(b)b.style.background=['#6d28d9','#be123c'][i%2];});}
+(function(){const _r=renderFamilyMemberCards;renderFamilyMemberCards=function(){const r=_r.apply(this,arguments);try{v109L1();}catch(e){console.warn('v109 L1',e);}return r;};})();
+// 30 天後把備份清掉（資料不要一直變大）
+setTimeout(()=>{try{const f=getFamilyDB();if(f._splitBak&&_dayDiff(_twToday(),f._splitBak.date)>30){delete f._splitBak;save();}}catch(e){}},5000);
+
+// ── 3. 快速買入「記給誰：琁／軒／兩個人一起」──
+let _v109J=false;
+function _v109Pair(m){const P=getFamilyDB().kidPair;return P&&P.names&&P.names.includes(m)&&P.names.every(k=>getFamilyDB().accounts[k])?P:null;}
+function v109QbPaint(){const mo=document.getElementById('familyQuickBuyModal');if(!mo)return;mo.querySelector('#v109-who')?.remove();mo.querySelector('#v109-js')?.remove();
+  const P=_v109Pair(_quickBuyMember)||(_v109J?getFamilyDB().kidPair:null);if(!P)return;const body=mo.querySelector('.mb');if(!body)return;
+  body.insertAdjacentHTML('afterbegin',`<div id="v109-who" class="v109-who"><span class=mu>記給誰</span><span class="v106-seg">${P.names.map(k=>`<button type="button" class="${!_v109J&&_quickBuyMember===k?'on':''}" onclick="v109Who('${_v106Js(k)}')">${_ae(k)}</button>`).join('')}<button type="button" class="${_v109J?'on':''}" onclick="v109Who('*')">兩個人一起</button></span></div>`);
+  if(_v109J){mo.querySelector('#v109-who')?.insertAdjacentHTML('afterend',`<div id="v109-js" class="v109-js">${P.names.map((k,i)=>`${_ae(k)} <input type="number" id="v109-s${i}" oninput="v109JIn(${i})"> 股`).join('　')}<div class=mu id="v109-jh"></div><div class=mu style="font-size:11.5px">下面「股數」填兩個人加起來的總股數</div></div>`);v109JDef();}}
+function v109Who(k){const g=id=>document.getElementById(id),keep={};['fqb-code-sel','fqb-new-code','fqb-new-name','fqb-date','fqb-shares','fqb-price','fqb-remark'].forEach(id=>{if(g(id))keep[id]=g(id).value;});const src=_v25Src;
+  if(k==='*'){_v109J=true;const P=getFamilyDB().kidPair,sel=g('fqb-code-sel');if(sel){const have=new Set([...sel.options].map(o=>o.value));P.names.forEach(n=>(getFamilyDB().accounts[n].holdings||[]).forEach(h=>{if(!have.has(h.code)){have.add(h.code);const o=document.createElement('option');o.value=h.code;o.textContent=h.code+' '+(h.name||'');sel.insertBefore(o,sel.querySelector('option[value="__new__"]'));}}));}
+    const t=g('fqb-title');if(t)t.textContent='+ 買入（'+P.names.join('＋')+'）';}
+  else{openFamilyQuickBuy(k);const sel=g('fqb-code-sel');Object.entries(keep).forEach(([id,v])=>{const e=g(id);if(!e)return;if(id==='fqb-code-sel'&&v&&v!=='__new__'&&![...e.options].some(o=>o.value===v)){e.value='__new__';g('fqb-new-wrap')&&(g('fqb-new-wrap').style.display='');g('fqb-new-code').value=v;return;}e.value=v;});
+    try{sel&&sel.dispatchEvent(new Event('change'));}catch(e){}['fqb-shares','fqb-price','fqb-date'].forEach(id=>{const e=g(id);if(e&&keep[id]!=null)e.value=keep[id];e&&e.dispatchEvent(new Event('input',{bubbles:true}));});}
+  _v25Src=src;v109QbPaint();try{v25QbChips();}catch(e){}}
+function v109JDef(){const P=getFamilyDB().kidPair,S=parseFloat(document.getElementById('fqb-shares')?.value)||0,sp=P.pct.reduce((a,b)=>a+b,0)||P.names.length;
+  let a=P.names.map((k,i)=>Math.floor(S*(P.pct[i]||1)/sp));a[a.length-1]=S-a.slice(0,-1).reduce((x,y)=>x+y,0);a.forEach((v,i)=>{const e=document.getElementById('v109-s'+i);if(e)e.value=v;});v109JHint();}
+function v109JIn(i){const P=getFamilyDB().kidPair,S=parseFloat(document.getElementById('fqb-shares')?.value)||0,e=document.getElementById('v109-s'+i);if(P.names.length===2&&e){const o=document.getElementById('v109-s'+(1-i));if(o)o.value=Math.max(0,S-(+e.value||0));}v109JHint();}
+function v109JHint(){const P=getFamilyDB().kidPair,S=parseFloat(document.getElementById('fqb-shares')?.value)||0,v=P.names.map((k,i)=>+document.getElementById('v109-s'+i)?.value||0),h=document.getElementById('v109-jh');
+  if(h)h.innerHTML=v.reduce((a,b)=>a+b,0)===S?`存檔後：${P.names.map((k,i)=>`${_ae(k)} 記 ${v[i].toLocaleString()} 股`).join('、')}，手續費照股數分`:`<span style="color:#b45309">兩個人加起來要等於 ${S.toLocaleString()} 股</span>`;}
+(function(){const o=openFamilyQuickBuy;openFamilyQuickBuy=function(m){_v109J=false;const r=o.apply(this,arguments);try{v109QbPaint();}catch(e){console.warn('v109 qb',e);}return r;};})();
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fqb-shares'&&_v109J)v109JDef();});
+(function(){const o=saveQuickBuy;saveQuickBuy=function(){if(!_v109J)return o.apply(this,arguments);
+  const P=getFamilyDB().kidPair,g=id=>document.getElementById(id),S=parseFloat(g('fqb-shares').value)||0,px=parseFloat(g('fqb-price').value)||0,v=P.names.map((k,i)=>+g('v109-s'+i)?.value||0);
+  if(!(S>0))return toast('請輸入股數');if(v.reduce((a,b)=>a+b,0)!==S)return toast(`兩個人加起來要等於 ${S} 股`);
+  const totFee=Math.max(1,Math.round(S*px*0.001425*0.28)),rem=g('fqb-remark').value,src=_v25Src,before={};P.names.forEach(k=>before[k]=new Set((getFamilyDB().accounts[k].log||[]).map(l=>l.id)));
+  const _c=window.confirm,_t=window.toast,msgs=[];let ok=0,fail=null;window.confirm=()=>true;window.toast=m=>msgs.push(m);const m0=_quickBuyMember;
+  try{for(let i=0;i<P.names.length;i++){const k=P.names[i];if(!(v[i]>0))continue;_quickBuyMember=k;g('fqb-shares').value=v[i];g('fqb-remark').value=(rem?rem+'・':'')+`兩人一起買（共 ${S.toLocaleString()} 股）`;_v25Src=src;msgs.length=0;
+      o.call(this);if(!(getFamilyDB().accounts[k].log||[]).some(l=>!before[k].has(l.id))){fail=msgs.filter(x=>!/^✅/.test(x)).pop()||'沒有存成功';break;}ok++;}}
+  finally{window.confirm=_c;window.toast=_t;g('fqb-shares').value=S;g('fqb-remark').value=rem;}
+  if(fail){if(ok)toast('⚠️ 只記了一個人，另一個沒存成功：'+fail);else{_quickBuyMember=m0;toast(fail);try{document.getElementById('familyQuickBuyModal').classList.add('open');}catch(e){}}if(!ok)return;}
+  // 手續費照股數分（合計＝一張單的手續費）
+  try{let left=totFee;const L=P.names.map((k,i)=>{const a=getFamilyDB().accounts[k];return{a,l:(a.log||[]).find(l=>!before[k].has(l.id)&&l.type==='buy'),sh:v[i]};}).filter(x=>x.l);
+    L.forEach((x,j)=>{const fee=j===L.length-1?left:Math.round(totFee*x.sh/S);left-=fee;const t=_famTxnOf(x.a,x.l);x.l.fee=fee;x.l.amount=Math.round(x.sh*px+fee);if(t)t.fee=fee;});save();}catch(e){console.warn('v109 fee',e);}
+  _v109J=false;try{closeModal('familyQuickBuyModal');}catch(e){}try{const cm=curFamilyMember();if(cm)fam2Paint();else renderFamilyMemberCards();}catch(e){}
+  toast(`✅ 已記給 ${P.names.filter((k,i)=>v[i]>0).map((k,i)=>k).join('、')}（共 ${S.toLocaleString()} 股）`);return;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
