@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v111';
+const DASH_VER='v112';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25155,10 +25155,20 @@ body.privacy #inv-detail-modal-body .irow-txn-note.v45-hv2{visibility:visible!im
 .v111-ged{margin-left:auto;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;padding:3px 9px;border-radius:8px}.v111-ged:hover{background:#f1f5f9;color:#0f172a}
 .v111-ic{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none}.v111-ic svg{width:17px;height:17px}
 .v111-ic.big{width:40px;height:40px;border-radius:13px;cursor:pointer}.v111-ic.big svg{width:21px;height:21px}
-.v111-jt{background:#f5f3ff;cursor:pointer}.v111-jt:hover{background:#ede9fe}.v111-jt td{vertical-align:middle}
-.v111-jn{display:flex;align-items:center;gap:8px}.v111-jn b{color:#4c1d95;font-size:14.5px}.v111-ar{color:#7c3aed;font-weight:800;width:14px}
-.v111-jhs{display:flex;flex-wrap:wrap;gap:6px 18px}.v111-jh{font-size:12.5px;color:#475569;white-space:nowrap}.v111-jh b{font-family:'JetBrains Mono',monospace;color:#0f172a}
-.v111-jh em{font-style:normal;font-family:'JetBrains Mono',monospace;font-weight:800;color:#4c1d95}.v111-jh small{display:block;font-size:11px;color:#94a3b8;margin-top:1px}
+.v111-jt>td{padding:6px 10px 10px!important;background:transparent!important;cursor:default}
+.v111-jc{background:#f8f7ff;border:1px solid #ebe8fb;border-radius:14px;padding:10px 14px 12px}
+.v111-jtop{display:flex;align-items:center;gap:10px;cursor:pointer}.v111-ar{color:#7c3aed;font-weight:800;width:12px;font-size:12px}
+.v111-jav{width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid #ebe8fb;color:#6d28d9;display:inline-flex;align-items:center;justify-content:center;flex:none}.v111-jav svg{width:17px;height:17px}
+.v111-jtt b{font-size:14px;color:#2e1065}.v111-jtt small{display:block;font-size:11.5px;color:#7c6bb0;margin-top:1px}
+.v111-who{margin-left:auto;display:flex;gap:12px;font-size:12px;color:#64748b;font-weight:600}.v111-who i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.v111-cta{font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:9px;background:#6d28d9;color:#fff;white-space:nowrap;cursor:pointer}.v111-cta:hover{background:#5b21b6}
+.v111-tls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.v111-tl{background:#fff;border:1px solid #efedfb;border-radius:11px;padding:8px 11px}
+.v111-tc{display:flex;align-items:baseline;gap:6px;min-width:0}.v111-tc b{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#1e1b4b}.v111-tc span{font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v111-tv{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:#1e1b4b;margin:3px 0 6px}.v111-tv small{font-size:11px;font-weight:500;color:#94a3b8;margin-left:3px;font-family:'Noto Sans TC',sans-serif}
+.v111-ts{display:flex;gap:2px;height:4px}.v111-ts i{display:block;height:100%;border-radius:2px}
+.v111-tn{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;margin-top:4px}
+.v111-kc{display:flex;align-items:center;gap:14px;font-size:13.5px;font-weight:700;color:#0f172a}.v111-kc i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}.v111-kc .v111-sb{margin-left:auto}
 tr.v111-kid>td:first-child{padding-left:28px!important}tr.v111-kid{background:#fcfbff}tr.v111-hid{display:none}
 #v111m{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
 .v111-box{background:#fff;border-radius:18px;width:min(460px,100%);max-height:88vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 50px rgba(15,23,42,.2);font-family:'Noto Sans TC',sans-serif}
@@ -26222,7 +26232,7 @@ function v111Rows(){try{const body=document.getElementById('invest-l1-body');if(
     if(op){r.insertAdjacentHTML('afterend',`<div class="v111-d" onclick="event.stopPropagation()">${v111Detail(inv)}</div>`);}});}catch(e){console.warn('v111',e);}}
 (function(){const o=_renderInvestL1Body;_renderInvestL1Body=function(){const r=o.apply(this,arguments);v111Rows();return r;};})();
 
-// ══ v111 家族帳戶：自訂分類（我自己／家人／小孩…可新增、改名、換圖示）＋ 琁＆軒「共同圈」══
+// ══ v111／v112 家族帳戶：（v112：依分類上色、共同帳戶改成小卡、琁軒各自那列不放股票）自訂分類（我自己／家人／小孩…可新增、改名、換圖示）＋ 琁＆軒「共同圈」══
 //    共同圈：同一個證券戶，第一層看每檔合計股數（小字是兩人各多少），點 ▾ 打開／收起兩人各自那一列（會記住）
 const V111_IC={user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -26235,10 +26245,15 @@ const V111_IC={user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circl
  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
  gift:'<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'};
-const V111_CO=['#2563eb','#0d9488','#7c3aed','#e11d48','#d97706','#475569'];
-const V111_DEF=[{id:'me',n:'我自己',ic:'user',c:'#2563eb'},{id:'fam',n:'家人',ic:'home',c:'#0d9488'},{id:'kid',n:'小孩',ic:'smile',c:'#7c3aed'}];
+const V111_CO=['#c2410c','#b91c1c','#7c3aed','#334155','#3730a3','#9f1239','#92400e','#6b4423','#1f2937','#db2777','#2563eb'];
+const V111_DEF=[{id:'me',n:'我自己',ic:'user',c:'#c2410c'},{id:'fam',n:'家人',ic:'home',c:'#b91c1c'},{id:'kid',n:'小孩',ic:'smile',c:'#7c3aed'}];
+const V111_OLD={me:'#2563eb',fam:'#0d9488'},V111_KC=['#db2777','#2563eb'];
 function v111Ico(k,c,big){return`<span class="v111-ic${big?' big':''}" style="background:${c}1c;color:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${V111_IC[k]||V111_IC.star}</svg></span>`;}
-function v111Groups(){const f=getFamilyDB();return(Array.isArray(f.groups)&&f.groups.length?f.groups:V111_DEF).map(g=>({...g}));}
+function v111Groups(){const f=getFamilyDB();return(Array.isArray(f.groups)&&f.groups.length?f.groups:V111_DEF).map(g=>{const o={...g};if(V111_OLD[o.id]&&o.c===V111_OLD[o.id])o.c=V111_DEF.find(d=>d.id===o.id).c;return o;});}
+// v112 顏色：同一個分類同一個顏色；琁＆軒兩個小孩各用自己的顏色（預設第 1 個粉紅、第 2 個藍，分類管理可以對調）
+function v111KidCol(m){const f=getFamilyDB(),P=_v111Pair();if(!P)return null;const i=P.names.indexOf(m);if(i<0)return null;const K=f.kidCol||{};return K[m]||V111_KC[i%2];}
+function v111Col(m){const k=v111KidCol(m);if(k)return k;const G=v111Groups(),id=v111GOf(m,G);return(G.find(g=>g.id===id)||G[0]).c;}
+(function(){const o=v53FamRow;v53FamRow=function(member,mi){let k=-1,sv;try{k=mi%F1_COL.length;sv=F1_COL[k][1];F1_COL[k][1]=v111Col(member);}catch(e){k=-1;}try{return o.apply(this,arguments);}finally{if(k>=0)F1_COL[k][1]=sv;}};})();
 function v111GOf(m,G){const f=getFamilyDB();G=G||v111Groups();const id=(f.memberGroup||{})[m];if(id&&G.some(g=>g.id===id))return id;
   const P=f.kidPair;const d=P&&P.names&&P.names.includes(m)?'kid':(f.accounts[m]&&f.accounts[m].special)?'me':'fam';return G.some(g=>g.id===d)?d:G[0].id;}
 function _v111Pair(){const f=getFamilyDB(),P=f.kidPair;return P&&P.names&&P.names.length>1&&P.names.every(k=>f.members.includes(k)&&f.accounts[k])?P:null;}
@@ -26250,21 +26265,24 @@ function v111JHold(P){const M={};P.names.forEach((k,i)=>(getFamilyAccount(k).hol
 function _v111Sh(n){return(Math.round(n*1000)/1000).toLocaleString();}
 function v111Fam(){try{const g=document.getElementById('family-member-cards');if(!g)return;const tb=g.querySelector('.v53-ft tbody');if(!tb)return;
   tb.querySelectorAll('.v111-gh,.v111-jt').forEach(x=>x.remove());const G=v111Groups(),P=_v111Pair(),R={},order=[];
-  tb.querySelectorAll('tr[onclick^="fam2Go("]').forEach(r=>{const mm=(r.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/);const m=mm?mm[1].replace(/\\(.)/g,'$1'):'';if(!m)return;R[m]=r;order.push(m);r.classList.remove('v111-kid','v111-hid');});
+  tb.querySelectorAll('tr[onclick^="fam2Go("]').forEach(r=>{const mm=(r.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/);const m=mm?mm[1].replace(/\\(.)/g,'$1'):'';if(!m)return;R[m]=r;order.push(m);r.classList.remove('v111-kid','v111-hid');const vb=r.querySelector('.v96-bar');if(vb)vb.style.background=v111Col(m);});
   if(!order.length)return;const open=v111JOpen();
   G.forEach(gr=>{const ms=order.filter(m=>v111GOf(m,G)===gr.id);if(!ms.length)return;
     tb.insertAdjacentHTML('beforeend',`<tr class="v111-gh"><td colspan="4"><div class="v111-ghd">${v111Ico(gr.ic,gr.c)}<b>${_ae(gr.n)}</b><span class="v111-gn">${ms.length} 個帳戶</span><span class="v111-ged" onclick="event.stopPropagation();v111Mgr()">✎ 分類</span></div></td></tr>`);
     const kids=P?ms.filter(m=>P.names.includes(m)):[],pairHere=P&&kids.length===P.names.length;
-    ms.forEach(m=>{if(pairHere&&m===kids[0]){const H=v111JHold(P),nm=P.names.map(_ae).join('＆');
-        tb.insertAdjacentHTML('beforeend',`<tr class="v111-jt" onclick="v111JTog()" title="點一下${open?'收起':'打開'}${nm}"><td><div class="v111-jn"><span class="v111-ar">${open?'▾':'▸'}</span><div><b>${nm} 共同圈</b><div class="v15-sub">同一個證券戶・合計 ${H.length} 檔</div></div></div></td>
-          <td colspan="2"><div class="v111-jhs">${H.length?H.map(o=>`<span class="v111-jh"><b>${_ae(o.code)}</b> 合計 <em>${_v111Sh(o.sh.reduce((a,b)=>a+b,0))}</em> 股<small>${P.names.map((k,i)=>`${_ae(k)} ${_v111Sh(o.sh[i])}`).join('／')}</small></span>`).join(''):'<span class="v15-sub">還沒有持股</span>'}</div></td>
-          <td class="v53-fa"><span class="v53-btn" style="color:#5b21b6" onclick="event.stopPropagation();v111JBuy()">💰 兩人一起存入</span></td></tr>`);
-        P.names.forEach(k=>{const r=R[k];if(!r)return;r.classList.add('v111-kid');if(!open)r.classList.add('v111-hid');tb.appendChild(r);});return;}
+    ms.forEach(m=>{if(pairHere&&m===kids[0]){const H=v111JHold(P),nm=P.names.map(_ae).join('＆'),KC=P.names.map(k=>v111KidCol(k));let last='';P.names.forEach(k=>(getFamilyAccount(k).holdings||[]).forEach(h=>(h.transactions||[]).forEach(t=>{if(t.type==='buy'&&String(t.date)>last)last=String(t.date);})));
+        const tiles=H.map(o=>{const t=o.sh.reduce((x,y)=>x+y,0)||1;return`<div class="v111-tl"><div class="v111-tc"><b>${_ae(o.code)}</b><span>${_ae(o.name||'')}</span></div><div class="v111-tv">${_v111Sh(t)}<small>股</small></div><div class="v111-ts">${o.sh.map((x,i)=>`<i style="width:${(x/t*100).toFixed(1)}%;background:${KC[i]}"></i>`).join('')}</div><div class="v111-tn">${o.sh.map((x,i)=>`<span style="color:${KC[i]}">${_v111Sh(x)}</span>`).join('')}</div></div>`;}).join('');
+        tb.insertAdjacentHTML('beforeend',`<tr class="v111-jt"><td colspan="4"><div class="v111-jc"><div class="v111-jtop" onclick="v111JTog()" title="點一下${open?'收起':'打開'}${nm}各自的帳戶"><span class="v111-ar">${open?'▾':'▸'}</span><span class="v111-jav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${V111_IC.users}</svg></span>
+          <div class="v111-jtt"><b>${nm} 共同帳戶</b><small>同一個證券戶・${H.length} 檔${last?`・最近存入 ${_b6md(last.replace(/\//g,'-'))}`:''}</small></div>
+          <span class="v111-who">${P.names.map((k,i)=>`<span><i style="background:${KC[i]}"></i>${_ae(k)}</span>`).join('')}</span><span class="v111-cta" onclick="event.stopPropagation();v111JBuy()">兩人一起存入</span></div>
+          <div class="v111-tls">${tiles||'<span class="v15-sub">還沒有持股</span>'}</div></div></td></tr>`);
+        P.names.forEach(k=>{const r=R[k];if(!r)return;r.classList.add('v111-kid');if(!open)r.classList.add('v111-hid');const cl=r.children[2];if(cl&&!cl.dataset.v112){cl.dataset.v112=1;cl.innerHTML='';}tb.appendChild(r);});return;}
       if(pairHere&&P.names.includes(m))return;tb.appendChild(R[m]);});});}catch(e){console.warn('v111 fam',e);}}
 (function(){const _r=renderFamilyMemberCards;renderFamilyMemberCards=function(){const r=_r.apply(this,arguments);v111Fam();return r;};})();
 // ── 分類管理 ──
 let _v111E=null;
-function v111Mgr(){const f=getFamilyDB();_v111E={G:v111Groups(),M:Object.fromEntries(f.members.map(m=>[m,v111GOf(m)])),sel:null};v111MDraw();}
+function v111Mgr(){const f=getFamilyDB(),P=_v111Pair();_v111E={G:v111Groups(),M:Object.fromEntries(f.members.map(m=>[m,v111GOf(m)])),KC:P?Object.fromEntries(P.names.map(k=>[k,v111KidCol(k)])):{},sel:null};v111MDraw();}
+function v111MSwap(){const K=_v111E.KC,n=Object.keys(K);if(n.length===2){const t=K[n[0]];K[n[0]]=K[n[1]];K[n[1]]=t;}v111MDraw();}
 function v111MDraw(){let el=document.getElementById('v111m');if(!el){el=document.createElement('div');el.id='v111m';el.onclick=e=>{if(e.target===el)v111MClose();};document.body.appendChild(el);}
   const E=_v111E,f=getFamilyDB(),cnt=id=>Object.values(E.M).filter(x=>x===id).length;
   el.innerHTML=`<div class="v111-box"><div class="v111-mt">分類管理<span onclick="v111MClose()">✕</span></div>
@@ -26274,13 +26292,13 @@ function v111MDraw(){let el=document.getElementById('v111m');if(!el){el=document
      ${E.sel===i?`<div class="v111-pk">${Object.keys(V111_IC).map(k=>`<span class="${g.ic===k?'on':''}" onclick="_v111E.G[${i}].ic='${k}';v111MDraw()">${v111Ico(k,g.c)}</span>`).join('')}</div>
      <div class="v111-pk co">${V111_CO.map(c=>`<span class="${g.c===c?'on':''}" style="background:${c}" onclick="_v111E.G[${i}].c='${c}';v111MDraw()"></span>`).join('')}</div>`:''}</div>`).join('')}
    <div class="v111-add" onclick="v111MAdd()">＋ 新增分類</div>
-   <div class="v111-sec">帳戶放哪一類</div>${f.members.map(m=>`<div class="v111-mr"><b>${_ae(m)}</b><select onchange="_v111E.M[${JSON.stringify(m).replace(/"/g,'&quot;')}]=this.value;v111MDraw()">${E.G.map(g=>`<option value="${g.id}"${E.M[m]===g.id?' selected':''}>${_ae(g.n||'（沒名字）')}</option>`).join('')}</select></div>`).join('')}
+   ${_v111Pair()?`<div class="v111-sec">${_v111Pair().names.map(_ae).join('＆')} 的顏色</div><div class="v111-kc">${_v111Pair().names.map(k=>`<span><i style="background:${E.KC[k]}"></i>${_ae(k)}</span>`).join('')}<span class="v111-sb" onclick="v111MSwap()">⇄ 對調</span></div>`:''}<div class="v111-sec">帳戶放哪一類</div>${f.members.map(m=>`<div class="v111-mr"><b>${_ae(m)}</b><select onchange="_v111E.M[${JSON.stringify(m).replace(/"/g,'&quot;')}]=this.value;v111MDraw()">${E.G.map(g=>`<option value="${g.id}"${E.M[m]===g.id?' selected':''}>${_ae(g.n||'（沒名字）')}</option>`).join('')}</select></div>`).join('')}
    <div class="v111-bt"><span onclick="v111MClose()">取消</span><span class="pri" onclick="v111MSave()">儲存</span></div></div>`;}
 function v111MMove(i,d){const G=_v111E.G,j=i+d;if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]];if(_v111E.sel===i)_v111E.sel=j;v111MDraw();}
 function v111MAdd(){const G=_v111E.G;G.push({id:'g'+Date.now().toString(36),n:'新分類',ic:'star',c:V111_CO[G.length%V111_CO.length]});_v111E.sel=G.length-1;v111MDraw();}
 function v111MDel(i){const E=_v111E,g=E.G[i];const n=Object.values(E.M).filter(x=>x===g.id).length;E.G.splice(i,1);const to=E.G[0].id;Object.keys(E.M).forEach(m=>{if(E.M[m]===g.id)E.M[m]=to;});E.sel=null;v111MDraw();if(n)toast(`「${g.n}」裡的 ${n} 個帳戶移到「${E.G[0].n}」`);}
 function v111MClose(){document.getElementById('v111m')?.remove();_v111E=null;}
-function v111MSave(){const E=_v111E,f=getFamilyDB();E.G.forEach(g=>{g.n=(g.n||'').trim()||'未命名';});f.groups=E.G.map(g=>({id:g.id,n:g.n,ic:g.ic,c:g.c}));f.memberGroup={...E.M};save();v111MClose();try{renderFamilyMemberCards();}catch(e){v111Fam();}toast('✅ 分類已更新');}
+function v111MSave(){const E=_v111E,f=getFamilyDB();E.G.forEach(g=>{g.n=(g.n||'').trim()||'未命名';});f.groups=E.G.map(g=>({id:g.id,n:g.n,ic:g.ic,c:g.c}));f.memberGroup={...E.M};if(Object.keys(E.KC||{}).length)f.kidCol={...E.KC};save();v111MClose();try{renderFamilyMemberCards();}catch(e){v111Fam();}toast('✅ 分類已更新');}
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
