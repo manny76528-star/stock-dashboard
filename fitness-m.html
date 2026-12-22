@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1163</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1166</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2465,7 +2465,7 @@ function cp63Seg(){try{const box=document.querySelector('.cp-n.cur .cp-cd .cp-rs
   seg.className='seg cp62';seg.innerHTML=O.map(v=>{const U=cp62Unit(v);return`<span data-v="${v}" class="${v===cur?'on':''}${v===def?' df':''}" onclick="cpRestSet('${id}',${v})" title="${cpRestTt(v)}${v===def?'（教練建議）':''}"><b>${U.n}</b>${U.u?`<small>${U.u}</small>`:''}</span>`;}).join('');}catch(e){console.warn('cp63',e);}}
 (function(){const o=cp62Seg;cp62Seg=function(){const b=document.querySelector('.cp-n.cur .cp-cd .cp-rsg');if(b)b.dataset.v62=1;cp63Seg();};})();
 // 動作清單：⏱ 2分半／2:50
-function r4Ex(id){const e=db.ex[id];if(!e)return;const was=cp63R4(id),nw=was===170?150:170;if(nw===170)e.r4=170;else delete e.r4;touch(e);
+function r4Ex(id){const e=db.ex[id];if(!e)return;const was=cp63R4(id),nw=was===170?150:170;e.r4=nw;touch(e);
   try{const D=cpD(),R=D.restBy||{};if(+R[id]===was){R[id]=nw;cpSave();}}catch(_){}save();if(V==='exd')render();else render();toast(`⏱ ${e.n}：最長的組間休息改成 ${cpRestTt(nw)}`);}
 (function(){const o=exMenu;exMenu=function(id){const r=o.apply(this,arguments);try{const e=db.ex[id],sh=document.querySelector('#ex-sh > div');if(e&&sh&&e.g!=='abs'&&e.g!=='cardio'&&!e.bw){const v=cp63R4(id),b=sh.querySelector('button[onclick*="bwEx"]');
   const html=`<button class="r4b" onclick="ex_sh_do('r4Ex','${id}')">⏱ 最長的組間休息：<b>${v===170?'2:50':'2 分半'}</b> → 改成 ${v===170?'2 分半':'2:50'}</button>`;if(b)b.insertAdjacentHTML('afterend',html);else sh.insertAdjacentHTML('beforeend',html);}}catch(e){console.warn('r4',e);}return r;};})();
@@ -2473,6 +2473,46 @@ function r4Ex(id){const e=db.ex[id];if(!e)return;const was=cp63R4(id),nw=was===1
 setTimeout(()=>{try{if(db.cfg&&db.cfg.r4Init)return;let ch=false;Object.entries(db.ex||{}).forEach(([id,e])=>{if(e&&!e.off&&e.g!=='abs'&&CP63_HEAVY.test(e.n||'')&&e.r4==null){e.r4=170;touch(e);ch=true;}});
   const D=cpD(),R=D.restBy||{};Object.keys(R).forEach(k=>{if(+R[k]===150&&cp63R4(k)===170){R[k]=170;ch=true;}});db.cfg=db.cfg||{};db.cfg.r4Init=1;if(ch){cpSave();}save();}catch(e){console.warn('r4 init',e);}},2000);
 (function(){const st=document.createElement('style');st.textContent=`.ex-sh .r4b{color:#0f766e}.ex-sh .r4b b{color:#0d9488}`;document.head.appendChild(st);})();
+// ══ v1165（2026/12/22）練完的教練課表，點已完成的動作 → 打開跟練的時候一樣的編輯框（可以改重量、次數、kg／P）
+//    以前點下去只會變成「做到一半」、看不到編輯框。改好按「✓ 這個動作結束」就恢復成完成 ══
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{
+  const s=typeof CUR!=='undefined'&&CUR?sess(CUR):null;if(!s||!s.prog||!s.end||!OPEN||!db.ex[OPEN])return r;
+  const el=document.querySelector(`.cp-map .cp-n[onclick="openEx('${OPEN}')"]`);if(!el||document.querySelector('.cp-n.v65'))return r;
+  const e=db.ex[OPEN],n=(el.querySelector('.cp-dot')||{}).textContent||'';
+  el.outerHTML=`<div class="cp-n cur v65"><span class="cp-dot cur">${esc(n)}</span><div class="cp-cd"><b style="font-size:17px">${esc(e.n)}</b><div class="v65-tip">✏️ 修改已經練完的紀錄・改好按「✓ 這個動作結束」</div>${exRow(s,{id:OPEN,...e})}</div></div>`;
+}catch(x){console.warn('v65',x);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.v65-tip{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:4px 8px;margin:4px 0 6px}`;document.head.appendChild(st);})();
+// ══ v1166（2026/12/22）重量防呆：跟這個動作上次最重的一組比（都換算成公斤），差超過 30% 就提醒
+//    W1 填完那組（有次數）馬上在那組下面出黃色提示；W2 按「這個動作結束」時還沒處理，再跳一次確認框
+//    差距剛好像 kg／P 搞混（約 2.2 倍）會多一顆「改成 P／改成 kg」，數字不動、只換單位 ══
+function wg66Ref(s,it){const L=lastSets(it.ex,s.date,s.id);if(!L||!L.sets)return null;let b=null;L.sets.forEach(x=>{if(+x.r&&+x.w){const k=wKg(x);if(!b||k>b.kg)b={kg:k,x};}});return b;}
+function wg66Chk(s,it){const out=[];try{const e=it&&db.ex[it.ex];if(!e||e.bw||e.g==='abs'||e.g==='cardio')return out;const R=wg66Ref(s,it);if(!R||R.kg<=0)return out;
+  (it.sets||[]).forEach((x,i)=>{if(!+x.r||!+x.w||x.wok||x.p)return;const kg=wKg(x),r=kg/R.kg;if(r<=1.3&&r>=0.7)return;
+    let fix=null;if(x.u!=='lb'&&r>=1.87&&r<=2.53)fix='lb';else if(x.u==='lb'&&r>=0.39&&r<=0.52)fix='kg';out.push({i,kg,r,fix,ref:R});});}catch(e){console.warn('wg66',e);}return out;}
+const _wg66k=v=>(Math.round(v*10)/10).toString();
+function wg66W(x,kg,B){const t=x.u==='lb'?`${+x.w}P`:`${+x.w} kg`;return(B?`<b>${t}</b>`:`<span class="wg66-v">${t}</span>`)+(x.u==='lb'?`（≈${_wg66k(kg)} kg）`:'');}
+function wg66Txt(it,f,B){const x=it.sets[f.i];return`第 ${f.i+1} 組 ${wg66W(x,f.kg,B)} 比上次最重 ${wg66W(f.ref.x,f.ref.kg,B)} ${f.r>1?'重':'輕'}了 ${Math.round(Math.abs(f.r-1)*100)}%`;}
+function wg66Paint(){try{document.querySelectorAll('.wg66').forEach(x=>x.remove());if(!OPEN||!CUR)return;const ed=document.querySelector('.ed');if(!ed)return;const[s,it]=curIt();if(!it)return;const e=db.ex[it.ex];
+  const rows=ed.querySelectorAll('.st');wg66Chk(s,it).forEach(f=>{const row=rows[f.i];if(!row)return;
+    row.insertAdjacentHTML('afterend',`<div class="wg66">⚠️ ${wg66Txt(it,f,1)}${f.fix?`，是不是單位選錯了？`:'，確定沒填錯嗎？'}<div class="wg66-b">${f.fix?`<button class="pri" onclick="wg66Fix('${f.fix}')">改成 ${f.fix==='lb'?'P':'kg'}</button>`:''}<button onclick="wg66Ok(${f.i})">沒錯，就是 ${it.sets[f.i].u==='lb'?+it.sets[f.i].w+'P':+it.sets[f.i].w+' kg'}</button></div></div>`);});}catch(x){console.warn('wg66 paint',x);}}
+function wg66Fix(u){try{setU(u);}catch(e){console.warn(e);}toast(`已改成 ${u==='lb'?'P（磅）':'kg'}，數字沒動`);}
+function wg66Ok(i){const[s,it]=curIt();if(it&&it.sets[i]){it.sets[i].wok=1;touch(s);save();}wg66Paint();}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(OPEN)wg66Paint();}catch(e){}return r;};})();
+(function(){const o=setR;setR=function(){const r=o.apply(this,arguments);wg66Paint();return r;};})();
+(function(){const o=setW;setW=function(i){try{const[s,it]=curIt();if(it&&it.sets[i])delete it.sets[i].wok;}catch(e){}const r=o.apply(this,arguments);wg66Paint();return r;};})();
+(function(){const o=stepW;stepW=function(i){try{const[s,it]=curIt();if(it&&it.sets[i])delete it.sets[i].wok;}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=doneEx;doneEx=function(){const args=arguments,self=this;try{if(!window._wg66ok){const[s,it]=curIt();const F=s&&it?wg66Chk(s,it):[];
+  if(F.length){const e=db.ex[it.ex],fx=F.find(f=>f.fix);document.getElementById('v58d')?.remove();const el=document.createElement('div');el.id='v58d';
+    el.innerHTML=`<div class="v58-in"><b>重量好像怪怪的</b><div class="mu" style="line-height:1.6;margin-top:4px">${esc(e.n)}：${F.map(f=>wg66Txt(it,f)).join('<br>')}${fx?'<br>是不是單位選錯了？':''}</div>
+      <div class="v58-bt" style="flex-wrap:wrap">${fx?`<button class="btn ok" id="wg66f" style="flex:1 1 100%">改成 ${fx.fix==='lb'?'P':'kg'} 再結束</button>`:''}<button class="btn gh" id="wg66n">回去看看</button><button class="btn ${fx?'gh':'ok'}" id="wg66y">沒錯，結束</button></div></div>`;
+    el.onclick=ev=>{if(ev.target===el)el.remove();};document.body.appendChild(el);
+    const go=()=>{window._wg66ok=1;try{doneEx.apply(self,args);}finally{window._wg66ok=0;}};
+    el.querySelector('#wg66n').onclick=()=>el.remove();
+    el.querySelector('#wg66y').onclick=()=>{el.remove();F.forEach(f=>{it.sets[f.i].wok=1;});touch(s);save();go();};
+    if(fx)el.querySelector('#wg66f').onclick=ev=>{el.remove();try{setU(fx.fix);}catch(x){console.warn(x);}go();};
+    return;}}}catch(x){console.warn('wg66 end',x);}return o.apply(this,arguments);};})();
+(function(){const st=document.createElement('style');st.textContent=`.wg66{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.55;margin:2px 0 6px}.wg66 b{color:#78350f}
+.wg66-v{font-weight:800;color:#0f172a;display:inline!important;font-size:inherit!important;margin:0!important}.wg66-b{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.wg66-b button{font:inherit;font-size:12.5px;font-weight:700;border-radius:8px;padding:5px 11px;border:1px solid #e2e8f0;background:#fff;color:#334155}.wg66-b button.pri{background:#0d9488;border-color:#0d9488;color:#fff}`;document.head.appendChild(st);})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>

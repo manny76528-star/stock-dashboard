@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1136</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1137</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1581,6 +1581,13 @@ TABS.push(['plan','🎖️ 訓練計畫']);
 .kpc-tb{width:100%;border-collapse:collapse;font-size:13px}.kpc-tb td{padding:5px 6px;border-bottom:1px solid #f1f5f9}
 `;document.head.appendChild(st);})();
 
+// ══ v1137（2026/12/22）動作「⋯」選單：⏱ 最長的組間休息 2 分半 ↔ 2:50（跟手機版 v1163 同一個設定，會同步）══
+function r4DOf(id){const e=db.ex[id];return e&&+e.r4===170?170:150;}
+function r4DEx(id){const e=db.ex[id];if(!e)return;const nw=r4DOf(id)===170?150:170;e.r4=nw;touch(e);save();render();
+  const m=`⏱ ${e.n}：最長的組間休息改成 ${nw===170?'2:50':'2 分半'}（手機教練模式第 4 格）`;if(typeof toast==='function')toast(m);else alert(m);}
+(function(){const o=exMenu;exMenu=function(id,ev){const r=o.apply(this,arguments);try{const e=db.ex[id],m=document.getElementById('v34-mn');
+  if(e&&m&&e.g!=='abs'&&e.g!=='cardio'&&!e.bw){const v=r4DOf(id);m.insertAdjacentHTML('beforeend',`<div class="v34-mi r4d" onclick="document.getElementById('v34-mn').remove();r4DEx('${id}')">⏱ 最長休息 <b>${v===170?'2:50':'2分半'}</b> → ${v===170?'2分半':'2:50'}</div>`);}}catch(x){console.warn('r4d',x);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.v34-mi.r4d{border-top:1px solid #e2e8f0;color:#0f766e;white-space:nowrap}.v34-mi.r4d b{color:#0d9488}`;document.head.appendChild(st);})();
 try{render();}catch(e){}
 
 </script>
