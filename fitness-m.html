@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1159</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1160</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2419,6 +2419,14 @@ pre.cp-rep.v59-o{white-space:pre-wrap}
 .v59-mo{font-size:12.5px;color:#0d9488;font-weight:700;margin:-4px 0 10px;cursor:pointer;text-align:left}
 `;document.head.appendChild(st);})();
 
+// ══ v1160（2026/12/22）教練課表：下面「▶ 開始」按鈕和上面亮起來的那一天不一樣 → 修正
+//    原因：點過某一天的卡片會記住（cp_pick），但卡片亮的永遠是「建議的下一天」；記住的那天又不會過期，隔天還在
+//    改成：亮的那張＝按鈕要開始的那天；點卡片只記到當天，隔天回到「建議的下一天」═══
+(function(){const o=cpPickDay;cpPickDay=function(){try{if(localStorage.getItem('cp_pick')&&localStorage.getItem('cp_pick_d')!==today()){localStorage.removeItem('cp_pick');localStorage.removeItem('cp_pick_d');}}catch(e){}return o.apply(this,arguments);};})();
+function cp60Pick(n){try{localStorage.setItem('cp_pick',n);localStorage.setItem('cp_pick_d',today());}catch(e){}render();}
+function cp60Fix(){const cards=document.querySelectorAll('#app .cp-day');if(!cards.length)return;let d=null;try{d=cpPickDay();}catch(e){}
+  cards.forEach(c=>{const n=c.querySelector('b')?.textContent||'';c.classList.toggle('on',!!d&&n===d.name);const oc=c.getAttribute('onclick')||'';if(oc.includes("setItem('cp_pick'"))c.setAttribute('onclick',`cp60Pick('${n.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`);});}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home')cp60Fix();}catch(e){console.warn('cp60',e);}return r;};})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
