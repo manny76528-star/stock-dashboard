@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1160</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1161</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2427,6 +2427,12 @@ function cp60Pick(n){try{localStorage.setItem('cp_pick',n);localStorage.setItem(
 function cp60Fix(){const cards=document.querySelectorAll('#app .cp-day');if(!cards.length)return;let d=null;try{d=cpPickDay();}catch(e){}
   cards.forEach(c=>{const n=c.querySelector('b')?.textContent||'';c.classList.toggle('on',!!d&&n===d.name);const oc=c.getAttribute('onclick')||'';if(oc.includes("setItem('cp_pick'"))c.setAttribute('onclick',`cp60Pick('${n.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')`);});}
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home')cp60Fix();}catch(e){console.warn('cp60',e);}return r;};})();
+// ══ v1161（2026/12/22）教練課表：填完一組的次數，上面的「●○ 第 2／2 組」馬上跟著變（原本要等畫面重畫才更新，看起來像還在第 1 組）══
+function cp61Dots(){try{const s=sess(CUR);if(!s||!s.prog||s.prog.free)return;const d=cpDay(s);if(!d)return;const ci=cpCurIdx(s);if(ci<0)return;const it=d.items[ci];if(!it||it.cardio)return;
+  const k=cpSetsDone(s,ci,it),N=+it.sets||0;if(!N)return;
+  document.querySelectorAll('.cp-dots').forEach(el=>{el.innerHTML=`${Array.from({length:N},(_,j)=>`<i class="${j<k?'d':''}"></i>`).join('')}<span>${k<N?`第 ${k+1}／${N} 組`:`${N} 組都做完`}</span>`;});}catch(e){console.warn('cp61',e);}}
+['setR','rmSet','addSet'].forEach(n=>{if(typeof window[n]!=='function')return;const o=window[n];window[n]=function(){const r=o.apply(this,arguments);cp61Dots();return r;};});
+
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
