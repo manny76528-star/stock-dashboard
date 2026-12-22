@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1161</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1163</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2433,6 +2433,46 @@ function cp61Dots(){try{const s=sess(CUR);if(!s||!s.prog||s.prog.free)return;con
   document.querySelectorAll('.cp-dots').forEach(el=>{el.innerHTML=`${Array.from({length:N},(_,j)=>`<i class="${j<k?'d':''}"></i>`).join('')}<span>${k<N?`第 ${k+1}／${N} 組`:`${N} 組都做完`}</span>`;});}catch(e){console.warn('cp61',e);}}
 ['setR','rmSet','addSet'].forEach(n=>{if(typeof window[n]!=='function')return;const o=window[n];window[n]=function(){const r=o.apply(this,arguments);cp61Dots();return r;};});
 
+// ══ v1162（2026/12/22）組間休息：60 秒、90 秒、2 分、2 分半（原本的 2分50 換成 2 分半）；樣式 S3（數字＋小單位，不擠）
+//    每個動作記住你最後一次選的（原本就有：選了就記在那個動作，下次打開同一個動作照用；隨時可以再改）══
+const CP62_OPT=[60,90,120,150];
+(function(){const o=cpRestTt;cpRestTt=function(v){v=+v;if(v===60)return'60 秒';if(v===150)return'2 分半';return o.apply(this,arguments);};})();
+function cp62Unit(v){return v<120?{n:v,u:'秒'}:v%60===30?{n:Math.floor(v/60),u:'分半'}:v%60?{n:Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),u:''}:{n:v/60,u:'分'};}
+function cp62Seg(){try{const box=document.querySelector('.cp-n.cur .cp-cd .cp-rsg');if(!box||box.dataset.v62)return;const s=sess(CUR),d=cpDay(s),ci=cpCurIdx(s),it=d&&d.items[ci];if(!it)return;const id=cpExOf(s,ci,it);if(!id)return;
+  const def=cpRestDef(s,id),cur=cpRestMine(id)||def,O=[...new Set([...CP62_OPT,def,cur])].sort((a,b)=>a-b);const seg=box.querySelector('.seg');if(!seg)return;box.dataset.v62=1;
+  seg.className='seg cp62';seg.innerHTML=O.map(v=>{const U=cp62Unit(v);return`<span data-v="${v}" class="${v===cur?'on':''}${v===def?' df':''}" onclick="cpRestSet('${id}',${v})" title="${cpRestTt(v)}${v===def?'（教練建議）':''}"><b>${U.n}</b>${U.u?`<small>${U.u}</small>`:''}</span>`;}).join('');}catch(e){console.warn('cp62',e);}}
+(function(){const o=cpRestSeg;cpRestSeg=function(){const r=o.apply(this,arguments);cp62Seg();return r;};})();
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='sess')cp62Seg();}catch(e){}return r;};})();
+// 舊的 2分50 → 2 分半
+setTimeout(()=>{try{const D=cpD(),R=D.restBy||{};let ch=false;Object.keys(R).forEach(k=>{if(+R[k]===170&&!(db.ex[k]&&+db.ex[k].r4===170)&&!CP63_HEAVY.test((db.ex[k]||{}).n||'')){R[k]=150;ch=true;}});if(ch)cpSave();}catch(e){}},1500);
+(function(){const st=document.createElement('style');st.textContent=`
+.cp-rsg .seg.cp62{display:flex;gap:4px;border:none;border-radius:0;overflow:visible;width:100%;margin-top:3px}
+.cp-rsg .seg.cp62>span{flex:1;display:flex;align-items:baseline;justify-content:center;gap:1px;padding:5px 0 4px;border:1px solid #ccfbf1;border-radius:10px;background:#fff;color:#0f766e;cursor:pointer;line-height:1}
+.cp-rsg .seg.cp62>span b{font-size:12.5px;font-weight:700;font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:-.3px}
+.cp-rsg .seg.cp62>span small{display:inline!important;font-size:9px;color:#64748b;font-weight:600}
+.cp-rsg .seg.cp62>span.on{background:#0d9488;border-color:#0d9488;color:#fff}.cp-rsg .seg.cp62>span.on small{color:#ccfbf1}
+`;document.head.appendChild(st);})();
+// ══ v1163（2026/12/22）組間休息第 4 格看動作：深蹲、臥推、滑輪下拉這類大重量動作是 2:50，其他動作是 2 分半
+//    「⚙️ 動作清單」點動作 →「✏️ 管理」→「⏱ 最長的組間休息」切換（改了之後，練那個動作時第 4 格就跟著變）
+//    2 分半一律寫「2分半」，不寫「2.5分」，免得跟 2:50 搞混══
+const CP63_HEAVY=/槓鈴深蹲|^深蹲$|槓鈴臥推|^臥推$|滑輪下拉/;
+function cp63R4(id){const e=db.ex[id];return e&&+e.r4===170?170:150;}
+(function(){const o=cpRestTt;cpRestTt=function(v){if(+v===170)return'2:50';return o.apply(this,arguments);};})();
+// 練的時候：第 4 格用這個動作的設定；之前選的是另一種長休息（2分半↔2:50）就當作選第 4 格
+(function(){const o=cpRestMine;cpRestMine=function(id){const v=o.apply(this,arguments);if((v===150||v===170)&&v!==cp63R4(id))return cp63R4(id);return v;};})();
+function cp63Seg(){try{const box=document.querySelector('.cp-n.cur .cp-cd .cp-rsg');if(!box||box.dataset.v63)return;const s=sess(CUR),d=cpDay(s),ci=cpCurIdx(s),it=d&&d.items[ci];let id=it?cpExOf(s,ci,it):null;if(!id)return;
+  const def=cpRestDef(s,id),cur=cpRestMine(id)||def,O=[...new Set([60,90,120,cp63R4(id),def,cur])].sort((a,b)=>a-b);const seg=box.querySelector('.seg');if(!seg)return;box.dataset.v63=1;
+  seg.className='seg cp62';seg.innerHTML=O.map(v=>{const U=cp62Unit(v);return`<span data-v="${v}" class="${v===cur?'on':''}${v===def?' df':''}" onclick="cpRestSet('${id}',${v})" title="${cpRestTt(v)}${v===def?'（教練建議）':''}"><b>${U.n}</b>${U.u?`<small>${U.u}</small>`:''}</span>`;}).join('');}catch(e){console.warn('cp63',e);}}
+(function(){const o=cp62Seg;cp62Seg=function(){const b=document.querySelector('.cp-n.cur .cp-cd .cp-rsg');if(b)b.dataset.v62=1;cp63Seg();};})();
+// 動作清單：⏱ 2分半／2:50
+function r4Ex(id){const e=db.ex[id];if(!e)return;const was=cp63R4(id),nw=was===170?150:170;if(nw===170)e.r4=170;else delete e.r4;touch(e);
+  try{const D=cpD(),R=D.restBy||{};if(+R[id]===was){R[id]=nw;cpSave();}}catch(_){}save();if(V==='exd')render();else render();toast(`⏱ ${e.n}：最長的組間休息改成 ${cpRestTt(nw)}`);}
+(function(){const o=exMenu;exMenu=function(id){const r=o.apply(this,arguments);try{const e=db.ex[id],sh=document.querySelector('#ex-sh > div');if(e&&sh&&e.g!=='abs'&&e.g!=='cardio'&&!e.bw){const v=cp63R4(id),b=sh.querySelector('button[onclick*="bwEx"]');
+  const html=`<button class="r4b" onclick="ex_sh_do('r4Ex','${id}')">⏱ 最長的組間休息：<b>${v===170?'2:50':'2 分半'}</b> → 改成 ${v===170?'2 分半':'2:50'}</button>`;if(b)b.insertAdjacentHTML('afterend',html);else sh.insertAdjacentHTML('beforeend',html);}}catch(e){console.warn('r4',e);}return r;};})();
+// 第一次：深蹲、臥推、滑輪下拉預設 2:50；之前（v1162）從 2分50 改成 2 分半的，這幾個動作改回 2:50
+setTimeout(()=>{try{if(db.cfg&&db.cfg.r4Init)return;let ch=false;Object.entries(db.ex||{}).forEach(([id,e])=>{if(e&&!e.off&&e.g!=='abs'&&CP63_HEAVY.test(e.n||'')&&e.r4==null){e.r4=170;touch(e);ch=true;}});
+  const D=cpD(),R=D.restBy||{};Object.keys(R).forEach(k=>{if(+R[k]===150&&cp63R4(k)===170){R[k]=170;ch=true;}});db.cfg=db.cfg||{};db.cfg.r4Init=1;if(ch){cpSave();}save();}catch(e){console.warn('r4 init',e);}},2000);
+(function(){const st=document.createElement('style');st.textContent=`.ex-sh .r4b{color:#0f766e}.ex-sh .r4b b{color:#0d9488}`;document.head.appendChild(st);})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
