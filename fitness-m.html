@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1166</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1167</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2513,6 +2513,38 @@ function wg66Ok(i){const[s,it]=curIt();if(it&&it.sets[i]){it.sets[i].wok=1;touch
     return;}}}catch(x){console.warn('wg66 end',x);}return o.apply(this,arguments);};})();
 (function(){const st=document.createElement('style');st.textContent=`.wg66{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.55;margin:2px 0 6px}.wg66 b{color:#78350f}
 .wg66-v{font-weight:800;color:#0f172a;display:inline!important;font-size:inherit!important;margin:0!important}.wg66-b{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.wg66-b button{font:inherit;font-size:12.5px;font-weight:700;border-radius:8px;padding:5px 11px;border:1px solid #e2e8f0;background:#fff;color:#334155}.wg66-b button.pri{background:#0d9488;border-color:#0d9488;color:#fff}`;document.head.appendChild(st);})();
+// ══ v1167（2026/12/22）教練課表固定星期：週一 第 1 天（上肢A）、週二 第 2 天（下肢A）、週三休、週四 第 3 天（上肢B）、週五 第 4 天（下肢B）、週六日休
+//    首頁下面的「▶ 開始」只開今天排的課表；今天練完或休息日就不出現開始。想練別天要點星期格子或課表卡，一定先跳確認框
+//    同一週（週一到週日）練過的課表不能再練（有填過組數才算練過）══
+const CP67_WD=[1,2,4,5],CP67_N=['日','一','二','三','四','五','六'];
+function cp67Sched(){const V=cpCur(),m={};if(V)V.days.forEach((d,i)=>{if(CP67_WD[i]!=null)m[CP67_WD[i]]=d.name;});return m;}
+function cp67Wd(dt){return new Date(dt+'T12:00:00').getDay();}
+function cp67Mon(dt){return addDays(dt,-((cp67Wd(dt)+6)%7));}
+function cp67Today(){return cp67Sched()[cp67Wd(today())]||null;}
+function cp67Done(name){const m=cp67Mon(today()),e=addDays(m,6);return db.sessions.filter(s=>s.prog&&!s.prog.free&&s.prog.day===name&&s.date>=m&&s.date<=e&&(s.items||[]).some(it=>(it.sets||[]).some(x=>+x.r))).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;}
+function cp67Dlg(title,sub,btns){document.getElementById('v58d')?.remove();const el=document.createElement('div');el.id='v58d';
+  el.innerHTML=`<div class="v58-in"><b>${title}</b><div class="mu" style="line-height:1.6;margin-top:4px">${sub}</div><div class="v58-bt">${btns.map((b,i)=>`<button class="btn ${b.pri?'ok':'gh'}" data-i="${i}">${b.t}</button>`).join('')}</div></div>`;
+  el.onclick=ev=>{if(ev.target===el)el.remove();};document.body.appendChild(el);el.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{el.remove();const f=btns[+x.dataset.i].f;f&&f();});}
+function cp67Block(name,dn){cp67Dlg(`${esc(name)} 這週已經練過了`,`${md(dn.date)}（週${CP67_N[cp67Wd(dn.date)]}）練完的，一週只能練一次。`,[{t:'知道了',pri:1}]);}
+function cp67Gate(name){if(window._cp67ok){window._cp67ok=0;return true;}const dn=cp67Done(name);if(dn){cp67Block(name,dn);return false;}const t=cp67Today();if(name===t)return true;
+  cp67Dlg(`今天排的是${t?`「${esc(t)}」`:'休息'}`,`確定要改練「${esc(name)}」嗎？（這週還沒練）`,[{t:'算了'},{t:`要，開始${esc(name)}`,pri:1,f:()=>{window._cp67ok=1;cpStart(name);}}]);return false;}
+(function(){const o=cpStart;cpStart=function(name){if(!cp67Gate(name))return;return o.apply(this,arguments);};})();
+// 首頁：只亮今天排的、還沒練的那天
+(function(){const o=cpPickDay;cpPickDay=function(){try{o.apply(this,arguments);const t=cp67Today(),V=cpCur();if(!t||cp67Done(t))return null;return V.days.find(d=>d.name===t)||null;}catch(e){return o.apply(this,arguments);}};})();
+cp60Pick=function(n){try{const dn=cp67Done(n);if(dn)return cp67Block(n,dn);if(n===cp67Today())return render();cpStart(n);}catch(e){console.warn('cp67',e);}};
+function cp67Home(){try{if(cpMode()!=='coach')return;const box=document.querySelector('#app .cp-dayin');if(!box||box.querySelector('.cp67-wk'))return;const S=cp67Sched(),T=today(),m=cp67Mon(T);
+  const cells=[1,2,3,4,5,6,0].map((w,k)=>{const dt=addDays(m,k),n=S[w],dn=n&&cp67Done(n),isT=dt===T,sh=n?n.replace(/肢/,''):'休息';
+    return`<div class="cp67-c${dn?' dn':''}${isT?' td':''}${n?'':' rs'}"${n&&!isT?` onclick="cp60Pick('${esc(n).replace(/'/g,"\\'")}')"`:''}>${CP67_N[w]}<small>${sh}${dn?' ✓':''}</small></div>`;}).join('');
+  const lb=box.querySelector('.mu[style*="margin-top:8px"]');const html=`<div class="cp67-wk">${cells}</div>`;if(lb){lb.insertAdjacentHTML('beforebegin',html);lb.textContent='想練別天：點上面的星期或下面的卡片（會先確認）';}else box.insertAdjacentHTML('afterbegin',html);
+  const inv={};Object.entries(S).forEach(([w,n])=>inv[n]=+w);box.querySelectorAll('.cp-day').forEach(c=>{const n=c.querySelector('b')?.textContent||'';if(inv[n]!=null&&!c.querySelector('.cp67-wd'))c.querySelector('b').insertAdjacentHTML('beforebegin',`<span class="cp67-wd">週${CP67_N[inv[n]]}</span>`);});
+  if(!openSess()&&!cpPickDay()){const t=cp67Today(),tm=S[cp67Wd(addDays(T,1))];bar(`<div class="cp67-bar">${t?`✅ 今天的${esc(t)} 練完了`:'😴 今天休息日'}・明天${tm?`練 ${esc(tm)}`:'休息'}</div>`);}}catch(e){console.warn('cp67 home',e);}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home')cp67Home();}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.cp67-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 2px}
+.cp67-c{border:1px solid #cbd5e1;border-radius:9px;text-align:center;padding:5px 0 4px;font-size:12.5px;font-weight:800;color:#334155;background:#fff;line-height:1.3}
+.cp67-c small{display:block;font-size:10.5px;font-weight:700;color:#64748b}.cp67-c.rs{color:#94a3b8;background:#f8fafc;border-color:#e2e8f0}.cp67-c.rs small{color:#94a3b8}
+.cp67-c.dn{background:#ccfbf1;border-color:#5eead4;color:#115e59}.cp67-c.dn small{color:#0f766e}.cp67-c.td{border:2px solid #0d9488;padding:4px 0 3px}
+.cp67-wd{font-size:11px;font-weight:800;color:#0f766e;background:#ccfbf1;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.cp67-bar{width:100%;text-align:center;padding:13px 10px;border-radius:14px;background:#f1f5f9;color:#475569;font-weight:800;font-size:14.5px}`;document.head.appendChild(st);})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
