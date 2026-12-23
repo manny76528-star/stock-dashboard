@@ -629,7 +629,7 @@ function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getE
   // 資產：有新資料就換新版，沒有就留原本的
   const a=m8Assets();if(a!=null)ast.innerHTML=a;
   // 版本
-  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v55');}
+  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v56');}
 // ══ v54（2026/12/21）家族買入「👫 琁＋軒 一起」：拆成兩個獨立帳戶以後，同一筆一起出錢的買入存一次、雲端同時記到兩個帳戶（手續費照股數分）══
 const FB_J='__pair__';
 function _fbPair(){const F=_fbDB(),P=F&&F.kidPair;return P&&P.names&&P.names.length===2&&P.names.every(k=>F.accounts[k])?P:null;}
@@ -736,7 +736,7 @@ const _M55K={fund:'📅',div:'💰',loan:'🏦',flex:'💳'};
 function m55DayLbl(L){if(L.length===1)return(_M55K[L[0].k]||'•')+' '+L[0].l+(L[0].k==='loan'?' 信貸':L[0].k==='div'?' 股息':'');const k=L[0].k;if(L.every(x=>x.k===k))return(_M55K[k]||'•')+' '+({fund:'基金',loan:'信貸',div:'股息',flex:'利息'}[k]||'')+' '+L.length+' 筆';return(_M55K[k]||'•')+' '+L[0].l+' 等 '+L.length+' 筆';}
 function m55Run(){const D=m55RunData();if(!D)return null;const{R,S,T,days}=D,W=340,H=170,PT=26,PB=22;const vs=S.map(x=>x.b),safe=R.safe||0;let lo=Math.min(...vs,safe,0),hi=Math.max(...vs,safe);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.12;hi+=pad;
   const X=i=>(6+i/(S.length-1)*(W-12)),Y=v=>PT+(H-PT-PB)-(v-lo)/(hi-lo)*(H-PT-PB);let d=`M0,${Y(S[0].b).toFixed(1)}`;for(let i=1;i<S.length;i++)d+=` L${X(i).toFixed(1)},${Y(S[i-1].b).toFixed(1)} L${X(i).toFixed(1)},${Y(S[i].b).toFixed(1)}`;
-  const area=d+` L${W},${H-PB} L0,${H-PB} Z`;let marks='';const big=[];
+  const area=d+` L${X(S.length-1).toFixed(1)},${H-PB} L${X(0).toFixed(1)},${H-PB} Z`;let marks='';const big=[];
   S.forEach((x,i)=>{const L=days[x.d];if(!L||!i)return;const a=L.reduce((s,e)=>s+e.a,0);const cx=X(i),cy=Y(x.b);marks+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${a>=0?'#dc2626':'#16a34a'}" stroke="#fff" stroke-width="1"/>`;if(Math.abs(a)>=5000)big.push({cx,cy,a});});
   big.forEach((b,k)=>{const up=b.a>0,w=52,yy=up?Math.max(2,b.cy-24):Math.min(H-PB-16,b.cy+8),xx=Math.min(W-w-1,Math.max(1,b.cx-w/2));marks+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${w}" height="15" rx="7.5" fill="${up?'#dc2626':'#16a34a'}"/><text x="${(xx+w/2).toFixed(1)}" y="${(yy+11).toFixed(1)}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" class="m55h">${up?'+':'−'}${fm(b.a)}</text>`;});
   let mi=0;S.forEach((x,i)=>{if(x.b<S[mi].b)mi=i;});
@@ -798,6 +798,70 @@ function m55AstFix(force){const ast=document.getElementById('pg-ast');if(!ast)re
 .m55rr .k5e{font-size:12.5px;color:#334155;margin-top:1px}.m55rr .k5r{text-align:right}.m55rr .k5b{font-size:11.5px;color:#64748b}.m55rr .k5b b{font-family:'JetBrains Mono',monospace;color:#1e3a8a;font-size:14.5px}.m55rr .k5a{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px}
 body.priv .m55h{visibility:hidden}
 .nav{display:flex!important;flex-wrap:nowrap!important}.nav button{flex:1 1 0!important;min-width:0!important;width:auto!important;padding-left:0!important;padding-right:0!important;font-size:10.5px;white-space:nowrap}`;document.head.appendChild(st);})();
+
+</script>
+<script>
+// ══ 手機版 v56（2026/12/23）
+//   ① 拿掉「今天」：底部導覽改成 資產｜股票｜家族｜基金｜借貸｜更多，打開先看資產；「📒 本月存摺」搬到資產頁最下面
+//   ② 新增「📊 基金」頁（只看）：定期定額累積投入、每週／本月／連續／下次、每檔基金、扣款日曆（可以切月份）
+//   ③ 現金跑道：隱藏金額時也照常顯示金額；右邊面積不再斜一刀 ══
+// ── 導覽 ──
+(function(){Object.assign(TT,{fund:'📊 基金'});const more=document.getElementById('pg-more');if(!document.getElementById('pg-fund')){const d=document.createElement('div');d.id='pg-fund';d.className='pg';more.parentNode.insertBefore(d,document.getElementById('pg-debt')||more);}
+  document.querySelector('.nav').innerHTML=[['ast','💰','資產'],['stock','📈','股票'],['fam','👨‍👩‍👧','家族'],['fund','📊','基金'],['debt','💳','借貸'],['more','☰','更多']].map(([p,i,t])=>`<button data-p="${p}" onclick="go('${p}')"><span>${i}</span>${t}</button>`).join('');
+  const o=go;go=function(p){if(p==='today'||!p)p='ast';return o.call(this,p);};
+  try{go(sessionStorage.getItem('m_pg')||'ast');}catch(e){go('ast');}})();
+// ── 本月存摺搬到資產頁 ──
+function m56Pass(){const ast=document.getElementById('pg-ast');if(!ast||!M)return;ast.querySelector('#m56-pass')?.remove();const w=document.createElement('div');w.id='m56-pass';w.style.marginTop='12px';
+  w.innerHTML=(typeof _m8cu!=='undefined'&&_m8cu.length&&typeof m8CuNote==='function'?m8CuNote():'')+m8Pass();ast.appendChild(w);}
+m8Today=function(){try{m56Pass();}catch(e){console.warn(e);}};
+// ── 基金 ──
+const M56_C=['#7c3aed','#2563eb','#db2777','#ea580c','#0891b2','#475569'],M56_W='日一二三四五六';
+let _m56mo=null;
+// 電腦版同步之後到昨天，排定的扣款先當作已扣（跟本月存摺的推算一樣）；電腦版下次同步就會換成真的紀錄
+function m56Est(S,L){const sd=(M&&M.date)||'',T=today();if(!sd||sd>=T)return[];const have=new Set(L.map(l=>l.fundId+'|'+l.date)),out=[];
+  for(let d=new Date(sd+'T12:00:00Z');;){d.setUTCDate(d.getUTCDate()+1);const x=d.toISOString().slice(0,10);if(x>=T)break;const w=d.getUTCDay();
+    S.forEach(f=>{if(f.enabled!==false&&(f.days||[]).includes(w)&&!have.has(f.id+'|'+x))out.push({fundId:f.id,fundName:f.name,date:x,amount:+f.amount||0,est:true});});}return out;}
+function m56Funds(){const S=(DB&&DB.settings&&DB.settings.fundDeductions)||[],L0=(DB&&DB.fundDeductionLogs)||[],L=L0.concat(m56Est(S,L0));return{F:S.map((f,i)=>({...f,col:M56_C[i%M56_C.length],logs:L.filter(l=>l.fundId===f.id)})),L};}
+function m56Next(f){if(f.enabled===false||!(f.days||[]).length)return null;const T=today(),done=new Set(f.logs.map(l=>l.date));for(let k=0;k<21;k++){const d=new Date(T+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+k);const s=d.toISOString().slice(0,10),w=d.getUTCDay();if(f.days.includes(w)&&!(k===0&&done.has(s)))return s;}return null;}
+function m56Wk(s){const d=new Date(s+'T12:00:00Z'),w=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-w);return d.toISOString().slice(0,10);}
+function m56Draw(){const pg=document.getElementById('pg-fund');if(!pg)return;const{F,L}=m56Funds();if(!F.length){pg.innerHTML='<div class="card muted">還沒有設定定期定額基金（在電腦版「股票 → 基金」設定）。</div>';return;}
+  const T=today(),ym=T.slice(0,7),tot=L.reduce((s,l)=>s+(+l.amount||0),0),st=L.map(l=>l.date).sort()[0]||'',wk=F.filter(f=>f.enabled!==false).reduce((s,f)=>s+(+f.amount||0)*((f.days||[]).length),0);
+  const mL=L.filter(l=>(l.date||'').startsWith(ym)),mT=mL.reduce((s,l)=>s+(+l.amount||0),0),mD=new Set(mL.map(l=>l.date)).size;
+  const W=new Set(L.map(l=>m56Wk(l.date)));let streak=0,cw=m56Wk(T);if(!W.has(cw)){const d=new Date(cw+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7);cw=d.toISOString().slice(0,10);}while(W.has(cw)){streak++;const d=new Date(cw+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7);cw=d.toISOString().slice(0,10);}
+  const nx=F.map(m56Next).filter(Boolean).sort()[0];
+  const rows=F.map(f=>{const sum=f.logs.reduce((s,l)=>s+(+l.amount||0),0),last=f.logs.map(l=>l.date).sort().pop(),n=m56Next(f),off=f.enabled===false;
+    return`<div class="m56f${off?' off':''}"><span class="dt" style="background:${f.col}"></span><div class="fn"><b>${E(f.name)}</b><small>每次 $${fm(f.amount)}・${(f.days||[]).map(d=>M56_W[d]).join('、')||'—'}・已扣 ${f.logs.length} 次${last?`・最近 ${md(last)} ✓`:''}</small></div><div class="fv"><b style="color:${f.col}">$${fm(sum)}</b><small>${off?'⏸ 暫停中':n?`下次 ${md(n)}（${M56_W[new Date(n+'T12:00:00Z').getUTCDay()]}）`:''}</small></div></div>`;}).join('');
+  pg.innerHTML=`<div class="m56"><div class="m56c m56h"><div class="hl">💼 定期定額累積投入</div><div class="hv">$${fm(tot)}</div>${st?`<div class="hs">🚀 起始 ${st.replace(/-/g,'/')}</div>`:''}
+    <div class="k4"><div><span>🔁 每週</span><b>$${fm(wk)}</b></div><div><span>📆 本月 ${mD} 天</span><b>$${fm(mT)}</b></div><div><span>🔥 連續</span><b>${streak} 週</b></div><div><span>⏭ 下次</span><b>${nx?md(nx):'—'}</b></div></div></div>
+    <div class="m56c">${rows}</div><div class="m56c" id="m56-cal">${m56Cal(F)}</div>
+    <div class="muted" style="font-size:11.5px;text-align:center;margin:4px 0 10px">新增基金、改金額、暫停請到電腦版「股票 → 基金」</div></div>`;}
+function m56Cal(F){F=F||m56Funds().F;const T=today(),ym=_m56mo||T.slice(0,7),[y,mo]=ym.split('-').map(Number),first=new Date(Date.UTC(y,mo-1,1)),days=new Date(Date.UTC(y,mo,0)).getUTCDate(),lead=(first.getUTCDay()+6)%7;
+  const by={};F.forEach(f=>f.logs.forEach(l=>{if((l.date||'').startsWith(ym)){(by[l.date]=by[l.date]||{a:0,c:[]});by[l.date].a+=+l.amount||0;by[l.date].c.push(f.col);}}));
+  let cells='';for(let i=0;i<lead;i++)cells+='<span class="d e"></span>';let mt=0,md2=0;
+  for(let d=1;d<=days;d++){const s=`${ym}-${String(d).padStart(2,'0')}`,w=new Date(s+'T12:00:00Z').getUTCDay(),x=by[s];let cls='d',sub='';
+    if(x){cls+=' ok';sub=`<i>${x.c.map(c=>`<em style="background:${c}"></em>`).join('')}</i><small>${fm(x.a)}</small>`;mt+=x.a;md2++;}
+    else if(s>=T){const pl=F.filter(f=>f.enabled!==false&&(f.days||[]).includes(w));if(pl.length&&!(s===T&&by[s])){cls+=' pl';sub=`<small>預計</small>`;}}
+    if(s===T)cls+=' td';if(w===0||w===6)cls+=' we';cells+=`<span class="${cls}">${d}${sub}</span>`;}
+  const nav=(k)=>{const d=new Date(Date.UTC(y,mo-1+k,1));return d.toISOString().slice(0,7);};
+  return`<div class="ch"><b>🗓 ${y} 年 ${mo} 月扣款日曆</b><span><a onclick="_m56mo='${nav(-1)}';document.getElementById('m56-cal').innerHTML=m56Cal()">‹ 上個月</a><a onclick="_m56mo='${nav(1)}';document.getElementById('m56-cal').innerHTML=m56Cal()">下個月 ›</a></span></div>
+    <div class="lg">${F.map(f=>`<span><em style="background:${f.col}"></em>${E(String(f.name).replace(/基金$/,''))}</span>`).join('')}</div>
+    <div class="cal">${'一二三四五六日'.split('').map(x=>`<span class="h">${x}</span>`).join('')}${cells}</div><div class="ft">這個月已扣 ${md2} 天 $${fm(mt)}</div>`;}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{m56Pass();}catch(e){console.warn('m56 pass',e);}try{m56Draw();}catch(e){console.warn('m56 fund',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+body.priv .m55h{visibility:visible!important}
+.m56c{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05)}
+.m56h{border-top:3px solid #6366f1}.m56h .hl{font-size:12.5px;font-weight:700;color:#4f46e5}.m56h .hv{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:800;color:#111827;margin:2px 0}.m56h .hs{font-size:11.5px;color:#94a3b8}
+.m56h .k4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.m56h .k4 div{background:#f8fafc;border-radius:10px;padding:6px 7px;min-width:0}.m56h .k4 span{display:block;font-size:10.5px;color:#64748b;white-space:nowrap}.m56h .k4 b{font-family:'JetBrains Mono',monospace;font-size:13.5px;color:#0f172a}
+.m56f{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9}.m56f:first-child{border-top:none}.m56f.off{opacity:.55}
+.m56f .dt{width:10px;height:10px;border-radius:3px;flex:none}.m56f .fn{flex:1;min-width:0}.m56f .fn b{font-size:14px;color:#0f172a}.m56f .fn small{display:block;font-size:11px;color:#94a3b8;margin-top:2px}
+.m56f .fv{text-align:right;white-space:nowrap}.m56f .fv b{font-family:'JetBrains Mono',monospace;font-size:16px}.m56f .fv small{display:block;font-size:10.5px;color:#94a3b8}
+#m56-cal .ch{display:flex;align-items:center;justify-content:space-between}#m56-cal .ch b{font-size:14px}#m56-cal .ch a{font-size:12px;font-weight:700;color:#4f46e5;margin-left:10px}
+#m56-cal .lg{display:flex;gap:12px;font-size:11px;color:#64748b;margin:6px 0 4px}#m56-cal .lg em{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#m56-cal .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:11px}#m56-cal .h{color:#94a3b8;padding:3px 0;font-weight:700}
+#m56-cal .d{border-radius:8px;background:#f8fafc;color:#334155;min-height:38px;padding:3px 0 2px;line-height:1.2;font-weight:700}#m56-cal .d.we{color:#94a3b8}#m56-cal .d.e{background:transparent}
+#m56-cal .d i{display:flex;justify-content:center;gap:2px;margin:2px 0 1px}#m56-cal .d i em{width:9px;height:3px;border-radius:2px}#m56-cal .d small{display:block;font-size:9.5px;font-family:'JetBrains Mono',monospace;font-weight:700}
+#m56-cal .d.ok{background:#eef2ff;color:#3730a3}#m56-cal .d.ok small{color:#4f46e5}#m56-cal .d.pl small{color:#94a3b8;font-family:inherit}#m56-cal .d.td{outline:2px solid #6366f1;outline-offset:-2px}
+#m56-cal .ft{font-size:11.5px;color:#64748b;margin-top:8px}`;document.head.appendChild(st);})();
 
 </script>
 </body>
