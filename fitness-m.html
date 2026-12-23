@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1171</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1172</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2615,18 +2615,20 @@ function cp69Goal(){const g=+(cpD().cdGoal||0);return g>=1&&g<=7?g:5;}
 function cp69SetGoal(){const v=prompt('有氧一週目標幾次？（1～7）',cp69Goal());if(v==null)return;const n=Math.round(+v);if(!(n>=1&&n<=7)){alert('請輸入 1～7');return;}const D=cpD();D.cdGoal=n;cpSave();render();toast(`🏃 有氧目標：一週 ${n} 次`);}
 function cp69Days(c){const st=c.start,en=cpEnd(c),M={};db.sessions.forEach(s=>{if(!s.date||s.date<st||s.date>en)return;(s.cardio||[]).forEach(x=>{const m=+x.min||0;if(m>0||+x.km>0){M[s.date]=(M[s.date]||0)+m;}});});return M;}
 function cp69Html(){const c=cpCh();if(!c)return'';const T=today(),W=Math.min(c.weeks,Math.max(1,cpWeekOf(c,T))),grad=T>cpEnd(c),N=cp69Goal(),M=cp69Days(c),byW={};
+  // v1172：欄＝星期（一～五；有週六日的有氧才多出六、日兩欄），排＝教練菜單第幾週，章蓋在做有氧的那一天
   Object.keys(M).sort().forEach(d=>{const w=cpWeekOf(c,d);if(w>=1&&w<=c.weeks)(byW[w]=byW[w]||[]).push(d);});
+  const wdOf=d=>new Date(d+'T12:00:00').getDay(),we=Object.keys(M).some(d=>{const x=wdOf(d);return x===0||x===6;}),COLS=we?[1,2,3,4,5,6,0]:[1,2,3,4,5],NM=['日','一','二','三','四','五','六'];
   const tot=Object.values(M).reduce((a,b)=>a+b,0),gotW=Object.values(byW).filter(L=>L.length>=N).length;
-  const rows=[];for(let w=1;w<=c.weeks;w++){const L=byW[w]||[],mins=L.reduce((a,d)=>a+M[d],0),cells=[];
-    for(let k=0;k<N;k++){const d=L[k];if(d)cells.push(`<span class="cp-st cp69-s ok" title="${md(d)} 有氧 ${M[d]} 分"><i>${md(d)}</i><small>${M[d]?M[d]+'分':'✓'}</small></span>`);
-      else if(w<W||(grad&&w<=c.weeks))cells.push('<span class="cp-st cp69-s miss">✗</span>');else if(w===W&&k===L.length)cells.push('<span class="cp-st cp69-s now">·</span>');else cells.push('<span class="cp-st cp69-s">·</span>');}
-    const ex=L.length>N?` +${L.length-N}`:'',tag=L.length>=N?`🏅${ex}`:w===W&&!grad?'進行中':w<W||grad?`<span style="color:#ef4444">${L.length}/${N}</span>`:'';
-    rows.push(`<div class="cp-wk cp69-w${w===W&&!grad?' on':''}"><b>第${w}週</b>${cells.join('')}<span class="tg">${tag}${mins?`<em>${mins} 分</em>`:''}</span></div>`);}
+  const rows=[];for(let w=1;w<=c.weeks;w++){const L=byW[w]||[],mins=L.reduce((a,d)=>a+M[d],0),ws=addDays(c.start,(w-1)*7),dates={};for(let k=0;k<7;k++){const d=addDays(ws,k);dates[wdOf(d)]=d;}
+    const cells=COLS.map(x=>{const d=dates[x];if(M[d]!=null)return`<span class="cp-st cp69-s ok" title="${md(d)}（週${NM[x]}）有氧 ${M[d]} 分"><i>${M[d]?M[d]:'✓'}</i><small>${M[d]?'分':''}</small></span>`;
+      if(d===T&&!grad)return'<span class="cp-st cp69-s now" title="今天">·</span>';return`<span class="cp-st cp69-s${d<T?' past':''}">·</span>`;}).join('');
+    const ex=L.length>N?` +${L.length-N}`:'',tag=L.length>=N?`🏅${ex}`:w===W&&!grad?'進行中':w<W||grad?`<span style="color:#c2410c">${L.length}/${N}</span>`:'';
+    rows.push(`<div class="cp-wk cp69-w${w===W&&!grad?' on':''}"><b>第${w}週<small>${md(ws)}</small></b>${cells}<span class="tg">${tag}${mins?`<em>${mins} 分</em>`:''}</span></div>`);}
   const nowN=(byW[W]||[]).length;
   return`<div class="cp69"><div class="cp69-h"><b>🏃 有氧集點卡</b><span class="cp69-g" onclick="event.stopPropagation();cp69SetGoal()">一週 ${N} 次 ✎</span></div>
     <div class="cp69-k"><span>這週 <b>${Math.min(nowN,99)}</b>/${N}</span><span>達標 <b>${gotW}</b>/${c.weeks} 週</span><span>累計 <b>${tot}</b> 分</span></div>
-    <div class="cp-wk hd cp69-w"><b></b>${Array.from({length:N},(_,k)=>`<span>${k+1}</span>`).join('')}</div>${rows.join('')}
-    <div class="mu" style="font-size:11.5px;margin-top:6px">做一天有氧蓋一個章（同一天做兩次算一個，分鐘加總）・跟健身集點卡分開算</div></div>`;}
+    <div class="cp-wk hd cp69-w"><b></b>${COLS.map(x=>`<span>${NM[x]}</span>`).join('')}</div>${rows.join('')}
+    <div class="mu" style="font-size:11.5px;margin-top:6px">章蓋在做有氧的那一天，章上是分鐘數（同一天做兩次算一個，分鐘加總）・跟健身集點卡分開算</div></div>`;}
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);try{if(V==='home'&&cpMode()==='coach'){const p=document.querySelector('.cp-pn[data-t="cd"]');if(p&&!p.querySelector('.cp69')){const h=cp69Html();if(h)p.insertAdjacentHTML('beforeend',h);}}}catch(e){console.warn('cp69',e);}return r;};})();
 (function(){const st=document.createElement('style');st.textContent=`.cp69{margin-top:12px;border-top:1px dashed #fed7aa;padding-top:10px}
 .cp69-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.cp69-h b{font-size:15px;color:#9a3412}.cp69-g{margin-left:auto;font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:3px 9px;cursor:pointer}
@@ -2634,7 +2636,7 @@ function cp69Html(){const c=cpCh();if(!c)return'';const T=today(),W=Math.min(c.w
 .cp69-w.on{background:#fff7ed}.cp69-w.on>b{color:#c2410c}.cp69-w .tg{color:#c2410c;line-height:1.2}.cp69-w .tg em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#9a3412;font-family:'JetBrains Mono',ui-monospace,monospace}
 .cp69-w{gap:5px}.cp69-w.hd span{width:34px}
 .cp-st.cp69-s{width:34px;height:34px;flex-direction:column;line-height:1.05}.cp-st.cp69-s.ok{background:#ea580c;color:#fff}.cp-st.cp69-s.ok i{font-style:normal;font-size:9.5px;font-weight:800}.cp-st.cp69-s.ok small{font-size:8.5px;font-weight:700;opacity:.9}
-.cp-st.cp69-s.now{border-color:#fdba74;color:#fdba74}.cp-st.cp69-s.miss{border-color:#fdba74;color:#f97316}`;document.head.appendChild(st);})();
+.cp-st.cp69-s.now{border-color:#fdba74;color:#fdba74}.cp-st.cp69-s.past{opacity:.55}.cp69-w>b small{display:block;font-size:9.5px;font-weight:600;color:#94a3b8}.cp-st.cp69-s.ok i{font-size:12px!important}.cp-st.cp69-s.miss{border-color:#fdba74;color:#f97316}`;document.head.appendChild(st);})();
 // ══ v1170（2026/12/23）🎯 訓練計畫 → 📜 課表：打開先看到「目前這一版」的完整每週菜單（D1：上面分天切換，預設今天或下一練）
 //    每關：編號、部位色點、動作名、組數×次數、重量、大動作／孤立休息；跟上一版比有「新增／⬆ 加重／改過」標籤
 //    下面「🕘 課表更新紀錄」平常收起來，打開是時間軸；點某一版可以看那時候的完整菜單和課表原文 ══
