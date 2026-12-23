@@ -629,7 +629,7 @@ function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getE
   // 資產：有新資料就換新版，沒有就留原本的
   const a=m8Assets();if(a!=null)ast.innerHTML=a;
   // 版本
-  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v54');}
+  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v55');}
 // ══ v54（2026/12/21）家族買入「👫 琁＋軒 一起」：拆成兩個獨立帳戶以後，同一筆一起出錢的買入存一次、雲端同時記到兩個帳戶（手續費照股數分）══
 const FB_J='__pair__';
 function _fbPair(){const F=_fbDB(),P=F&&F.kidPair;return P&&P.names&&P.names.length===2&&P.names.every(k=>F.accounts[k])?P:null;}
@@ -669,6 +669,135 @@ function fbPairAmt(){const P=_fbPair();if(!P)return;const S=parseFloat(document.
 #fb-pair{background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:9px 10px;margin-top:8px}
 .fb-pk{display:flex;align-items:center;gap:8px;margin:4px 0}.fb-pk>b{width:24px}.fb-pk .fb-in{flex:1}.fb-pk .mono{min-width:64px;text-align:right}
 `;document.head.appendChild(st);})();
+
+</script>
+<script>
+// ══ 手機版 v55（2026/12/23）
+//   ① 底部多一個「👨‍👩‍👧 家族」：跟電腦版一樣的分類卡片（我自己／家人／小孩）、目標達成 %、持股標籤；琁＆軒共同帳戶整合卡（合計股數＋各自的帳戶）
+//      卡片「存入」直接開家族買入；「明細」看持股（股數、比例）＋最近 10 筆買入紀錄
+//   ② 資產頁：拿掉「📊 資產趨勢」（淨資產損益不在手機顯示）
+//   ③ 資產頁：現金跑道改成電腦版那種（階梯面積圖、今天餘額、安全水位、大筆進出標籤）＋接下來 30 天清單 ══
+const M55_DEF=[{id:'me',n:'我自己',ic:'👤',c:'#dd7a3a'},{id:'fam',n:'家人',ic:'🏠',c:'#3f63b8'},{id:'kid',n:'小孩',ic:'🧒',c:'#6d4fc2'}];
+const M55_OLD={me:['#2563eb','#c2410c'],fam:['#0d9488','#b91c1c'],kid:['#7c3aed']},M55_KC=['#5b8def','#e0709b'],M55_KOLD={'#db2777':'#e0709b','#2563eb':'#5b8def'};
+const M55_ICO={user:'👤',users:'👥',home:'🏠',smile:'🧒',heart:'❤️',briefcase:'💼',card:'💳',trend:'📈',shield:'🛡️',gift:'🎁',star:'⭐'};
+function m55F(){return DB&&DB.family||null;}
+function m55Fifo(h){const tx=(h.transactions||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));const L=[];
+  tx.forEach(t=>{const sh=t.shares||(t.lots||0)*1000;if(t.type==='buy')L.push({p:+t.price||0,o:sh,r:sh,f:+t.fee||0});else if(t.type==='sell'){let rem=sh;for(const l of L){if(rem<=0)break;const k=Math.min(l.r,rem);if(k<=0)continue;l.r-=k;rem-=k;}}});
+  const shares=L.reduce((s,l)=>s+l.r,0),cost=L.reduce((s,l)=>s+l.r*l.p+(l.o>0?l.f*l.r/l.o:0),0);return{shares,cost};}
+function m55Acc(m){const F=m55F();return(F&&F.accounts&&F.accounts[m])||{holdings:[],log:[]};}
+function m55Pair(){const F=m55F(),P=F&&F.kidPair;return P&&P.names&&P.names.length>1&&P.names.every(k=>(F.members||[]).includes(k)&&F.accounts[k])?P:null;}
+function m55Groups(){const F=m55F();return(Array.isArray(F&&F.groups)&&F.groups.length?F.groups:M55_DEF).map(g=>{const o={...g};if(M55_OLD[o.id]&&M55_OLD[o.id].includes(o.c))o.c=M55_DEF.find(d=>d.id===o.id).c;o.e=M55_ICO[o.ic]||o.ic||'⭐';return o;});}
+function m55GOf(m,G){const F=m55F();const id=((F&&F.memberGroup)||{})[m];if(id&&G.some(g=>g.id===id))return id;const P=F&&F.kidPair,d=P&&P.names&&P.names.includes(m)?'kid':(F.accounts[m]&&F.accounts[m].special)?'me':'fam';return G.some(g=>g.id===d)?d:G[0].id;}
+function m55KidCol(m){const P=m55Pair();if(!P)return null;const i=P.names.indexOf(m);if(i<0)return null;const K=(m55F().kidCol)||{},k=K[m];return(k&&(M55_KOLD[k]||k))||M55_KC[i%2];}
+function m55Col(m,G){const k=m55KidCol(m);if(k)return k;G=G||m55Groups();return(G.find(g=>g.id===m55GOf(m,G))||G[0]).c;}
+function m55Info(m){const F=m55F(),a=m55Acc(m);let tot=0,last='';const hd=[];(a.holdings||[]).forEach(h=>{const c=m55Fifo(h);if(c.shares>0){tot+=c.cost;hd.push({code:h.code,name:h.name||'',sh:c.shares,cost:c.cost});}(h.transactions||[]).forEach(t=>{if(t.type==='buy'&&String(t.date)>last)last=String(t.date);});});
+  hd.sort((x,y)=>y.cost-x.cost);const tg=((F.targets||{})[m])||1000000,pct=tg>0?tot/tg*100:0;return{hd,tot,pct,last,no:String((F.members||[]).indexOf(m)+1).padStart(3,'0')};}
+const _m55q=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+const _m55sh=n=>(Math.round(n*1000)/1000).toLocaleString();
+const _m55d=d=>d?md(String(d).replace(/\//g,'-')):'';
+function m55Card(m,G,kid){const I=m55Info(m),c=m55Col(m,G),pv=I.pct>=10?Math.round(I.pct):Math.round(I.pct*10)/10;
+  let it=I.hd.map(h=>({c:h.code,p:I.tot>0?h.cost/I.tot*100:0}));if(it.length>3){const r=it.slice(2).reduce((a,b)=>a+b.p,0);it=it.slice(0,2).concat([{c:`其他 ${I.hd.length-2} 檔`,p:r}]);}
+  return`<div class="m55c${kid?' kd':''}" style="--c:${c};--cs:${c}1c"><div class="k5top"><span class="k5av">${E([...m][0]||'')}</span><div class="k5nm"><b>${E(m)}</b><small>No. ${I.no}・${I.hd.length} 檔${I.last?`・最近存入 ${_m55d(I.last)}`:''}</small></div><div class="k5pc"><b>${pv}%</b><small>目標達成</small></div></div>
+    <div class="k5bar"><i style="width:${Math.min(100,I.pct).toFixed(1)}%"></i></div>
+    ${kid?'':`<div class="k5tags">${it.length?it.map(x=>`<span>${E(x.c)}<em>${Math.round(x.p)}%</em></span>`).join(''):'<span class="k5no">還沒有持股</span>'}</div>`}
+    <div class="k5bt"><button class="k5pri" onclick="m55Buy('${_m55q(m)}')">存入</button><button class="k5sec" onclick="m55Detail('${_m55q(m)}')">明細</button></div></div>`;}
+let _m55all=false;
+function m55Joint(P,G){const N=P.names,KC=N.map(k=>m55KidCol(k)),M={};let last='';
+  N.forEach((k,i)=>(m55Acc(k).holdings||[]).forEach(h=>{const c=m55Fifo(h);(h.transactions||[]).forEach(t=>{if(t.type==='buy'&&String(t.date)>last)last=String(t.date);});if(!(c.shares>0))return;const o=M[h.code]||(M[h.code]={code:h.code,name:h.name||'',sh:N.map(()=>0),v:0});o.sh[i]+=c.shares;o.v+=c.cost;}));
+  const H=Object.values(M).sort((a,b)=>b.v-a.v),show=_m55all?H:H.slice(0,4);
+  return`<div class="m55j"><div class="k5jt"><span class="k5av2">${N.map(E).join('')}</span><div class="k5tt"><b>${N.map(E).join(' & ')} 共同帳戶</b><small>${H.length} 檔${last?`・最近存入 ${_m55d(last)}`:''}</small></div><button class="k5cta" onclick="m55Buy('__pair__')">兩人一起存入</button></div>
+    <div class="k5tls">${show.map(o=>`<div class="k5tl"><div class="k5cd">${E(o.code)}</div><div class="k5nmx">${E(o.name)}</div><div class="k5v">${_m55sh(o.sh.reduce((a,b)=>a+b,0))}<small>股</small></div><div class="k5w">${o.sh.map((x,i)=>`<span style="color:${KC[i]}">${E(N[i])} ${_m55sh(x)}</span>`).join('<i>·</i>')}</div></div>`).join('')||'<div class="k5no">還沒有持股</div>'}</div>
+    ${H.length>4?`<button class="k5more" onclick="_m55all=!_m55all;m55Draw()">${_m55all?'收起 ▴':`看全部 ${H.length} 檔 ▾`}</button>`:''}
+    <div class="k5ft">${N.map((k,i)=>`<span><i style="background:${KC[i]}"></i>${E(k)}</span>`).join('')}<em>大數字＝兩人合計，對帳看這個</em></div>
+    <div class="k5sep">各自的帳戶</div>${N.map(k=>m55Card(k,G,true)).join('')}</div>`;}
+function m55Draw(){const pg=document.getElementById('pg-fam');if(!pg)return;const F=m55F();if(!F||!(F.members||[]).length){pg.innerHTML='<div class="card muted">還沒有家族帳戶資料（電腦版同步後就會出現）。</div>';return;}
+  const G=m55Groups(),P=m55Pair();let h='';
+  G.forEach(g=>{const ms=F.members.filter(m=>m55GOf(m,G)===g.id);if(!ms.length)return;h+=`<div class="m55gh"><span class="gi" style="background:${g.c}1c;color:${g.c}">${g.e}</span><b>${E(g.n)}</b><small>${ms.length} 個帳戶</small></div>`;
+    const kids=P?ms.filter(m=>P.names.includes(m)):[],pairHere=P&&kids.length===P.names.length;
+    ms.forEach(m=>{if(pairHere&&m===kids[0]){h+=m55Joint(P,G);return;}if(pairHere&&P.names.includes(m))return;h+=m55Card(m,G,false);});});
+  pg.innerHTML=`<div class="m55">${h}</div>`;}
+function m55Buy(m){try{fbOpen();fbPick('m',m);}catch(e){console.warn(e);}}
+function m55Detail(m){const I=m55Info(m),a=m55Acc(m),c=m55Col(m);const R=[];(a.holdings||[]).forEach(h=>(h.transactions||[]).forEach(t=>{if(t.type==='buy'||t.type==='sell')R.push({...t,code:h.code});}));R.sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+  const tot=I.hd.reduce((s,x)=>s+x.cost,0);let bg=document.getElementById('m55-bg');if(!bg){bg=document.createElement('div');bg.id='m55-bg';bg.onclick=e=>{if(e.target===bg)bg.remove();};document.body.appendChild(bg);}
+  bg.innerHTML=`<div class="m55-sh"><div class="k5hd"><span class="k5av" style="background:${c}1c;color:${c}">${E([...m][0]||'')}</span><b>${E(m)}</b><span class="k5x" onclick="document.getElementById('m55-bg').remove()">✕</span></div>
+    <div class="k5sec">持股 ${I.hd.length} 檔</div>${I.hd.map(x=>`<div class="k5hr"><div><b>${E(x.code)}</b><small>${E(x.name)}</small></div><div class="k5r"><b>${_m55sh(x.sh)} 股</b><small>${tot?Math.round(x.cost/tot*100):0}%</small></div></div>`).join('')||'<div class="k5no">還沒有持股</div>'}
+    <div class="k5sec">最近買入</div>${R.slice(0,10).map(t=>{const sh=t.shares||(t.lots||0)*1000,b=t.type==='buy';return`<div class="k5tr"><div><span class="k5ty ${b?'k5b':'k5s'}">${b?'買':'賣'}</span><b>${_m55d(t.date)}</b> <span class="k5cd">${E(t.code)}</span>${t.remark?`<small>📝 ${E(t.remark)}</small>`:''}</div><div class="k5r"><b>${_m55sh(sh)} 股</b><small>@ ${(+t.price||0).toLocaleString()}・$${Math.round(sh*(+t.price||0)+(b?+t.fee||0:-(+t.fee||0))).toLocaleString()}</small></div></div>`;}).join('')||'<div class="k5no">還沒有紀錄</div>'}
+    ${R.length>10?`<div class="k5no">只顯示最近 10 筆，全部請到電腦版翻開存摺</div>`:''}</div>`;}
+// ── 底部導覽多一個「家族」 ──
+(function(){Object.assign(TT,{fam:'👨‍👩‍👧 家族帳戶'});const more=document.getElementById('pg-more');if(!document.getElementById('pg-fam')){const d=document.createElement('div');d.id='pg-fam';d.className='pg';more.parentNode.insertBefore(d,document.getElementById('pg-debt')||more);}
+  document.querySelector('.nav').innerHTML=[['today','🏠','今天'],['stock','📈','股票'],['ast','💰','資產'],['fam','👨‍👩‍👧','家族'],['debt','💳','借貸'],['more','☰','更多']].map(([p,i,t])=>`<button data-p="${p}" onclick="go('${p}')"><span>${i}</span>${t}</button>`).join('');
+  try{const p=sessionStorage.getItem('m_pg');if(p==='fam')go('fam');else go(p||'today');}catch(e){}})();
+// ── 現金跑道（電腦版樣式）──
+let _m55rall=false;
+function m55RunData(){const A=(M8()||{}).assets;const R=A&&A.run;if(!R||!R.s||R.s.length<2)return null;const T=today();let ti=R.s.findIndex(x=>x.d>=T);if(ti<0)return null;
+  const S=R.s.slice(ti,ti+31);let ev=[];if(R.ev2)ev=R.ev2.filter(e=>e.dt>=T);else{const y=+T.slice(0,4);ev=(R.evs||[]).map(e=>{let dt=y+'-'+e.d.replace('/','-');if(dt<T&&e.d<T.slice(5).replace('-','/'))dt=(y+1)+'-'+e.d.replace('/','-');return{...e,dt};}).filter(e=>e.dt>=T);}
+  const days={};ev.forEach(e=>{(days[e.dt]=days[e.dt]||[]).push(e);});return{R,S,T,days,lb:(M8().pass||{}).lb||'Line Bank'};}
+const _M55K={fund:'📅',div:'💰',loan:'🏦',flex:'💳'};
+function m55DayLbl(L){if(L.length===1)return(_M55K[L[0].k]||'•')+' '+L[0].l+(L[0].k==='loan'?' 信貸':L[0].k==='div'?' 股息':'');const k=L[0].k;if(L.every(x=>x.k===k))return(_M55K[k]||'•')+' '+({fund:'基金',loan:'信貸',div:'股息',flex:'利息'}[k]||'')+' '+L.length+' 筆';return(_M55K[k]||'•')+' '+L[0].l+' 等 '+L.length+' 筆';}
+function m55Run(){const D=m55RunData();if(!D)return null;const{R,S,T,days}=D,W=340,H=170,PT=26,PB=22;const vs=S.map(x=>x.b),safe=R.safe||0;let lo=Math.min(...vs,safe,0),hi=Math.max(...vs,safe);if(hi===lo)hi=lo+1;const pad=(hi-lo)*.12;hi+=pad;
+  const X=i=>(6+i/(S.length-1)*(W-12)),Y=v=>PT+(H-PT-PB)-(v-lo)/(hi-lo)*(H-PT-PB);let d=`M0,${Y(S[0].b).toFixed(1)}`;for(let i=1;i<S.length;i++)d+=` L${X(i).toFixed(1)},${Y(S[i-1].b).toFixed(1)} L${X(i).toFixed(1)},${Y(S[i].b).toFixed(1)}`;
+  const area=d+` L${W},${H-PB} L0,${H-PB} Z`;let marks='';const big=[];
+  S.forEach((x,i)=>{const L=days[x.d];if(!L||!i)return;const a=L.reduce((s,e)=>s+e.a,0);const cx=X(i),cy=Y(x.b);marks+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="${a>=0?'#dc2626':'#16a34a'}" stroke="#fff" stroke-width="1"/>`;if(Math.abs(a)>=5000)big.push({cx,cy,a});});
+  big.forEach((b,k)=>{const up=b.a>0,w=52,yy=up?Math.max(2,b.cy-24):Math.min(H-PB-16,b.cy+8),xx=Math.min(W-w-1,Math.max(1,b.cx-w/2));marks+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${w}" height="15" rx="7.5" fill="${up?'#dc2626':'#16a34a'}"/><text x="${(xx+w/2).toFixed(1)}" y="${(yy+11).toFixed(1)}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" class="m55h">${up?'+':'−'}${fm(b.a)}</text>`;});
+  let mi=0;S.forEach((x,i)=>{if(x.b<S[mi].b)mi=i;});
+  const axis=[0,7,14,21,28].filter(i=>i<S.length).map(i=>{const dt=S[i].d,wd='日一二三四五六'[new Date(dt+'T12:00:00').getDay()];return`<span>${i?(+dt.slice(5,7))+'/'+(+dt.slice(8)):md(dt)}<small>${i?'週'+wd:'今天'}</small></span>`;}).join('');
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><rect x="0" y="0" width="${W}" height="${H-PB}" fill="#f8fafc" rx="6"/>
+    ${[7,14,21,28].map(i=>i<S.length?`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="0" y2="${H-PB}" stroke="#eef2f7"/>`:'').join('')}
+    <path d="${area}" fill="#dbeafe" opacity=".85"/><path d="${d}" fill="none" stroke="#3b82f6" stroke-width="2"/>
+    ${lo<0?`<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#fca5a5"/>`:''}
+    ${safe>0?`<line x1="0" x2="${W}" y1="${Y(safe).toFixed(1)}" y2="${Y(safe).toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4 4"/><text x="4" y="${(Y(safe)-4).toFixed(1)}" font-size="9.5" fill="#64748b" class="m55h">安全水位 ${fm(safe)}</text>`:''}
+    <circle cx="0" cy="${Y(S[0].b).toFixed(1)}" r="4" fill="#3b82f6"/>${marks}
+    ${mi>0&&!big.some(b=>Math.abs(b.cx-X(mi))<56)?`<text x="${Math.min(W-40,Math.max(30,X(mi))).toFixed(1)}" y="${Math.min(H-PB-3,Y(S[mi].b)+14).toFixed(1)}" font-size="9.5" font-weight="700" fill="${S[mi].b<safe?'#b91c1c':'#c2410c'}" text-anchor="middle" class="m55h">最低 ${S[mi].b<0?'−':''}${fm(S[mi].b)}</text>`:''}</svg>`;
+  const bad=R.min&&R.min.b<0,warn=R.min&&R.min.b<safe;
+  const keys=Object.keys(days).filter(k=>k<=S[S.length-1].d).sort(),list=_m55rall?keys:keys.slice(0,6);
+  const rows=list.map(k=>{const L=days[k],a=L.reduce((s,e)=>s+e.a,0),af=L[L.length-1].after;return`<div class="m55rr"><div><div class="k5d">${md(k)}<small>${'日一二三四五六'[new Date(k+'T12:00:00').getDay()]}</small></div><div class="k5e">${E(m55DayLbl(L))}</div></div><div class="k5r">${af!=null?`<div class="k5b">剩 <b class="m55h">${af<0?'−':''}${fm(af)}</b></div>`:''}<div class="k5a m55h" style="color:${a>=0?'#dc2626':'#16a34a'}">${a>=0?'+':'−'}${fm(a)}</div></div></div>`;}).join('');
+  return`<div class="m8c m55run"><h3>🛫 現金跑道<span class="r" style="color:${bad?'#b91c1c':warn?'#b45309':'#15803d'}">${R.min?(bad?'🚨 ':warn?'⚠️ ':'✅ ')+'90 天最低 '+`<span class="m55h">${R.min.b<0?'−':''}${fm(R.min.b)}</span>`+'（'+md(R.min.d)+'）':''}</span></h3>
+    <div class="m55rt"><span class="k5today">今天・${E(D.lb)}<b class="m55h">$${fm(S[0].b)}</b></span>${safe>0?`<span class="k5sf">安全水位 <span class="m55h">$${fm(safe)}</span></span>`:''}</div>${svg}<div class="m55ax">${axis}</div></div>
+    <div class="m8c m55run"><h3>⏭ 接下來<span class="muted" style="font-weight:500;margin-left:6px">30 天內</span></h3>${rows||'<div class="muted">30 天內沒有進出</div>'}
+    ${keys.length>6?`<button class="m55more" onclick="_m55rall=!_m55rall;m55AstFix(true)">${_m55rall?'收起 ▴':`看全部 ${keys.length} 天 ›`}</button>`:''}</div>`;}
+function m55AstFix(force){const ast=document.getElementById('pg-ast');if(!ast)return;
+  [...ast.querySelectorAll('.m8c')].forEach(c=>{const t=(c.querySelector('h3')||{}).textContent||'';if(/資產趨勢/.test(t))c.remove();});
+  const old=[...ast.querySelectorAll('.m8c')].find(c=>/現金跑道/.test((c.querySelector('h3')||{}).textContent||'')&&!c.classList.contains('m55run'));
+  const mine=[...ast.querySelectorAll('.m55run')];if(!old&&!force)return;const h=m55Run();if(h==null)return;
+  const tmp=document.createElement('div');tmp.innerHTML=h;const anchor=old||mine[0];if(!anchor)return;[...tmp.children].forEach(n=>anchor.parentNode.insertBefore(n,anchor));if(old)old.remove();mine.forEach(n=>n.remove());}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{m55AstFix();}catch(e){console.warn('m55 ast',e);}try{m55Draw();}catch(e){console.warn('m55 fam',e);}return r;};})();
+// 家族買入存好之後，家族頁跟著更新
+(function(){if(typeof _fbApply!=='function')return;const o=_fbApply;_fbApply=function(){const r=o.apply(this,arguments);setTimeout(()=>{try{m55Draw();}catch(e){}},50);return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.m55{padding-bottom:6px}.m55gh{display:flex;align-items:center;gap:8px;margin:14px 2px 8px}.m55gh .gi{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}.m55gh b{font-size:15px;color:#111827}.m55gh small{font-size:12px;color:#9ca3af}
+.m55c{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05)}
+.m55c .k5top{display:flex;gap:10px;align-items:flex-start}.m55c .k5av,.m55-sh .k5av{width:36px;height:36px;border-radius:11px;background:var(--cs);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex:none}
+.m55c .k5nm{flex:1;min-width:0}.m55c .k5nm b{font-size:16px;font-weight:800;color:#111827}.m55c .k5nm small{display:block;font-size:11.5px;color:#9ca3af;margin-top:2px}
+.m55c .k5pc{text-align:right}.m55c .k5pc b{font-size:22px;font-weight:800;color:#111827;font-family:'JetBrains Mono',monospace;letter-spacing:-.5px}.m55c .k5pc small{display:block;font-size:10.5px;color:#9ca3af}
+.m55c .k5bar{height:6px;border-radius:3px;background:#eef0f3;margin:11px 0 9px;overflow:hidden}.m55c .k5bar i{display:block;height:100%;background:var(--c);border-radius:3px}
+.m55c .k5tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}.m55c .k5tags span{font-size:12px;background:#f3f4f6;border-radius:20px;padding:3px 10px;font-family:'JetBrains Mono',monospace;color:#111827}.m55c .k5tags em{font-style:normal;color:#9ca3af;margin-left:4px}.m55c .k5tags .k5no{font-family:inherit;color:#9ca3af;background:none;padding:0}
+.m55c .k5bt,.m55j .k5bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m55c .k5bt button{border-radius:11px;padding:9px 0;font-size:13.5px;font-weight:800;font-family:inherit}
+.m55c .k5bt .k5pri{background:var(--c);color:#fff;border:1px solid var(--c)}.m55c .k5bt .k5sec{background:#fff;color:#374151;border:1px solid #e5e7eb}
+.m55c.kd{box-shadow:none;border:1px solid #eef0f3;border-top:3px solid var(--c);padding:11px 12px;margin-bottom:8px}.m55c.kd .k5bar{margin:10px 0 10px}.m55c.kd .k5pc b{font-size:19px}
+.m55j{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05)}
+.m55j .k5jt{display:flex;align-items:center;gap:10px}.m55j .k5av2{min-width:38px;height:38px;padding:0 5px;border-radius:12px;background:#f1eefc;color:#6d4fc2;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-1px}
+.m55j .k5tt{flex:1;min-width:0}.m55j .k5tt b{font-size:15.5px;font-weight:800;color:#111827}.m55j .k5tt small{display:block;font-size:11.5px;color:#9ca3af}
+.m55j .k5cta{background:#6d4fc2;color:#fff;border:none;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:800;font-family:inherit;white-space:nowrap}
+.m55j .k5tls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}.m55j .k5tl{background:#f9fafb;border:1px solid #f0f1f4;border-radius:12px;padding:9px 10px;min-width:0}
+.m55j .k5tl .k5cd{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;color:#374151}.m55j .k5tl .k5nmx{font-size:10.5px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m55j .k5tl .k5v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:800;color:#111827;margin:4px 0 2px}.m55j .k5tl .k5v small{font-size:10.5px;color:#9ca3af;margin-left:2px;font-family:inherit;font-weight:500}
+.m55j .k5tl .k5w{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m55j .k5tl .k5w i{font-style:normal;color:#c0c4cc;margin:0 3px}
+.m55j .k5more,.m55more{display:block;width:100%;margin-top:8px;background:none;border:none;color:#6d4fc2;font-weight:800;font-size:12.5px;font-family:inherit}
+.m55j .k5ft{display:flex;align-items:center;gap:12px;margin-top:9px;font-size:11.5px;color:#6b7280;font-weight:600}.m55j .k5ft i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}.m55j .k5ft em{margin-left:auto;font-style:normal;color:#9ca3af;font-weight:500;font-size:11px}
+.m55j .k5sep{display:flex;align-items:center;gap:8px;margin:13px 0 9px;font-size:11.5px;color:#9ca3af;font-weight:600}.m55j .k5sep:before,.m55j .k5sep:after{content:"";flex:1;height:1px;background:#eef0f3}.m55 .k5no{font-size:12px;color:#9ca3af}
+#m55-bg{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:9999;display:flex;align-items:flex-end}
+.m55-sh{background:#fff;width:100%;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 24px}
+.m55-sh .k5hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.m55-sh .k5hd b{font-size:17px}.m55-sh .k5x{margin-left:auto;color:#94a3b8;font-size:18px;padding:4px 6px}
+.m55-sh .k5sec{font-size:12px;font-weight:700;color:#94a3b8;margin:12px 0 4px}.m55-sh .k5hr,.m55-sh .k5tr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.m55-sh b{font-family:'JetBrains Mono',monospace}.m55-sh small{display:block;font-size:11px;color:#94a3b8;margin-top:1px}.m55-sh .k5r{text-align:right;white-space:nowrap}.m55-sh .k5cd{font-family:'JetBrains Mono',monospace;color:#475569}
+.m55-sh .k5ty{font-size:10.5px;font-weight:800;border-radius:5px;padding:0 5px;margin-right:6px}.m55-sh .k5ty.k5b{background:#fee2e2;color:#b91c1c}.m55-sh .k5ty.k5s{background:#dcfce7;color:#15803d}.m55-sh .k5no{font-size:12px;color:#94a3b8;padding:6px 0}
+.m55rt{display:flex;align-items:flex-start;justify-content:space-between;margin:2px 0 6px}.m55rt .k5today{border:1.5px solid #3b82f6;border-radius:10px;padding:3px 9px;font-size:11px;color:#2563eb;line-height:1.3}.m55rt .k5today b{display:block;font-size:17px;color:#0f172a;font-family:'JetBrains Mono',monospace}
+.m55rt .k5sf{font-size:11.5px;border:1px solid #e5e7eb;border-radius:20px;padding:3px 9px;color:#374151}
+.m55ax{display:flex;justify-content:space-between;font-size:10.5px;color:#475569;margin-top:3px;font-family:'JetBrains Mono',monospace}.m55ax span{text-align:center;line-height:1.2}.m55ax small{display:block;font-size:9.5px;color:#94a3b8;font-family:inherit}
+.m55rr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9}.m55rr .k5d{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:14px}.m55rr .k5d small{font-family:inherit;color:#9ca3af;font-weight:500;margin-left:5px;font-size:11.5px}
+.m55rr .k5e{font-size:12.5px;color:#334155;margin-top:1px}.m55rr .k5r{text-align:right}.m55rr .k5b{font-size:11.5px;color:#64748b}.m55rr .k5b b{font-family:'JetBrains Mono',monospace;color:#1e3a8a;font-size:14.5px}.m55rr .k5a{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px}
+body.priv .m55h{visibility:hidden}
+.nav{display:flex!important;flex-wrap:nowrap!important}.nav button{flex:1 1 0!important;min-width:0!important;width:auto!important;padding-left:0!important;padding-right:0!important;font-size:10.5px;white-space:nowrap}`;document.head.appendChild(st);})();
 
 </script>
 </body>

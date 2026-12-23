@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v114';
+const DASH_VER='v115';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -26389,6 +26389,10 @@ function v114JInner(P){const H=v111JHold(P),KC=P.names.map(k=>v111KidCol(k)),N=P
   jc.classList.add('v114');jc.innerHTML=v114JInner(P);const K=jc.querySelector('.v114-kids');
   document.querySelectorAll('#family-member-cards .v113-c.kid').forEach(c=>{c.classList.remove('v111-hid');c.classList.add('v114-kd');c.querySelector('.v53-sc')?.remove();K.appendChild(c);});}catch(e){console.warn('v114',e);}return r;};})();
 v111JOpen=function(){return true;};
+
+// ══ v115（2026/12/23）手機版現金跑道要用：同步時多送「40 天內的每一筆進出」（含完整日期），手機才能畫跟電腦版一樣的跑道圖和接下來 30 天清單 ══
+(function(){const o=v83Assets;v83Assets=function(){const r=o.apply(this,arguments);try{if(r&&r.run){const R=v13Runway(90),T=_twToday(),E40=_addDays(T,40);
+  r.run.ev2=(R.evs||[]).filter(e=>e.date>=T&&(!E40||e.date<=E40)).slice(0,80).map(e=>({dt:e.date,k:e.kind,l:String(e.label||'').replace(/^💰\s*/,''),a:Math.round(e.amt),after:e.after==null?null:Math.round(e.after)}));}}catch(e){console.warn('v115',e);}return r;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
