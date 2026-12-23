@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1170</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1171</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2517,7 +2517,9 @@ function wg66Ok(i){const[s,it]=curIt();if(it&&it.sets[i]){it.sets[i].wok=1;touch
 //    首頁下面的「▶ 開始」只開今天排的課表；今天練完或休息日就不出現開始。想練別天要點星期格子或課表卡，一定先跳確認框
 //    同一週（週一到週日）練過的課表不能再練（有填過組數才算練過）══
 const CP67_WD=[1,2,4,5],CP67_N=['日','一','二','三','四','五','六'];
-function cp67Sched(){const V=cpCur(),m={};if(V)V.days.forEach((d,i)=>{if(CP67_WD[i]!=null)m[CP67_WD[i]]=d.name;});return m;}
+function cp67WdOf(V){V=V||cpCur();if(!V)return[];const W=V.days.map(d=>d.wd),ok=W.every(w=>w!=null&&w>=0&&w<=6)&&new Set(W).size===W.length;return V.days.map((d,i)=>ok?W[i]:(CP67_WD[i]!=null?CP67_WD[i]:null));}
+// v1171：照教練課表寫的星期排（「週一 上肢A」…）；課表沒寫星期才用 一、二、四、五
+function cp67Sched(){const V=cpCur(),m={};if(V){const W=cp67WdOf(V);V.days.forEach((d,i)=>{if(W[i]!=null)m[W[i]]=d.name;});}return m;}
 function cp67Wd(dt){return new Date(dt+'T12:00:00').getDay();}
 function cp67Mon(dt){return addDays(dt,-((cp67Wd(dt)+6)%7));}
 function cp67Today(){return cp67Sched()[cp67Wd(today())]||null;}
@@ -2638,13 +2640,13 @@ function cp69Html(){const c=cpCh();if(!c)return'';const T=today(),W=Math.min(c.w
 //    下面「🕘 課表更新紀錄」平常收起來，打開是時間軸；點某一版可以看那時候的完整菜單和課表原文 ══
 let _cp70={n:null,v:null,d:null,h:false};
 function cp70Vers(c){const v0=cpWV0(c),vN=(cpWVer(c)||{}).v||v0;return cpD().vers.filter(x=>x.v>=v0&&x.v<=vN).sort((a,b)=>a.v-b.v);}
-function _cp70Wd(i){const w=CP67_WD[i];return w!=null?'週'+CP67_N[w]:'第 '+(i+1)+' 天';}
+function _cp70Wd(i,x){const w=cp67WdOf(x)[i];return w!=null?'週'+CP67_N[w]:'第 '+(i+1)+' 天';}
 function _cp70Tag(it,prev,dn){if(!prev)return'';const pd=(prev.days||[]).find(d=>d.name===dn);const p=pd&&pd.items.find(x=>_exNorm(x.n)===_exNorm(it.n));if(!p)return'<span class="cp70-t nw">新增</span>';
   const mx=a=>Math.max(0,...(a.w||[]).map(Number).filter(x=>x>0));if(mx(it)>mx(p)&&(it.u||'kg')===(p.u||'kg'))return'<span class="cp70-t up">⬆ 加重</span>';
   if(+it.sets!==+p.sets||it.lo!==p.lo||it.hi!==p.hi||JSON.stringify(it.w)!==JSON.stringify(p.w)||(it.cardio||'')!==(p.cardio||'')||(+it.min||0)!==(+p.min||0))return'<span class="cp70-t ch">改過</span>';return'';}
 function cp70Sheet(n){const w=cpWaves()[n-1];if(!w)return;const c=w.c,vs=cp70Vers(c);if(!vs.length){toast('這一波沒有課表版本');return;}
   if(_cp70.n!==n){_cp70={n,v:vs[vs.length-1].v,d:null,h:false};}const x=vs.find(z=>z.v===_cp70.v)||vs[vs.length-1],xi=vs.indexOf(x),prev=xi>0?vs[xi-1]:null,isCur=xi===vs.length-1;
-  if(_cp70.d==null||!x.days[_cp70.d]){const t=cp67Today(),ti=x.days.findIndex(d=>d.name===t);let di=ti;if(di<0){const wd=cp67Wd(today());let best=-1,bd=9;x.days.forEach((d,i)=>{const ww=CP67_WD[i];if(ww==null)return;const df=(ww-wd+7)%7;if(df<bd){bd=df;best=i;}});di=best;}_cp70.d=Math.max(0,di);}
+  if(_cp70.d==null||!x.days[_cp70.d]){const t=cp67Today(),ti=x.days.findIndex(d=>d.name===t);let di=ti;if(di<0){const wd=cp67Wd(today());let best=-1,bd=9;const WX=cp67WdOf(x);x.days.forEach((d,i)=>{const ww=WX[i];if(ww==null)return;const df=(ww-wd+7)%7;if(df<bd){bd=df;best=i;}});di=best;}_cp70.d=Math.max(0,di);}
   const D=x.days[_cp70.d],RR=cpRestRule(),tt=v=>v%60?`${v} 秒`:`${v/60} 分`,wk=Math.floor(dayDiff(x.d||c.start,c.start)/7)+1;
   const rows=D.items.map((it,i)=>{const g=it.g||(db.ex[it.ex]||{}).g,col=(typeof GC!=='undefined'&&GC[g])||'#94a3b8';
     if(it.cardio)return`<div class="cp70-ex"><span class="cp70-no">${i+1}</span><div class="cp70-nm"><span class="cp70-gd" style="background:#ea580c"></span>🏃 ${esc(it.cardio)}${_cp70Tag(it,prev,D.name)}<small>有氧</small></div><div class="cp70-sp">${+it.min||''}<small>分鐘</small></div></div>`;
@@ -2657,7 +2659,7 @@ function cp70Sheet(n){const w=cpWaves()[n-1];if(!w)return;const c=w.c,vs=cp70Ver
    <div class="cp70-tt"><b>📜 第 ${w.n} 波課表</b><span class="cp70-vp${isCur?'':' old'}">${isCur?'目前':'舊版'} v${x.v}${prev?`・${wk>=1?'第 '+wk+' 週起':md(x.d)}`:''}</span></div>
    <div class="mu">${md(c.start)} – ${md(cpWEnd(c))}・${c.weeks} 週・一週 ${x.days.length} 練${isCur?'':` <span class="cp70-back" onclick="event.stopPropagation();_cp70.v=${vs[vs.length-1].v};_cp70.d=null;cp70Sheet(${n})">← 回到目前 v${vs[vs.length-1].v}</span>`}</div>
    ${(x.rules||[]).length?`<div class="cp70-rules">${x.rules.slice(0,6).map(r=>`<span>${esc(String(r).slice(0,24))}</span>`).join('')}</div>`:''}
-   <div class="cp70-tabs">${x.days.map((d,i)=>`<span class="${i===_cp70.d?'on':''}" onclick="_cp70.d=${i};cp70Sheet(${n})">${_cp70Wd(i)}<small>${esc(cpShort(d.name))}</small></span>`).join('')}</div>
+   <div class="cp70-tabs">${x.days.map((d,i)=>`<span class="${i===_cp70.d?'on':''}" onclick="_cp70.d=${i};cp70Sheet(${n})">${_cp70Wd(i,x)}<small>${esc(cpShort(d.name))}</small></span>`).join('')}</div>
    <div class="cp70-dh"><b>${esc(D.name)}</b>${D.sub?` <span class=mu>${esc(D.sub)}</span>`:''}<span class="mu" style="margin-left:auto">${D.items.length} 關</span></div>${rows}
    <div class="cp70-hist"><div class="cp70-hs" onclick="_cp70.h=!_cp70.h;cp70Sheet(${n})">🕘 <b>課表更新紀錄</b><span class=mu>${vs.length} 個版本</span><span class="cp70-ar">${_cp70.h?'收起 ▴':'展開 ▾'}</span></div>
      ${_cp70.h?`<div class="cp70-tl">${hist}</div><div class="mu" style="font-size:11px;margin:2px 0 0">點版本可以看那時候的完整菜單</div>${x.text?`<details class="cp70-raw"><summary>v${x.v} 課表原文</summary><pre>${esc(x.text)}</pre></details>`:''}`:''}</div>
