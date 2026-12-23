@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v112';
+const DASH_VER='v113';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25183,6 +25183,34 @@ tr.v111-kid>td:first-child{padding-left:28px!important}tr.v111-kid{background:#f
 .v111-mr{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #f1f5f9}.v111-mr b{font-size:14px;color:#0f172a}
 .v111-mr select{border:1px solid #e2e8f0;border-radius:9px;padding:5px 8px;font-size:13px;font-family:inherit;min-width:120px}
 .v111-bt{display:flex;gap:8px;margin-top:16px}.v111-bt span{flex:1;text-align:center;padding:10px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;background:#f1f5f9;color:#334155}.v111-bt span.pri{background:#0f172a;color:#fff}
+.v113{background:#f4f5f7;border-radius:18px;padding:14px 16px 16px}
+.v113-tb{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.v113-tb .v53-btn{background:#fff;border:1px solid #e5e7eb;color:#374151;border-radius:10px}
+.v113-gh{display:flex;align-items:center;gap:10px;margin:10px 2px 10px}.v113-gh b{font-size:15px;color:#111827}.v113-gh .v111-gn{font-size:12px;color:#9ca3af}
+.v113-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:8px}
+.v113-c{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05);cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.v113-c:hover{box-shadow:0 2px 4px rgba(16,24,40,.06),0 8px 22px rgba(16,24,40,.08);transform:translateY(-1px)}
+.v113-c.v111-hid{display:none}
+.v113-top{display:flex;gap:11px;align-items:flex-start}
+.v113-av{width:40px;height:40px;border-radius:12px;background:var(--cs);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex:none}
+.v113-nm{flex:1;min-width:0}.v113-nm>div>b{font-size:17px;font-weight:800;color:#111827}
+.v113-nm .v15-sub{font-size:12px;color:#9ca3af;margin-top:3px;line-height:1.5}.v113-nm .v96-no{color:#9ca3af}
+.v113 .v94-badge{display:inline-block;background:#fef3c7!important;color:#92400e!important;border:none!important;border-radius:7px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:2px;box-shadow:none!important;animation:none!important}
+.v113 .v53-gap{margin-left:6px}
+.v113-pc{text-align:right;white-space:nowrap}.v113-pc b{font-size:26px;font-weight:800;color:#111827;line-height:1;font-family:'JetBrains Mono',monospace;letter-spacing:-.5px}.v113-pc small{display:block;font-size:11px;color:#9ca3af;margin-top:4px}
+.v113-pc .v53-ed{font-size:11px;color:#9ca3af;margin-left:4px;opacity:0;transition:opacity .15s}.v113-c:hover .v113-pc .v53-ed{opacity:1}
+.v113-br{margin:14px 0 2px}.v113-br .v53-bar{height:7px;border-radius:4px;background:#eef0f3;margin:0!important;overflow:hidden}.v113-br .v53-bar i{background:var(--c)!important;border-radius:4px;display:block;height:100%}
+.v113-br .v53-sc{display:flex!important;justify-content:space-between;width:100%!important;max-width:none!important;padding:0!important;font-size:10.5px;color:#c0c4cc;margin-top:4px}
+.v113-hs{margin-top:10px}.v113-hs .v53-hcs{display:flex;flex-wrap:wrap;gap:6px}
+.v113-hs .v53-hc{background:#f3f4f6;border:none;border-radius:20px;padding:4px 11px;font-size:12.5px}.v113-hs .v53-hc i{display:none}.v113-hs .v53-hc b{font-family:'JetBrains Mono',monospace;color:#111827}.v113-hs .v53-hc em{color:#9ca3af;font-style:normal;margin-left:4px}
+.v113-hs .v53-hc:hover{background:#e5e7eb}
+.v113-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:14px}
+.v113-bt .v53-btn{display:block;text-align:center;border-radius:11px;padding:9px 0;font-size:13.5px;font-weight:800;margin:0}
+.v113-bt .v53-btn.pri{background:var(--c);color:#fff;border:1px solid var(--c)}.v113-bt .v53-btn.pri:hover{filter:brightness(.94)}
+.v113-bt .v53-btn.sec{background:#fff;color:#374151;border:1px solid #e5e7eb}.v113-bt .v53-btn.sec:hover{background:#f9fafb}
+.v113-jc{grid-column:1/-1;background:#fff!important;border:none!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05)}
+.v113-jc .v111-tl{background:#f9fafb;border:none}
+@media(max-width:640px){.v113{padding:10px}.v113-grid{grid-template-columns:1fr}.v111-who{display:none}}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26245,13 +26273,14 @@ const V111_IC={user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circl
  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
  gift:'<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'};
-const V111_CO=['#c2410c','#b91c1c','#7c3aed','#334155','#3730a3','#9f1239','#92400e','#6b4423','#1f2937','#db2777','#2563eb'];
-const V111_DEF=[{id:'me',n:'我自己',ic:'user',c:'#c2410c'},{id:'fam',n:'家人',ic:'home',c:'#b91c1c'},{id:'kid',n:'小孩',ic:'smile',c:'#7c3aed'}];
-const V111_OLD={me:'#2563eb',fam:'#0d9488'},V111_KC=['#db2777','#2563eb'];
+const V111_CO=['#dd7a3a','#3f63b8','#6d4fc2','#334155','#3730a3','#92400e','#6b4423','#1f2937','#e0709b','#5b8def'];
+const V111_DEF=[{id:'me',n:'我自己',ic:'user',c:'#dd7a3a'},{id:'fam',n:'家人',ic:'home',c:'#3f63b8'},{id:'kid',n:'小孩',ic:'smile',c:'#6d4fc2'}];
+// v113：紅色只留給警示 → 舊的預設色自動換成新的（我自己暖橘、家人沉穩藍、小孩紫；琁粉、軒藍）
+const V111_OLD={me:['#2563eb','#c2410c'],fam:['#0d9488','#b91c1c'],kid:['#7c3aed']},V111_KC=['#e0709b','#5b8def'],V111_KOLD={'#db2777':'#e0709b','#2563eb':'#5b8def'};
 function v111Ico(k,c,big){return`<span class="v111-ic${big?' big':''}" style="background:${c}1c;color:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${V111_IC[k]||V111_IC.star}</svg></span>`;}
-function v111Groups(){const f=getFamilyDB();return(Array.isArray(f.groups)&&f.groups.length?f.groups:V111_DEF).map(g=>{const o={...g};if(V111_OLD[o.id]&&o.c===V111_OLD[o.id])o.c=V111_DEF.find(d=>d.id===o.id).c;return o;});}
+function v111Groups(){const f=getFamilyDB();return(Array.isArray(f.groups)&&f.groups.length?f.groups:V111_DEF).map(g=>{const o={...g};if(V111_OLD[o.id]&&V111_OLD[o.id].includes(o.c))o.c=V111_DEF.find(d=>d.id===o.id).c;return o;});}
 // v112 顏色：同一個分類同一個顏色；琁＆軒兩個小孩各用自己的顏色（預設第 1 個粉紅、第 2 個藍，分類管理可以對調）
-function v111KidCol(m){const f=getFamilyDB(),P=_v111Pair();if(!P)return null;const i=P.names.indexOf(m);if(i<0)return null;const K=f.kidCol||{};return K[m]||V111_KC[i%2];}
+function v111KidCol(m){const f=getFamilyDB(),P=_v111Pair();if(!P)return null;const i=P.names.indexOf(m);if(i<0)return null;const K=f.kidCol||{},k=K[m];return(k&&(V111_KOLD[k]||k))||V111_KC[i%2];}
 function v111Col(m){const k=v111KidCol(m);if(k)return k;const G=v111Groups(),id=v111GOf(m,G);return(G.find(g=>g.id===id)||G[0]).c;}
 (function(){const o=v53FamRow;v53FamRow=function(member,mi){let k=-1,sv;try{k=mi%F1_COL.length;sv=F1_COL[k][1];F1_COL[k][1]=v111Col(member);}catch(e){k=-1;}try{return o.apply(this,arguments);}finally{if(k>=0)F1_COL[k][1]=sv;}};})();
 function v111GOf(m,G){const f=getFamilyDB();G=G||v111Groups();const id=(f.memberGroup||{})[m];if(id&&G.some(g=>g.id===id))return id;
@@ -26299,6 +26328,34 @@ function v111MAdd(){const G=_v111E.G;G.push({id:'g'+Date.now().toString(36),n:'�
 function v111MDel(i){const E=_v111E,g=E.G[i];const n=Object.values(E.M).filter(x=>x===g.id).length;E.G.splice(i,1);const to=E.G[0].id;Object.keys(E.M).forEach(m=>{if(E.M[m]===g.id)E.M[m]=to;});E.sel=null;v111MDraw();if(n)toast(`「${g.n}」裡的 ${n} 個帳戶移到「${E.G[0].n}」`);}
 function v111MClose(){document.getElementById('v111m')?.remove();_v111E=null;}
 function v111MSave(){const E=_v111E,f=getFamilyDB();E.G.forEach(g=>{g.n=(g.n||'').trim()||'未命名';});f.groups=E.G.map(g=>({id:g.id,n:g.n,ic:g.ic,c:g.c}));f.memberGroup={...E.M};if(Object.keys(E.KC||{}).length)f.kidCol={...E.KC};save();v111MClose();try{renderFamilyMemberCards();}catch(e){v111Fam();}toast('✅ 分類已更新');}
+
+// ══ v113（2026/12/23）家族帳戶改成卡片：每個帳戶一張白卡（淺灰底、圓角、淡陰影），分類標題分段
+//    名字最大、目標 % 放大靠右；編號和日期縮小變灰；持股改成一顆顆標籤；「存入」實心主按鈕、「翻開存摺」白底次按鈕
+//    「將配息」改柔和黃色標籤，紅色只留給警示（⏰ 很久沒存）。原本表格裡各功能加的東西（專戶、編號、拆開按鈕…）都搬進卡片，不重寫 ══
+function v113Cards(){try{const g=document.getElementById('family-member-cards');const box=g&&g.querySelector('.v53-ft');const tbl=box&&box.querySelector('table');if(!tbl)return;
+  const wrap=document.createElement('div');wrap.className='v113';const tbar=document.createElement('div');tbar.className='v113-tb';
+  const th=tbl.querySelector('th:last-child');if(th)[...th.childNodes].forEach(n=>{if(n.nodeType===1||n.textContent.trim())tbar.appendChild(n);});wrap.appendChild(tbar);
+  let grid=null;const ng=()=>{grid=document.createElement('div');grid.className='v113-grid';wrap.appendChild(grid);};
+  [...tbl.querySelectorAll('tr')].forEach(r=>{if(r.querySelector('th'))return;
+    if(r.classList.contains('v111-gh')){const h=document.createElement('div');h.className='v113-gh';const d=r.querySelector('.v111-ghd');if(d)h.append(...d.childNodes);wrap.appendChild(h);ng();return;}
+    if(!grid)ng();
+    if(r.classList.contains('v111-jt')){const jc=r.querySelector('.v111-jc');if(jc){jc.classList.add('v113-jc');grid.appendChild(jc);}return;}
+    const oc=r.getAttribute('onclick')||'',mm=oc.match(/fam2Go\('((?:\\.|[^'])*)'\)/),m=mm?mm[1].replace(/\\(.)/g,'$1'):'';if(!m)return;
+    const kid=r.classList.contains('v111-kid'),c=document.createElement('div');c.className='v113-c'+(kid?' kid':'')+(r.classList.contains('v111-hid')?' v111-hid':'');
+    c.setAttribute('onclick',oc);c.title=r.title||'';const col=v111Col(m);c.style.setProperty('--c',col);c.style.setProperty('--cs',col+'1c');
+    const info=r.querySelector('.v53-fm>div'),pr=r.querySelector('.v53-pr'),pb=pr&&pr.querySelector('b'),ed=pr&&pr.querySelector('.v53-ed'),bar=pr&&pr.querySelector('.v53-bar'),sc=r.querySelector('.v53-sc'),hcs=r.querySelector('.v53-hcs'),btns=[...r.querySelectorAll('.v53-fa .v53-btn')],cell3=r.children[2];
+    c.innerHTML=`<div class="v113-top"><span class="v113-av">${_ae([...m][0]||'')}</span><div class="v113-nm"></div><div class="v113-pc"><b></b><small>目標達成</small></div></div><div class="v113-br"></div><div class="v113-hs"></div><div class="v113-bt"></div>`;
+    if(info){const ty=info.querySelector('.v96-type'),sub=info.querySelector('.v15-sub');if(ty&&sub){sub.insertAdjacentText('afterbegin',ty.textContent+'・');ty.remove();}
+      info.querySelectorAll('.v94-badge').forEach(b=>{b.textContent=b.textContent.replace(/🔔\s*/,'').trim();});c.querySelector('.v113-nm').appendChild(info);}
+    if(pb)c.querySelector('.v113-pc b').textContent=pb.textContent;if(ed)c.querySelector('.v113-pc').appendChild(ed);
+    const br=c.querySelector('.v113-br');if(bar){bar.querySelectorAll('i').forEach(i=>{i.style.background='';});br.appendChild(bar);}if(sc)br.appendChild(sc);
+    const hs=c.querySelector('.v113-hs');if(!kid){if(hcs)hs.appendChild(hcs);else if(cell3&&cell3.textContent.trim())hs.append(...cell3.childNodes);}if(!hs.childNodes.length)hs.remove();
+    const bt=c.querySelector('.v113-bt');btns.forEach((b,k)=>{b.style.color='';b.textContent=b.textContent.replace(/^💰\s*/,'').replace(/\s*›\s*$/,'');b.classList.add(k===0?'pri':'sec');bt.appendChild(b);});
+    grid.appendChild(c);});
+  box.replaceWith(wrap);}catch(e){console.warn('v113',e);}}
+(function(){const o=v111Fam;v111Fam=function(){const r=o.apply(this,arguments);v113Cards();return r;};})();
+// 共同帳戶收起／打開：表格已經換成卡片，改成整頁重畫
+v111JTog=function(){try{localStorage.setItem('v111_jt',v111JOpen()?'0':'1');}catch(e){}try{renderFamilyMemberCards();}catch(e){console.warn(e);}};
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
