@@ -629,7 +629,7 @@ function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getE
   // 資產：有新資料就換新版，沒有就留原本的
   const a=m8Assets();if(a!=null)ast.innerHTML=a;
   // 版本
-  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v56');}
+  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v57');}
 // ══ v54（2026/12/21）家族買入「👫 琁＋軒 一起」：拆成兩個獨立帳戶以後，同一筆一起出錢的買入存一次、雲端同時記到兩個帳戶（手續費照股數分）══
 const FB_J='__pair__';
 function _fbPair(){const F=_fbDB(),P=F&&F.kidPair;return P&&P.names&&P.names.length===2&&P.names.every(k=>F.accounts[k])?P:null;}
@@ -862,6 +862,28 @@ body.priv .m55h{visibility:visible!important}
 #m56-cal .d i{display:flex;justify-content:center;gap:2px;margin:2px 0 1px}#m56-cal .d i em{width:9px;height:3px;border-radius:2px}#m56-cal .d small{display:block;font-size:9.5px;font-family:'JetBrains Mono',monospace;font-weight:700}
 #m56-cal .d.ok{background:#eef2ff;color:#3730a3}#m56-cal .d.ok small{color:#4f46e5}#m56-cal .d.pl small{color:#94a3b8;font-family:inherit}#m56-cal .d.td{outline:2px solid #6366f1;outline-offset:-2px}
 #m56-cal .ft{font-size:11.5px;color:#64748b;margin-top:8px}`;document.head.appendChild(st);})();
+
+</script>
+<script>
+// ══ 手機版 v57（2026/12/24）安卓「返回鍵」跟健身一樣：一步一步回上一頁
+//   換分頁（股票、家族、基金…）都記在上一頁；有跳出視窗（家族買入、明細…）時按返回只關掉視窗；
+//   回到「資產」（第一頁）再按一次會提醒，連按兩次才離開 ══
+let _m57back=0,_m57exit=0;
+function m57Cur(){const e=document.querySelector('.pg.on');return e?e.id.replace(/^pg-/,''):'ast';}
+function m57Toast(t){let el=document.getElementById('m57-t');if(!el){el=document.createElement('div');el.id='m57-t';document.body.appendChild(el);}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800);}
+(function(){const o=go;go=function(p,_pop){if(p==='today'||!p)p='ast';const cur=m57Cur();
+  if(!_pop&&p!==cur&&window._m57ready){const d=(history.state&&history.state.d)||0;if(p==='ast'){if(d>0){_m57back=1;history.go(-d);}}else history.pushState({p,d:d+1},'');}
+  return o.call(this,p);};})();
+// 跳出視窗：畫面上蓋著的固定位置視窗（家族買入、明細、集點卡…）
+function m57Overlay(){return[...document.body.children].filter(x=>{if(x.tagName!=='DIV'||/^(m57-t|fb-fab|fb-toast|toast)$/.test(x.id)||x.classList.contains('nav'))return false;const c=getComputedStyle(x);
+  return c.position==='fixed'&&c.display!=='none'&&c.visibility!=='hidden'&&+(c.zIndex||0)>=50&&x.offsetHeight>window.innerHeight*0.5;}).pop()||null;}
+function m57Init(){try{history.replaceState({p:'ast',d:0,root:1},'');history.pushState({p:'ast',d:0},'');const cur=m57Cur();if(cur!=='ast')history.pushState({p:cur,d:1},'');}catch(e){}window._m57ready=1;}
+window.addEventListener('popstate',e=>{if(!window._m57ready)return;const st=e.state||{p:'ast',d:0};if(_m57back){_m57back=0;return;}
+  const ov=m57Overlay();if(ov){ov.remove();history.pushState(st.root?{p:'ast',d:0}:{p:m57Cur(),d:(st.d||0)+1},'');return;}
+  if(st.root){if(m57Cur()!=='ast')go('ast',1);if(!_m57exit){_m57exit=1;m57Toast('再按一次返回就會離開');history.pushState({p:'ast',d:0},'');setTimeout(()=>_m57exit=0,2000);}else history.back();return;}
+  go(st.p,1);});
+m57Init();
+(function(){const st=document.createElement('style');st.textContent=`#m57-t{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:all .2s;z-index:99999}#m57-t.on{opacity:.94;transform:translateX(-50%)}`;document.head.appendChild(st);})();
 
 </script>
 </body>
