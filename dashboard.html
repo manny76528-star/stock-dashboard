@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v117';
+const DASH_VER='v118';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25229,6 +25229,22 @@ tr.v111-kid>td:first-child{padding-left:28px!important}tr.v111-kid{background:#f
 .v114-kd .v113-br{margin:10px 0 0}.v114-kd .v113-bt{padding-top:10px}.v114-kd .v113-bt .v53-btn{padding:7px 0;font-size:12.5px}
 @media(max-width:640px){.v114-hd{flex-wrap:wrap}.v114-hd .v111-cta{margin-left:0;width:100%;text-align:center}.v114-ft em{display:none}}
 .v113-pc{position:relative}.v113-pc .v53-ed{position:absolute;right:-14px;top:-2px;margin:0!important}
+.v113-jc.v118{background:transparent!important;box-shadow:none!important;padding:0!important}
+.v118-kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v118-kids .v113-c.v114-kd{border:1px solid #eef0f3;border-top:3px solid var(--c);border-radius:0 0 14px 14px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05)}
+.v118-ln{display:block;width:100%;height:24px}
+.v118-jt{background:#fff;border:1.5px solid #d9d3fb;border-radius:14px;padding:12px 14px}
+.v118-hd{display:flex;align-items:center;gap:10px}
+.v118-av{min-width:34px;height:34px;padding:0 5px;border-radius:10px;background:#f1eefc;color:#6d4fc2;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-1px}
+.v118-tt b{font-size:15px;font-weight:800;color:#111827}.v118-tt small{display:block;font-size:11.5px;color:#9ca3af;margin-top:1px}
+.v118-hd .v111-cta{margin-left:auto;padding:7px 14px;border-radius:10px;font-size:12.5px}
+.v118-chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.v118-ch{background:#f9fafb;border:1px solid #f0f1f4;border-radius:10px;padding:7px 10px;min-width:0}
+.v118-ch .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.v118-ch .c{font-family:'JetBrains Mono',monospace;font-size:13px;color:#374151}.v118-ch .v{font-family:'JetBrains Mono',monospace;font-size:14.5px;color:#111827}
+.v118-ch .n{font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v118-ch .w{font-size:11.5px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-top:1px;white-space:nowrap}.v118-ch .w i{font-style:normal;color:#c0c4cc;margin:0 4px}
+@media(max-width:640px){.v118-kids{grid-template-columns:1fr}.v118-ln{display:none}.v118-hd{flex-wrap:wrap}.v118-hd .v111-cta{margin-left:0;width:100%;text-align:center}}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26443,6 +26459,34 @@ function v117Since(w,c,R){try{const since=R&&R.C.since!=null?R.C.since:(c?c.sinc
     if(!code)return;const sp=[...cells[1].querySelectorAll('span.w3-mu')].find(s=>s.textContent.trim()===String(code));if(sp)v117Mark(sp,code);
     if(w&&!cells[3].querySelector('.v117-sn'))cells[3].insertAdjacentHTML('beforeend',v117Since(w,_wCalc(w),_w3Res(w.code)));});}catch(e){console.warn('v117 watch',e);}return r;};})();
 (function(){const st=document.createElement('style');st.textContent=`.v117-lk{color:#2563eb!important;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.v117-lk::after{content:"↗";font-size:.75em;margin-left:2px;text-decoration:none;display:inline-block}.v117-lk:hover{color:#1d4ed8!important}.v117-sn{margin-top:2px}`;document.head.appendChild(st);})();
+
+// ══ v118（2026/12/25）
+// ① 小孩帳戶改成「樹狀」（J3）：上面軒、琁各自的帳戶兩張，線收合到下面的共同帳戶；共同帳戶縮成小格（6 檔全部顯示）
+function v118JInner(P){const H=v111JHold(P),KC=P.names.map(k=>v111KidCol(k)),N=P.names.map(_ae);let last='';
+  P.names.forEach(k=>(getFamilyAccount(k).holdings||[]).forEach(h=>(h.transactions||[]).forEach(t=>{if(t.type==='buy'&&String(t.date)>last)last=String(t.date);})));
+  const chips=H.map(o=>`<div class="v118-ch" title="${_ae(o.name||'')}"><div class="t"><b class="c">${_ae(o.code)}</b><b class="v">${_v111Sh(o.sh.reduce((x,y)=>x+y,0))}</b></div><div class="n">${_ae(o.name||'')}</div><div class="w">${o.sh.map((x,i)=>`<span style="color:${KC[i]}">${N[i]} ${_v111Sh(x)}</span>`).join('<i>·</i>')}</div></div>`).join('');
+  return`<div class="v118-kids"></div>
+    <svg class="v118-ln" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0 V11 H75 V0 M50 11 V24" fill="none" stroke="#a99cf0" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+    <div class="v118-jt"><div class="v118-hd"><span class="v118-av">${N.join('')}</span><div class="v118-tt"><b>${N.join(' & ')} 共同帳戶</b><small>同一個證券戶・${H.length} 檔${last?`・最近存入 ${_b6md(last.replace(/\//g,'-'))}`:''}・股數為兩人合計</small></div><span class="v111-cta" onclick="event.stopPropagation();v111JBuy()">兩人一起存入</span></div>
+    <div class="v118-chs">${chips||'<span class="v15-sub">還沒有持股</span>'}</div></div>`;}
+(function(){const o=v113Cards;v113Cards=function(){const r=o.apply(this,arguments);try{const P=_v111Pair(),jc=document.querySelector('#family-member-cards .v113-jc.v114');if(!P||!jc)return r;
+  const kids=[...jc.querySelectorAll('.v114-kids > .v113-c')];jc.classList.add('v118');jc.innerHTML=v118JInner(P);const K=jc.querySelector('.v118-kids');kids.forEach(c=>K.appendChild(c));v118Span();}catch(e){console.warn('v118',e);}return r;};})();
+// 寬度跟其他帳戶卡對齊：一排有 3 張以上時，軒琁整組只佔 2 張卡的寬（每個小孩剛好一張卡寬）
+function v118Span(){const jc=document.querySelector('#family-member-cards .v113-jc.v118');if(!jc||!jc.parentElement)return;const n=getComputedStyle(jc.parentElement).gridTemplateColumns.split(' ').filter(Boolean).length;jc.style.gridColumn=n>=3?'span 2':'1 / -1';}
+window.addEventListener('resize',()=>{try{v118Span();}catch(e){}});
+
+// ② 我的持股第一層的明細：離開這一頁就收回；停在這一頁，打開 20 秒後自動收回（滑鼠還停在上面或正在反白選字就等你移開）
+const _v118T={};
+function v118Close(code){clearTimeout(_v118T[code]);delete _v118T[code];const S=_v111Open();if(!S.has(code))return;S.delete(code);try{localStorage.setItem('v111_open',JSON.stringify([...S]));}catch(e){}v111Rows();}
+function v118Arm(code,ms){clearTimeout(_v118T[code]);_v118T[code]=setTimeout(()=>{try{const body=document.getElementById('invest-l1-body');
+    const row=body&&[...body.querySelectorAll('.v111-row')].find(r=>(r.querySelector('b')||{}).textContent?.trim()===code);const det=row&&row.nextElementSibling&&row.nextElementSibling.classList.contains('v111-d')?row.nextElementSibling:null;
+    const busy=(row&&row.matches(':hover'))||(det&&det.matches(':hover'))||(v116Sel()&&det&&det.contains(window.getSelection().anchorNode));
+    if(busy&&body&&body.offsetParent){v118Arm(code,5000);return;}v118Close(code);}catch(e){v118Close(code);}},ms);}
+(function(){const o=v111Tog;v111Tog=function(code){const was=_v111Open().has(code);const r=o.apply(this,arguments);try{const now=_v111Open().has(code);if(now&&!was)v118Arm(code,20000);else if(!now){clearTimeout(_v118T[code]);delete _v118T[code];}}catch(e){}return r;};})();
+function v118CloseAll(){Object.keys(_v118T).forEach(k=>clearTimeout(_v118T[k]));Object.keys(_v118T).forEach(k=>delete _v118T[k]);
+  if(_v111Open().size){try{localStorage.setItem('v111_open','[]');}catch(e){}try{v111Rows();}catch(e){}}}
+(function(){const o=dbShowPage;dbShowPage=function(){const r=o.apply(this,arguments);try{const b=document.getElementById('invest-l1-body');if(!b||!b.offsetParent)v118CloseAll();}catch(e){}return r;};})();
+try{localStorage.setItem('v111_open','[]');}catch(e){}
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
