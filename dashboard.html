@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v115';
+const DASH_VER='v116';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -26270,9 +26270,9 @@ function v111Detail(inv){const T=(inv.transactions||[]).filter(t=>t.type==='buy'
   if(!T.length)return'<div class="v111-e">還沒有買入紀錄</div>';
   return'<div class="v111-h"><span>日期</span><span>張數</span><span>每股價格</span><span>備註</span></div>'+T.map(t=>{const b=t.type==='buy';
     return`<div class="v111-r"><span><i class="${b?'b':'s'}">${b?'買':'賣'}</i>${_ae(_v111Date(t.date))}</span><span>${_v111Lots(t.lots)}</span><span>${t.price?(+t.price).toFixed(2):'—'}</span><span class="v111-m">${_ae(t.remark||'')}</span></div>`;}).join('');}
-function v111Rows(){try{const body=document.getElementById('invest-l1-body');if(!body)return;body.querySelectorAll('.v111-d').forEach(x=>x.remove());const S=_v111Open();
+function v111Rows(){try{const body=document.getElementById('invest-l1-body');if(!body)return;body.querySelectorAll('.v111-d').forEach(x=>x.remove());const S=_v111Open();const SEEN={};
   [...body.querySelectorAll('div[style*="grid-template-columns:1.6fr 1fr 1fr 1fr"]')].forEach(r=>{if(r.closest('.v107')||r.className.includes('v107'))return;const b=r.querySelector('b');if(!b)return;
-    const code=b.textContent.trim(),inv=(db.investments||[]).find(i=>String(i.code)===code);if(!inv)return;const n=(inv.transactions||[]).filter(t=>t.type==='buy'||t.type==='sell').length,op=S.has(code);
+    const code=b.textContent.trim(),inv=v116Inv(code,SEEN);if(!inv)return;const n=(inv.transactions||[]).filter(t=>t.type==='buy'||t.type==='sell').length,op=S.has(code);
     let t=r.querySelector('.v111-t');if(!t){b.parentElement.insertAdjacentHTML('beforeend',`<span class="v111-t"></span>`);t=r.querySelector('.v111-t');}t.textContent=`${op?'▾':'▸'} ${n} 筆`;
     r.classList.add('v111-row');r.classList.toggle('v111-on',op);r.onclick=e=>{e.stopPropagation();v111Tog(code);};
     if(op){r.insertAdjacentHTML('afterend',`<div class="v111-d" onclick="event.stopPropagation()">${v111Detail(inv)}</div>`);}});}catch(e){console.warn('v111',e);}}
@@ -26393,6 +26393,17 @@ v111JOpen=function(){return true;};
 // ══ v115（2026/12/23）手機版現金跑道要用：同步時多送「40 天內的每一筆進出」（含完整日期），手機才能畫跟電腦版一樣的跑道圖和接下來 30 天清單 ══
 (function(){const o=v83Assets;v83Assets=function(){const r=o.apply(this,arguments);try{if(r&&r.run){const R=v13Runway(90),T=_twToday(),E40=_addDays(T,40);
   r.run.ev2=(R.evs||[]).filter(e=>e.date>=T&&(!E40||e.date<=E40)).slice(0,80).map(e=>({dt:e.date,k:e.kind,l:String(e.label||'').replace(/^💰\s*/,''),a:Math.round(e.amt),after:e.after==null?null:Math.round(e.after)}));}}catch(e){console.warn('v115',e);}return r;};})();
+
+// ══ v116（2026/12/24）我的持股兩個修正 ══
+// ① 同一檔有「以前已經賣光的舊紀錄」＋「現在持有的」兩筆時，第一層 ▸ 展開會抓到舊的（只看到買 1 張賣 1 張）
+//    → 改成抓「現在還有持股」的那一筆；同代號有好幾筆都還持有時，照畫面上的順序一一對上
+function v116Inv(code,seen){const all=(db.investments||[]).filter(i=>String(i.code)===code);if(!all.length)return null;
+  let act=all;try{act=all.filter(i=>calcInv(i).tLots>0);}catch(e){}if(!act.length)act=all;
+  const k=seen?(seen[code]=(seen[code]||0)+1)-1:0;return act[Math.min(k,act.length-1)];}
+// ② 反白選取文字（要複製）時，不要被當成「點一下」而跳出 844X 密碼視窗或展開／收起
+function v116Sel(){try{const s=window.getSelection();return !!(s&&!s.isCollapsed&&String(s).trim());}catch(e){return false;}}
+(function(){const o=openInvFaithModal;openInvFaithModal=function(){if(v116Sel())return;return o.apply(this,arguments);};})();
+(function(){const o=v111Tog;v111Tog=function(){if(v116Sel())return;return o.apply(this,arguments);};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
