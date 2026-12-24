@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v116';
+const DASH_VER='v117';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -26404,6 +26404,45 @@ function v116Inv(code,seen){const all=(db.investments||[]).filter(i=>String(i.co
 function v116Sel(){try{const s=window.getSelection();return !!(s&&!s.isCollapsed&&String(s).trim());}catch(e){return false;}}
 (function(){const o=openInvFaithModal;openInvFaithModal=function(){if(v116Sel())return;return o.apply(this,arguments);};})();
 (function(){const o=v111Tog;v111Tog=function(){if(v116Sel())return;return o.apply(this,arguments);};})();
+
+// ══ v117（2026/12/24）觀察股刪掉又跑回來 ══
+// 原因：雲端同步時「觀察股哪一邊筆數多就用哪一邊」→ 另一個瀏覽器／裝置手上還是舊的（比較多筆），同步時就把刪掉的整批帶回來
+// 改法：刪除時留一張「已刪除」記錄（db.watchDel：id → 刪除時間），兩邊同步時互相合併；合併後把有刪除記錄的拿掉，兩邊各自新加的都保留
+function v117WMerge(target,other){if(!target||!other)return 0;let n=0;
+  const T=Object.assign({},other.watchDel||{},target.watchDel||{});const lim=Date.now()-400*864e5;Object.keys(T).forEach(k=>{if(!(T[k]>lim))delete T[k];});
+  if(Object.keys(T).length)target.watchDel=T;
+  if(!target.watchlist&&!(other.watchlist||[]).length)return 0;
+  const L=target.watchlist=target.watchlist||[];const have=new Set(L.map(w=>w.id));
+  (other.watchlist||[]).forEach(w=>{if(w&&w.id&&!have.has(w.id)&&!T[w.id]){L.push(w);have.add(w.id);n++;}});
+  const b=L.length;target.watchlist=L.filter(w=>!(w&&T[w.id]));n+=b-target.watchlist.length;
+  if(n)console.log('👁 觀察股合併：異動 '+n+' 筆');return n;}
+(function(){const o=mergeAppendOnly;mergeAppendOnly=function(t,x){return o.apply(this,arguments)+v117WMerge(t,x);};})();
+(function(){const o=deleteWatch;deleteWatch=function(){const id=editWatchId,had=(db.watchlist||[]).some(w=>w.id===id);const r=o.apply(this,arguments);
+  try{if(id&&had&&!(db.watchlist||[]).some(w=>w.id===id)){db.watchDel=db.watchDel||{};db.watchDel[id]=Date.now();save();}}catch(e){console.warn('v117',e);}return r;};})();
+// ══ v117 ② 股票代號點一下 → 新分頁打開你設定的連結（我的持股第一層／觀察股／個股研究）
+//   一檔一個連結、三頁共用：先用持股設定的「自定義連結」，沒有就用觀察股的第一個連結；都沒有就不能點（維持原樣）
+//   點代號以外的地方照舊（展開明細／研究卡）；反白選字時不會開
+function v117Ok(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:null;}
+function v117Link(code){code=String(code||'').trim();if(!code)return null;
+  const inv=(db.investments||[]).filter(i=>String(i.code)===code&&v117Ok(i.url));
+  const a=inv.find(i=>{try{return calcInv(i).tLots>0;}catch(e){return false;}})||inv[0];if(a)return v117Ok(a.url);
+  const w=(db.watchlist||[]).find(x=>String(x.code)===code);if(w){if(v117Ok(w.url))return v117Ok(w.url);const l=(w.links||[]).find(l=>v117Ok(l&&l.u));if(l)return v117Ok(l.u);}
+  return null;}
+function v117Mark(el,code){if(!el||el.dataset.v117)return;el.dataset.v117='1';if(!v117Link(code))return;el.classList.add('v117-lk');el.title='打開 '+code+' 的連結';
+  el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(v116Sel())return;const u=v117Link(code);if(u)window.open(u,'_blank','noopener');});}
+(function(){const o=v111Rows;v111Rows=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#invest-l1-body .v111-row').forEach(row=>{const b=row.querySelector('b');if(b)v117Mark(b,b.textContent.trim());});}catch(e){console.warn('v117 L1',e);}return r;};})();
+(function(){const o=rsRender;rsRender=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('table.rs-t tr[onclick^="rsOpen("]').forEach(tr=>{const code=((tr.getAttribute('onclick')||'').match(/rsOpen\('([^']+)'\)/)||[])[1];const sp=tr.children[1]&&tr.children[1].querySelector('span.mono');if(code&&sp)v117Mark(sp,code);});}catch(e){console.warn('v117 rs',e);}return r;};})();
+// ══ v117 ③ 觀察股第一層「① 現在貴不貴」那格最下面：關注以來 −17.9%・最低 61.5（11/20）（K3）
+function v117Since(w,c,R){try{const since=R&&R.C.since!=null?R.C.since:(c?c.since:null);if(since==null||!isFinite(since))return'';
+  let low=null;if(R){const st=R.C.st;low=(R.r.px||[]).filter(x=>!st||!st.d||x[0]>=st.d).reduce((a,x)=>!a||x[1]<a[1]?x:a,null);}
+  const col=Math.abs(since)<0.05?'#64748b':since>0?'#dc2626':'#16a34a';
+  return`<div class="v42-zt v117-sn">關注以來 <b style="color:${col}">${since>0?'+':since<0?'−':''}${Math.abs(since).toFixed(1)}%</b>${low&&R&&R.C.st?`・最低 ${rsFmt(low[1])}（${rsMD(low[0])}）`:''}</div>`;}catch(e){return'';}}
+(function(){const o=v42Watch;v42Watch=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#watch-page-body .w3-r.v42r:not(.v42-hd)').forEach(el=>{const cells=el.children;if(cells.length<4)return;
+    let code=null,w=null;if(el.classList.contains('ro'))code=(el.innerHTML.match(/w3AddFromRs\('([^']+)'\)/)||[])[1];
+    else{const id=((el.getAttribute('onclick')||'').match(/_wOpen==='([^']+)'/)||[])[1];w=(db.watchlist||[]).find(x=>x.id===id);code=w&&w.code;}
+    if(!code)return;const sp=[...cells[1].querySelectorAll('span.w3-mu')].find(s=>s.textContent.trim()===String(code));if(sp)v117Mark(sp,code);
+    if(w&&!cells[3].querySelector('.v117-sn'))cells[3].insertAdjacentHTML('beforeend',v117Since(w,_wCalc(w),_w3Res(w.code)));});}catch(e){console.warn('v117 watch',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.v117-lk{color:#2563eb!important;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.v117-lk::after{content:"↗";font-size:.75em;margin-left:2px;text-decoration:none;display:inline-block}.v117-lk:hover{color:#1d4ed8!important}.v117-sn{margin-top:2px}`;document.head.appendChild(st);})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
