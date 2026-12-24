@@ -25262,6 +25262,21 @@ tr.v111-kid>td:first-child{padding-left:28px!important}tr.v111-kid{background:#f
 .v119-g4 .v113-br{margin:9px 0 0}
 .v119-g4 .v113-bt{padding-top:10px;gap:8px}
 .v119-g4 .v113-bt .v53-btn{padding:6px 0;font-size:12.5px}
+.v119-sp{display:inline-block;font-size:11px;font-weight:700;background:#e0e7ff;color:#3730a3;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.v119-g4 .v106-ed{font-size:11.5px;margin-left:3px;opacity:.75}.v119-g4 .v106-ed:hover{opacity:1}
+.v119-g4 .v113-nm>div{line-height:1.5}
+.v113-grid.v119-hasp{padding-top:18px;row-gap:30px}
+.v119-g4 .v113-c{position:relative}
+.v119-g4 .v113-c.v119-sp1::after{content:"信貸專戶";position:absolute;left:0;top:-19px;font-size:11.5px;font-weight:700;color:#4338ca;letter-spacing:.5px}
+.v119-g4 .v113-c.v119-ln::before{content:"";position:absolute;left:-7.5px;top:-18px;bottom:0;width:2px;border-radius:2px;background:#a5b4fc}
+.v119-g4 .v119-sp{display:none}
+.v119-lb{display:flex;justify-content:space-between;font-size:11px;color:#6b7280;font-weight:600;margin:0 0 3px}
+.v119-lb.v119-rp{margin-top:7px}
+.v113-br .v53-bar.v119-rb{background:#eef0f8}.v113-br .v53-bar.v119-rb i{background:#a5b4fc!important}
+.v119-gt{display:inline-block;font-size:11px;font-weight:700;background:#fbeee4;color:#9a4a14;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.v119-gp{position:relative;background:#f3f4fe;border:1px solid #c7d2fe;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#475569}
+.v119-gp b{display:block;color:#3730a3;font-size:14px;margin-bottom:2px}
+.v119-ug{position:absolute;right:12px;top:10px;font-size:12px;color:#6366f1;cursor:pointer;font-weight:600}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26509,6 +26524,43 @@ try{localStorage.setItem('v111_open','[]');}catch(e){}
 
 // ══ v119（2026/12/25）家族帳戶：我自己、家人（小孩以外）的帳戶卡改成 C4 小卡：一排 4 張、頂端色條、不顯示股票；分類照舊各自一排
 (function(){const o=v113Cards;v113Cards=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#family-member-cards .v113-grid').forEach(g=>{if(g.querySelector('.v113-jc'))return;g.classList.add('v119-g4');g.querySelectorAll('.v113-nm .v15-sub').forEach(sb=>{sb.title=sb.textContent.trim();const n=sb.firstChild;if(n&&n.nodeType===3&&/帳戶・/.test(n.textContent))n.textContent=n.textContent.replace(/^[^・]*帳戶・/,'');});});}catch(e){console.warn('v119',e);}return r;};})();
+// ══ v119 ③ 信貸專戶（新增專戶建的帳戶）不管放在哪個分類，一律用靛紫色（D1），卡片名字旁多一個「信貸專戶」小標
+const V119_SP='#4f46e5';
+(function(){const o=v111Col;v111Col=function(m){try{if(v106IsSp(m))return V119_SP;}catch(e){}return o.apply(this,arguments);};})();
+(function(){const o=v113Cards;v113Cards=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#family-member-cards .v113-c').forEach(c=>{const m=((c.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/)||[])[1];const name=m&&m.replace(/\\(.)/g,'$1');
+    if(!name||!v106IsSp(name)||c.querySelector('.v119-sp'))return;const b=c.querySelector('.v113-nm>div>b');if(b)b.insertAdjacentHTML('afterend',' <span class="v119-sp">信貸專戶</span>');const sb=c.querySelector('.v113-nm .v15-sub');const n=sb&&sb.firstChild;if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^信貸專戶・/,'');});}catch(e){console.warn('v119 sp',e);}return r;};})();
+// ══ v119 ④ 一般帳戶跟信貸專戶分出層次（L1）：同一排，信貸專戶排在最後，中間一條靛紫直線隔開，上面標「信貸專戶」
+function v119Layer(){document.querySelectorAll('#family-member-cards .v113-grid.v119-g4').forEach(g=>{const cs=[...g.children].filter(c=>c.classList.contains('v113-c'));
+  const sp=cs.filter(c=>c.querySelector('.v119-sp'));g.classList.toggle('v119-hasp',sp.length>0);if(!sp.length)return;
+  sp.forEach(c=>g.appendChild(c));sp.forEach((c,i)=>c.classList.toggle('v119-sp1',i===0));
+  const f=sp[0],nrm=cs.length>sp.length;f.classList.toggle('v119-ln',nrm&&f.offsetLeft>g.firstElementChild.offsetLeft+4);});}
+(function(){const o=v113Cards;v113Cards=function(){const r=o.apply(this,arguments);try{v119Layer();}catch(e){console.warn('v119 layer',e);}return r;};})();
+window.addEventListener('resize',()=>{try{v119Layer();}catch(e){}});
+// ══ v119 ⑤ 信貸專戶卡片「兩條進度」（R3）：存股目標＋還本進度
+function v119Repay(m){try{const sp=getFamilyDB().accounts[m].special,L=v106Loan(sp);if(!L||!(+L.amount))return null;
+  const cleared=(db.clearedLoans||[]).some(x=>x.id===L.id);const rem=cleared?0:calcLoanRemain(L);return Math.max(0,Math.min(100,Math.round((1-rem/(+L.amount))*100)));}catch(e){return null;}}
+// ══ v119 ⑥ 貸款還清後「🎓 信貸還清・轉成一般帳戶」：同一個帳戶繼續存（股數、成本、配息全部不動），信貸那段另外存成「信貸期間」
+//   轉正後：顏色跟分類走（我自己＝橘色）、不再當專戶處理；市值照樣算進淨資產（信貸還清後錢還是你的，避免淨資產突然掉一截）
+function v119Grad0(m){const a=m&&getFamilyDB().accounts[m];return a&&a.special&&a.special.grad?a.special:null;}
+(function(){const o=v106IsSp;v106IsSp=function(m){if(v119Grad0(m))return false;return o.apply(this,arguments);};})();
+(function(){const o=v106Sp;v106Sp=function(){return o.apply(this,arguments).filter(x=>!x.sp.grad);};})();
+(function(){const o=v106NetAdd;v106NetAdd=function(){let r=o.apply(this,arguments)||0;try{const f=getFamilyDB();(f.members||[]).forEach(m=>{const sp=v119Grad0(m);if(sp&&sp.inNet!==false)r+=v106Mkt(f.accounts[m]);});}catch(e){}return r;};})();
+function v119Grad(){const m=_v106M;if(!m)return;const acc=getFamilyDB().accounts[m],sp=acc&&acc.special;if(!sp)return;const L=v106Loan(sp),rp=v119Repay(m);
+  if(!confirm(`把「${m}」轉成一般帳戶？\n\n・股數、成本、買賣和配息紀錄全部保留，之後照常存款\n・信貸那段（借多少、哪天到哪天）存成「信貸期間」，存摺最上面看得到\n・顏色會跟著分類走（我自己＝橘色），市值照樣算進淨資產${rp!=null&&rp<100?`\n\n⚠️ 這筆信貸還沒還完（還本進度 ${rp}%），確定現在就轉？`:''}`))return;
+  let div=null;try{div=Math.round(v106GrowData(m).U.divIn);}catch(e){}
+  sp.grad={d:_twToday(),amt:L?+L.amount||null:(+sp.principal||null),bank:L?L.bank||'':'',start:sp.start||L?.start||'',due:L?L.due||'':'',repay:rp,div};
+  save();try{v106Close();}catch(e){}try{if(curFamilyMember()===m)fam2Paint();else renderFamilyMemberCards();}catch(e){}toast('🎓 已轉成一般帳戶，信貸期間的紀錄都留著');}
+function v119Ungrad(m){const sp=getFamilyDB().accounts[m]?.special;if(!sp||!sp.grad)return;if(!confirm(`把「${m}」改回信貸專戶？`))return;delete sp.grad;save();try{fam2Paint();}catch(e){}try{renderFamilyMemberCards();}catch(e){}}
+(function(){const o=v106Open;v106Open=function(m){const r=o.apply(this,arguments);try{if(m&&v106IsSp(m)){const x=document.querySelector('.v106-bt button.x');if(x&&!document.getElementById('v119-gb'))x.insertAdjacentHTML('beforebegin','<button class="x" id="v119-gb" style="color:#4338ca;border-color:#c7d2fe;background:#eef2ff" onclick="v119Grad()">🎓 信貸還清・轉成一般帳戶</button>');}}catch(e){console.warn('v119 grad btn',e);}return r;};})();
+// 存摺最上面：信貸期間
+(function(){const o=fam2Paint;fam2Paint=function(){const r=o.apply(this,arguments);try{const m=curFamilyMember(),sp=v119Grad0(m),box=document.getElementById('fam2');if(!sp||!box||box.querySelector('.v119-gp'))return r;const G=sp.grad,md=d=>d?String(d).slice(0,7).replace('-','/'):'—';
+    box.insertAdjacentHTML('afterbegin',`<div class="v119-gp"><b>🎓 信貸期間 ${md(G.start)} – ${md(G.d)}</b><div>${G.bank?_ae(G.bank)+'・':''}${G.amt?'借 '+Math.round(G.amt).toLocaleString():''}${G.repay!=null?`・轉正時還本 ${G.repay}%`:''}${G.div!=null?`・期間配息累計 ${Math.round(G.div).toLocaleString()}`:''}</div><span class="v119-ug" onclick="v119Ungrad(${JSON.stringify(m).replace(/"/g,'&quot;')})">↩ 改回專戶</span></div>`);}catch(e){console.warn('v119 gp',e);}return r;};})();
+// 卡片：專戶加還本進度、轉正過的加「🎓 前信貸專戶」
+(function(){const o=v113Cards;v113Cards=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#family-member-cards .v113-c').forEach(c=>{const mm=((c.getAttribute('onclick')||'').match(/fam2Go\('((?:\\.|[^'])*)'\)/)||[])[1];const m=mm&&mm.replace(/\\(.)/g,'$1');if(!m)return;
+    if(v119Grad0(m)&&!c.querySelector('.v119-gt')){const b=c.querySelector('.v113-nm>div>b');if(b)b.insertAdjacentHTML('afterend',' <span class="v119-gt">🎓 前信貸專戶</span>');return;}
+    if(!v106IsSp(m)||c.querySelector('.v119-rp'))return;const br=c.querySelector('.v113-br'),bar=br&&br.querySelector('.v53-bar');if(!bar)return;const pct=(c.querySelector('.v113-pc b')||{}).textContent||'';const rp=v119Repay(m);if(rp==null)return;
+    bar.insertAdjacentHTML('beforebegin',`<div class="v119-lb"><span>存股目標</span><span>${_ae(pct)}</span></div>`);
+    bar.insertAdjacentHTML('afterend',`<div class="v119-lb v119-rp"><span>還本進度</span><span>${rp}%</span></div><div class="v53-bar v119-rb"><i style="width:${rp}%"></i></div>`);});}catch(e){console.warn('v119 cards',e);}return r;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
