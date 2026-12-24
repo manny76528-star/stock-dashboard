@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1172</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1175</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2687,6 +2687,70 @@ cpWVerSheet=function(n){_cp70.n=null;cp70Sheet(n);};
 .cp70-hi:before{content:"";position:absolute;left:-23px;top:8px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #5eead4}.cp70-hi.cur:before{background:#0d9488;border-color:#0d9488}
 .cp70-hi em{display:block;font-style:normal;color:#64748b;font-size:11.5px}.cp70-now{font-size:10px;font-weight:800;background:#0d9488;color:#fff;border-radius:5px;padding:0 5px}
 .cp70-raw summary{font-size:12px;color:#0d9488;font-weight:700;cursor:pointer;margin-top:6px}.cp70-raw pre{white-space:pre-wrap;font-size:11.5px;background:#f8fafc;border-radius:10px;padding:8px;max-height:240px;overflow:auto}`;document.head.appendChild(st);})();
+// ══ v1173（2026/12/24）自重動作（雙槓下胸、引體…）可以「前面自重、後面加負重」：
+//    ＋負重模式：額外重量 0 的那組顯示「自重」，不是 0（要加重直接打數字或按＋）
+//    切回自重：只把還沒做的組清成自重，做完的組保留原本的負重，顯示「自重 +10P」 ══
+(function(){const o=bwSet;bwSet=function(on){if(on)return o.apply(this,arguments);try{event.stopPropagation();}catch(e){}const[s,it]=curIt();if(!it)return;it.bwAdd=false;(it.sets||[]).forEach(x=>{if(!+x.r)x.w=0;});touch(s);save();render();};})();
+(function(){const o=setW;setW=function(i,v){try{const[s,it]=curIt(),e=it&&db.ex[it.ex];if(e&&e.bw&&String(v).trim()===''){it.sets[i].w=0;touch(s);save();return;}}catch(x){}return o.apply(this,arguments);};})();
+function bw73Paint(){try{if(!OPEN)return;const[s,it]=curIt(),e=it&&db.ex[it.ex];if(!e||!e.bw)return;const ed=document.querySelector('.ed');if(!ed)return;const rows=ed.querySelectorAll('.st');
+  rows.forEach((r,i)=>{const x=(it.sets||[])[i];if(!x)return;const inp=r.querySelector('input.w');
+    if(inp){if(x.w!==''&&x.w!=null&&+x.w===0){if(document.activeElement!==inp){inp.value='';inp.placeholder='自重';inp.classList.add('bw0');}}else inp.classList.remove('bw0');return;}
+    const bv=r.querySelector('.bwv');if(bv&&+x.w>0&&!bv.querySelector('.bw73')){bv.innerHTML=`自重 <b class="bw73">+${+x.w}${x.u==='lb'?'P':'kg'}</b>`;}});}catch(e){console.warn('bw73',e);}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);bw73Paint();return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.wbox input.w.bw0::placeholder{color:#0f766e;font-weight:800;opacity:1}.wbox input.w.bw0{font-size:15px}.bwv .bw73{color:#c2410c;margin-left:4px}`;document.head.appendChild(st);})();
+// ══ v1174（2026/12/24）教練課表：①打完次數又去改重量時，先不要自動過關 ②點回已過關的動作只是看，不再跳出組間休息計時 ══
+(function(){const o=setW;setW=function(){const r=o.apply(this,arguments);try{if(_cpAutoT)cpAutoCheck(1800);}catch(e){}return r;};})();
+document.addEventListener('focusin',e=>{try{const t=e.target;if(t&&t.matches&&t.matches('.ed input.w')&&_cpAutoT){clearTimeout(_cpAutoT);_cpAutoT=null;t.dataset.cp74='1';}}catch(x){}},true);
+document.addEventListener('focusout',e=>{try{const t=e.target;if(t&&t.dataset&&t.dataset.cp74){delete t.dataset.cp74;setTimeout(()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('.ed input'))return;cpAutoCheck(800);},50);}}catch(x){}},true);
+(function(){const o=cpAutoCheck;cpAutoCheck=function(ms){try{const a=document.activeElement;if(a&&a.matches&&a.matches('.ed input.w')){clearTimeout(_cpAutoT);_cpAutoT=null;a.dataset.cp74='1';return;}}catch(e){}return o.apply(this,arguments);};})();
+function cp74Viewing(){try{const s=sess(CUR);if(!s||!s.prog||!_cpReopen||_cpReopen.s!==s.id||_cpReopen.ex!==OPEN)return false;const it=(s.items||[]).find(x=>x.ex===OPEN);if(!it)return false;
+  const sets=it.sets||[],n=sets.filter(z=>+z.r).length;return n<=_cpReopen.n&&sets.length>0&&+sets[sets.length-1].r>0;}catch(e){return false;}}
+(function(){const o=v18RestPaint;v18RestPaint=function(){const r=o.apply(this,arguments);try{if(cp74Viewing())document.querySelectorAll('.ed .v18-rb').forEach(b=>b.remove());}catch(e){}return r;};})();
+
+// ══ v1175（2026/12/24）🎯 課表初衷：每一波記「階段＋目的／原因」，歷屆課表卡片多一顆「🎯 初衷」；貼新課表時一起填 ══
+let CP_WHY=null;
+function cp75Of(c){const w=c&&c.why;return w&&(w.t||w.x)?w:null;}
+function cp75Target(){const c=cpD().ch;return c&&c.start&&['run','soon'].includes(cpWState(c))?c:null;}
+(function(){const o=plCard;plCard=function(w){let h=o.apply(this,arguments);try{const W=cp75Of(w.c),n=w.n;
+  const pv=W?`<div class="cp75-pv" onclick="cp75Sheet(${n})">🎯 <b>${esc(W.t||'初衷')}</b>${W.x?'・'+esc(String(W.x).replace(/\s+/g,' ').slice(0,40)):''}</div>`:'';
+  h=h.replace('<div class="pl-bt">',pv+'<div class="pl-bt">').replace(`<span onclick="cpWVerSheet(${n})">📜 課表</span>`,`<span onclick="cpWVerSheet(${n})">📜 課表</span><span onclick="cp75Sheet(${n})">🎯 初衷</span>`);}catch(e){console.warn('cp75 card',e);}return h;};})();
+function cp75Sheet(n,edit){const w=cpWaves()[n-1];if(!w)return;const c=w.c,W=cp75Of(c);document.getElementById('cps')?.remove();
+  const el=document.createElement('div');el.id='cps';el.className='cps';el.onclick=e=>{if(e.target===el)el.remove();};
+  const hd=`<div class="cp75-tt"><b>🎯 第 ${n} 波的初衷</b><span class=mu>${md(c.start)} – ${md(cpWEnd(c))}・${c.weeks} 週</span></div>`;
+  let body;
+  if(edit||!W){body=`${W||edit?'':'<div class="cp75-em">還沒寫這一波的初衷。把教練說明課表的原因、訓練目的貼進來，以後回頭看就知道當初為什麼這樣練。</div>'}
+    <label class="cp75-lb">階段名稱</label><input id="cp75-t" class="cp75-in" maxlength="40" placeholder="例：增肌期 8 週、力量期 4 週" value="${esc(W?W.t||'':'')}">
+    <label class="cp75-lb">目的／原因</label><textarea id="cp75-x" class="cp75-ta" rows="11" placeholder="把教練的說明整段貼在這裡">${esc(W?W.x||'':'')}</textarea>
+    <div class="cp75-bt"><button class="pks-b" onclick="${W?`cp75Sheet(${n})`:`document.getElementById('cps').remove()`}">取消</button><button class="btn pri" onclick="cp75Save(${n})">💾 儲存</button></div>`;}
+  else body=`<div class="cp75-card">${W.t?`<div class="cp75-h">${esc(W.t)}</div>`:''}<div class="cp75-x">${esc(W.x||'')}</div>${W.d?`<div class="mu" style="margin-top:8px">最後更新 ${md(W.d)}</div>`:''}</div>
+    <div class="cp75-bt"><button class="pks-b" onclick="document.getElementById('cps').remove()">關閉</button><button class="pks-b" onclick="cp75Sheet(${n},1)">✏️ 編輯</button></div>`;
+  el.innerHTML=`<div class="pks-in cp75" style="max-height:88vh;overflow:auto"><div class="pks-h"></div>${hd}${body}</div>`;document.body.appendChild(el);}
+function cp75Set(c,t,x){t=String(t||'').trim();x=String(x||'').replace(/\s+$/,'');if(!t&&!x.trim()){delete c.why;}else c.why={t,x,d:today()};}
+function cp75Save(n){const w=cpWaves()[n-1];if(!w)return;cp75Set(w.c,document.getElementById('cp75-t').value,document.getElementById('cp75-x').value);cpSave();toast('🎯 已存好初衷');cp75Sheet(n);render();}
+(function(){const o=cpSetPaint;cpSetPaint=function(){const r=o.apply(this,arguments);try{if(!CP_TMP||!CP_TMP.p.days.length)return r;const B=document.getElementById('cpsetB'),btn=B&&B.querySelector('button[onclick^="cpSaveVer"]');if(!btn)return r;
+    const T=cp75Target(),src=CP_WHY||(T?cp75Of(T):cpD().whyNext)||{};CP_WHY={t:src.t||'',x:src.x||''};
+    btn.insertAdjacentHTML('beforebegin',`<div class="card cp75-f"><b>🎯 ${T?'這一波的初衷':'這份課表的初衷'}</b> <span class=mu>（可以先留白，之後在「歷屆課表 → 🎯 初衷」補）</span>
+      <label class="cp75-lb">階段名稱</label><input class="cp75-in" maxlength="40" placeholder="例：力量期 4 週" value="${esc(CP_WHY.t)}" oninput="CP_WHY.t=this.value">
+      <label class="cp75-lb">目的／原因</label><textarea class="cp75-ta" rows="6" placeholder="把教練說明這份課表的原因、訓練目的貼這裡" oninput="CP_WHY.x=this.value">${esc(CP_WHY.x)}</textarea></div>`);}catch(e){console.warn('cp75 paste',e);}return r;};})();
+(function(){const o=cpSaveVer;cpSaveVer=function(){const D=cpD(),n0=D.vers.length,W=CP_WHY;const r=o.apply(this,arguments);try{if(D.vers.length>n0&&W){const T=cp75Target();
+    if(T)cp75Set(T,W.t,W.x);else{const t=String(W.t||'').trim(),x=String(W.x||'');if(t||x.trim())D.whyNext={t,x:x.replace(/\s+$/,''),d:today()};else delete D.whyNext;}
+    CP_WHY=null;cpSave();}}catch(e){console.warn('cp75 save',e);}return r;};})();
+(function(){const o=cpChStart;cpChStart=function(){const r=o.apply(this,arguments);try{const D=cpD();if(D.whyNext&&D.ch&&!D.ch.why){D.ch.why=D.whyNext;delete D.whyNext;cpSave();}}catch(e){console.warn('cp75 start',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`
+.cp75-pv{margin:-2px 0 8px;font-size:13px;color:#0f766e;background:#f0fdfa;border-radius:10px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cp75-pv b{font-weight:800}
+.cp75-tt{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}.cp75-tt b{font-size:18px}
+.cp75-card{background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:14px}
+.cp75-h{font-size:17px;font-weight:800;color:#0f766e;margin-bottom:8px}
+.cp75-x{white-space:pre-wrap;line-height:1.75;font-size:15px;color:#1e293b}
+.cp75-em{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 12px;color:#475569;font-size:14px;line-height:1.6;margin-bottom:10px}
+.cp75-lb{display:block;font-size:13px;font-weight:700;color:#475569;margin:10px 0 4px}
+.cp75-in,.cp75-ta{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:15px;font-family:inherit;background:#fff}
+.cp75-ta{line-height:1.6;resize:vertical}
+.cp75-in:focus,.cp75-ta:focus{outline:2px solid #5eead4;border-color:#0d9488}
+.cp75-bt{display:flex;gap:8px;margin-top:12px}.cp75-bt>*{flex:1}
+`;document.head.appendChild(st);})();
+
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
