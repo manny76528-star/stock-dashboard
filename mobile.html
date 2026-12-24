@@ -629,7 +629,7 @@ function m8After(){const inv=document.getElementById('pg-inv'),ast=document.getE
   // 資產：有新資料就換新版，沒有就留原本的
   const a=m8Assets();if(a!=null)ast.innerHTML=a;
   // 版本
-  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v57');}
+  const u=document.getElementById('upd');if(u)u.textContent=u.textContent.replace('資料更新於 ','').replace(/・?手機版 v\d+/,' 同步・v58');}
 // ══ v54（2026/12/21）家族買入「👫 琁＋軒 一起」：拆成兩個獨立帳戶以後，同一筆一起出錢的買入存一次、雲端同時記到兩個帳戶（手續費照股數分）══
 const FB_J='__pair__';
 function _fbPair(){const F=_fbDB(),P=F&&F.kidPair;return P&&P.names&&P.names.length===2&&P.names.every(k=>F.accounts[k])?P:null;}
@@ -885,6 +885,17 @@ window.addEventListener('popstate',e=>{if(!window._m57ready)return;const st=e.st
 m57Init();
 (function(){const st=document.createElement('style');st.textContent=`#m57-t{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:all .2s;z-index:99999}#m57-t.on{opacity:.94;transform:translateX(-50%)}`;document.head.appendChild(st);})();
 
+</script>
+<script>
+// ══ 手機版 v58（2026/12/24）從家族帳戶某個人的「存入」進來：不再問「誰買」，直接顯示是誰，要換人再點「換人」 ══
+let _fbLock=false;
+(function(){const o=fbOpen;fbOpen=function(){_fbLock=false;return o.apply(this,arguments);};})();
+(function(){const o=m55Buy;m55Buy=function(m){const r=o.apply(this,arguments);try{if(_fb&&_fb.m){_fbLock=true;fbDraw();}}catch(e){console.warn('m58',e);}return r;};})();
+(function(){const o=fbDraw;fbDraw=function(){const r=o.apply(this,arguments);try{if(!_fbLock||!_fb||!_fb.m)return r;const sh=document.querySelector('#fb-bg .fb-sh');if(!sh)return r;
+  const st=[...sh.querySelectorAll('.fb-st')].find(e=>e.textContent.includes('誰買'));if(!st)return r;const row=st.nextElementSibling;
+  const lab=_fb.m===FB_J?'👫 '+E(_fbPairLab())+' 一起':E(_fb.m);
+  st.outerHTML=`<div class="fb-st m58-who">① 買的人 <b>${lab}</b><span class="m58-chg" onclick="_fbLock=false;fbDraw()">換人</span></div>`;if(row&&!row.classList.contains('fb-st'))row.remove();}catch(e){console.warn('m58 draw',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.m58-who{display:flex;align-items:center;gap:8px}.m58-who b{color:#1e293b;font-size:15px}.m58-chg{margin-left:auto;font-size:13px;font-weight:700;color:#2563eb;padding:4px 10px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff}`;document.head.appendChild(st);})();
 </script>
 </body>
 </html>
