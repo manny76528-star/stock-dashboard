@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1175</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1176</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2750,6 +2750,13 @@ function cp75Save(n){const w=cpWaves()[n-1];if(!w)return;cp75Set(w.c,document.ge
 .cp75-in:focus,.cp75-ta:focus{outline:2px solid #5eead4;border-color:#0d9488}
 .cp75-bt{display:flex;gap:8px;margin-top:12px}.cp75-bt>*{flex:1}
 `;document.head.appendChild(st);})();
+
+// ══ v1176（2026/12/25）教練課表：休息空檔跳去看別的動作，再回來，倒數計時不見
+//   原因：換到別的動作時，原本的程式會把「正在做的動作」直接當成做完（地圖打勾、目前進度跳到下一個），回來就沒有倒數了
+//   改法：教練課表裡，組數還沒做滿的動作，跳開只是「先看一下」→ 不打勾、不跳下一個，回來倒數照舊（按「這個動作結束」才算完成）
+(function(){const o=autoDoneEx;autoDoneEx=function(){try{const s=CUR&&sess(CUR);if(OPEN&&s&&s.prog&&!s.prog.free&&!s.end){const P=cpItemFor(s,OPEN),it=(s.items||[]).find(x=>x.ex===OPEN);
+    if(P&&!P.cardio&&+P.sets&&it&&!it.done){const n=(it.sets||[]).filter(z=>+z.r).length;if(n<+P.sets){cleanEx();touch(s);save();OPEN=null;try{localStorage.removeItem('ft_open');}catch(e){}return;}}}}catch(e){console.warn('v1176',e);}
+  return o.apply(this,arguments);};})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
