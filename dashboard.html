@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v120';
+const DASH_VER='v121';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -26616,7 +26616,7 @@ let _v120Force=null;
   try{const S=db.snapshots||[],i=S.findIndex(s=>s.ym===tk);if(i>=0&&tk!==fk){const s=S[i];s.ym=fk;s.makeupOn=tk;if(keep)S.push(keep);}
     Object.entries((db.family&&db.family.accounts)||{}).forEach(([m,a])=>{const H=a.mktHistory||[],j=H.findIndex(x=>x.date===tk);if(j<0||tk===fk)return;H[j].date=fk;if(keepF[m])H.push(keepF[m]);});
     S.sort((a,b)=>String(a.ym).localeCompare(String(b.ym)));Object.values((db.family&&db.family.accounts)||{}).forEach(a=>(a.mktHistory||[]).sort((x,y)=>x.date.localeCompare(y.date)));
-    save();console.log('📸 補拍的快照記在 '+fk+'（實際補拍日 '+tk+'）');}catch(e){console.warn('v120 relabel',e);}
+    save();console.log('📸 補拍的快照記在 '+fk+'（實際補拍日 '+tk+'）');setTimeout(()=>{try{toast('⚠️ 雲端自動快照沒拍到 '+fk.slice(5).replace('-','/')+'，已幫你補拍（日期記在 '+fk.slice(5).replace('-','/')+'）。常出現的話跟我說');}catch(e){}},2500);}catch(e){console.warn('v120 relabel',e);}
   return r;};})();
 // 雲端合併之後也再套一次（別台還沒更新的裝置推上來的舊日期會被搬回去）
 (function(){const o=mergeSnapHistory;mergeSnapHistory=function(t,x){const r=o.apply(this,arguments);try{if(x&&x.snapMoved){t.snapMoved=Object.assign({},x.snapMoved,t.snapMoved||{});}v120ApplyMoves(t);}catch(e){}return r;};})();
