@@ -50,9 +50,9 @@ h1{font-size:34px;font-weight:900;letter-spacing:.5px}
   .key{display:none}.kb{display:none}
 }
 /* ══ H1-D（2026/10/26）：左邊資產損益表，右邊三列；每個系統一個淡色主題 ══ */
-.th-inv{--c:#2563eb;--bg:#eff6ff;--bd:#bfdbfe}.th-erp{--c:#d97706;--bg:#fffbeb;--bd:#fde68a}.th-voc{--c:#db2777;--bg:#fdf2f8;--bd:#fbcfe8}.th-glv{--c:#92400e;--bg:#fdf6ec;--bd:#f3d9b1}.th-fit{--c:#0891b2;--bg:#ecfeff;--bd:#a5f3fc}.th-fit.has .art{opacity:0}
+.th-inv{--c:#2563eb;--bg:#eff6ff;--bd:#bfdbfe}.th-erp{--c:#d97706;--bg:#fffbeb;--bd:#fde68a}.th-voc{--c:#db2777;--bg:#fdf2f8;--bd:#fbcfe8}.th-glv{--c:#92400e;--bg:#fdf6ec;--bd:#f3d9b1}.th-fit{--c:#0891b2;--bg:#ecfeff;--bd:#a5f3fc}.th-pw{--c:#4f46e5;--bg:#eef2ff;--bd:#c7d2fe}.th-fit.has .art{opacity:0}
 .grid{display:grid;grid-template-columns:1.1fr 1.4fr;grid-template-rows:none;gap:18px;margin-top:26px}
-.rcol{display:grid;grid-template-rows:repeat(4,1fr);gap:14px}
+.rcol{display:grid;grid-template-rows:repeat(5,1fr);gap:14px}
 .c{background:var(--bg)!important;border:1px solid var(--bd)!important;color:#0f172a!important;border-radius:22px;padding:20px}
 .c:hover{border-color:var(--c)!important;box-shadow:0 14px 34px rgba(15,23,42,.10)}
 .c.big{grid-row:auto;min-height:420px;padding-bottom:110px}
@@ -161,9 +161,16 @@ body.locked .lock,body.locked .foot{visibility:hidden}
         <div class="art"><svg width="100" height="48" viewBox="0 0 150 70"><text x="75" y="55" text-anchor="middle" font-size="52">🧤</text></svg></div>
         <div class="go">→</div>
       </a>
+      <a href="pw.html" class="c side th-pw" id="card-6">
+        <div class="ico"><span>🔐</span></div>
+        <div class="nm"><div class="t">密碼本</div><div class="d">帳號密碼・加密・1 分鐘自動上鎖</div><span class="key">6</span></div>
+        <div class="st"></div>
+        <div class="art"><svg width="100" height="48" viewBox="0 0 150 70"><rect x="52" y="30" width="46" height="34" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/><path d="M62 30v-9a13 13 0 0 1 26 0v9" fill="none" stroke="#4f46e5" stroke-width="2.5"/><circle cx="75" cy="45" r="4" fill="#4f46e5"/><rect x="73.5" y="47" width="3" height="8" rx="1.5" fill="#4f46e5"/></svg></div>
+        <div class="go">→</div>
+      </a>
     </div>
   </div>
-  <div class="foot"><span class="kb">⌨️ 按 1～5 直接進入</span><span>⏱ 閒置 3 分鐘自動上鎖</span><span>主目錄 v38 · 2026/11/11</span></div>
+  <div class="foot"><span class="kb">⌨️ 按 1～6 直接進入</span><span>⏱ 閒置 3 分鐘自動上鎖</span><span>主目錄 v39 · 2026/12/27</span></div>
 </div>
 
 <!-- ══ 登入：主目錄模糊＋數字鍵盤（電腦置中卡片、手機下方滑出）══ -->
@@ -262,7 +269,7 @@ body.locked .lock,body.locked .foot{visibility:hidden}
   document.querySelectorAll('.pk').forEach(b=>b.addEventListener('mouseup',()=>{if(!matchMedia('(max-width:760px)').matches)setTimeout(()=>inp.focus(),0);}));
   window.togglePwEye=function(btn){inp.type=inp.type==='password'?'text':'password';btn.textContent=inp.type==='password'?'👁':'🙈';inp.focus();};
   window.lockNow=function(){clearTimeout(timer);showLogin();};
-  // 按 1～5 直接進入
+  // 按 1～6 直接進入
   document.addEventListener('keydown',e=>{
     if(ls.style.display!=='none')return;
     const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;

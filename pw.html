@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://dashboard-sync.manny76528.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>🔐 密碼本</title>
+<style>
+:root{--ac:#4f46e5;--ac2:#eef2ff;--tx:#0f172a;--mu:#64748b;--ln:#e2e8f0;--bg:#f6f7fb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 90px}
+.top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:8px 0 6px;z-index:5}
+.top h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.5px}
+.top .ver{font-size:11px;color:#cbd5e1;font-weight:700}
+.top .sp{flex:1}
+.ib{border:1px solid var(--ln);background:#fff;border-radius:11px;padding:7px 11px;font-size:13.5px;font-weight:700;color:#334155}
+.lockt{font-size:12px;color:var(--mu);font-weight:700;white-space:nowrap}
+.srch{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #334155;border-radius:14px;padding:10px 14px;margin:4px 0 10px}
+.srch input{flex:1;border:none;outline:none;font-size:17px;background:none;min-width:0;color:var(--tx)}
+.srch .n{font-size:12.5px;color:var(--mu);font-weight:700;white-space:nowrap}
+.srch .x{border:none;background:#f1f5f9;border-radius:99px;width:24px;height:24px;font-size:13px;color:#64748b}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--ln);background:#fff;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
+.chip.on{background:#1e293b;color:#fff;border-color:#1e293b}
+.chip.sm{font-size:12px;padding:4px 10px}
+.bn{border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700;margin:6px 0;cursor:pointer}
+.bn.age{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.bn.sync{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.bn.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.gh{font-size:13px;font-weight:800;color:#475569;margin:14px 2px 6px;display:flex;gap:6px;align-items:center}
+.gh small{color:#94a3b8;font-weight:700}
+.cd{background:#fff;border:1px solid var(--ln);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.cd.op{border-color:#a5b4fc;box-shadow:0 2px 12px rgba(79,70,229,.08)}
+.ch{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer}
+.ch .em{font-size:20px;width:26px;text-align:center;flex:none}
+.ch .nm{flex:1;min-width:0}
+.ch .nm b{font-size:15.5px}
+.ch .nm .s{font-size:12px;color:var(--mu);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ow{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:5px;vertical-align:2px;background:#f1f5f9;color:#475569}
+.ow.me{background:#fbeee4;color:#9a4a14}
+.bdg{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.bdg.a1{background:#fef3c7;color:#92400e}.bdg.a2{background:#fee2e2;color:#991b1b}.bdg.sim{background:#fff7ed;color:#9a3412}
+.fav{color:#f59e0b;font-size:13px}
+.cb{border-top:1px solid #f1f5f9;padding:6px 13px 12px}
+.fr{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #eef0f4}
+.fr:last-of-type{border-bottom:none}
+.fr .l{font-size:12.5px;color:var(--mu);font-weight:700;word-break:break-all}
+.fr .l small{display:block;font-weight:600;color:#94a3b8;font-size:11px}
+.fr .v{font-family:var(--mono);font-size:15px;word-break:break-all;user-select:all}
+.fr .v.dots{letter-spacing:2px;user-select:none;color:#334155}
+.fr .bt{display:flex;gap:5px}
+.sb{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap}
+.sb.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.sb.cp.ok{background:#dcfce7;border-color:#86efac;color:#166534}
+.hs{background:#f8fafc;border-radius:10px;padding:6px 10px;margin:4px 0 2px;font-size:12.5px}
+.hs .hr{display:flex;gap:8px;align-items:center;padding:3px 0}
+.hs .hr .v{font-family:var(--mono);flex:1;word-break:break-all}
+.nt{font-size:13px;color:#475569;background:#f8fafc;border-radius:10px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts .sb{padding:7px 12px}
+.lnk{font-size:13px;font-weight:700;color:var(--ac);text-decoration:none;display:inline-block;margin-top:8px}
+.empty{text-align:center;color:var(--mu);padding:30px 10px;font-size:14px}
+.fab{position:fixed;right:18px;bottom:22px;background:var(--ac);color:#fff;border:none;border-radius:99px;padding:13px 20px;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(79,70,229,.35);z-index:6}
+/* 鎖定畫面 */
+#lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.lkb{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:24px 22px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+.lkb h2{margin:0 0 4px;font-size:20px}
+.lkb p{margin:0 0 14px;color:var(--mu);font-size:13.5px;line-height:1.6}
+.lkb label{display:block;font-size:12.5px;font-weight:800;color:#475569;margin:10px 0 4px}
+.pin{width:100%;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;font-size:16px;outline:none;background:#fff}
+.pin:focus{border-color:var(--ac);box-shadow:0 0 0 3px #e0e7ff}
+.big{width:100%;margin-top:14px;background:var(--ac);color:#fff;border:none;border-radius:12px;padding:12px;font-size:16px;font-weight:800}
+.big:disabled{opacity:.5}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
+.str{height:6px;border-radius:3px;background:#eef0f4;margin-top:6px;overflow:hidden}.str i{display:block;height:100%;width:0;transition:width .2s}
+.strl{font-size:12px;font-weight:700;margin-top:4px;color:var(--mu)}
+.warnbox{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-top:10px}
+/* 面板 */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 24px}
+@media(min-width:760px){.ov{align-items:center}.sh{border-radius:20px}}
+.shh{display:flex;align-items:center;gap:10px;margin-bottom:8px;position:sticky;top:-14px;background:#fff;padding:6px 0;z-index:2}
+.shh b{font-size:17px;flex:1;text-align:center}
+.shh .sb{min-width:56px}
+.lb{font-size:12.5px;font-weight:800;color:#475569;margin:12px 0 5px}
+.in{width:100%;border:1.5px solid #cbd5e1;border-radius:11px;padding:10px 11px;font-size:15.5px;outline:none;background:#fff;color:var(--tx)}
+.in:focus{border-color:var(--ac);box-shadow:0 0 0 3px #e0e7ff}
+textarea.in{min-height:64px;resize:vertical;line-height:1.5}
+.fe{border:1px dashed #cbd5e1;border-radius:12px;padding:9px 10px;margin-top:8px}
+.fe .t{display:flex;gap:6px;align-items:center}
+.fe .t input.lbl{flex:1;border:none;border-bottom:1px solid #e2e8f0;font-size:13px;font-weight:800;color:#475569;outline:none;padding:3px 2px;background:none}
+.fe .row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.fe .row input{flex:1;font-family:var(--mono)}
+.tg{font-size:11.5px;color:var(--mu);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.hint{font-size:12.5px;border-radius:9px;padding:6px 9px;margin-top:6px}
+.hint.w{background:#fffbeb;color:#92400e}.hint.i{background:#eff6ff;color:#1e40af}
+.rw2{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9}
+.rw2 .f{flex:1;min-width:0}
+.rw2 b{font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1e293b;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;z-index:60;max-width:90vw;text-align:center}
+.mu{color:var(--mu)}
+.hide{display:none!important}
+@media(min-width:760px){.chips{flex-wrap:wrap;overflow:visible}}
+</style>
+</head>
+<body>
+<!-- ══ 🔐 密碼本 v1（2026/12/27）══
+  安全設計：
+  ・所有資料用你的「主密碼」在這台裝置上加密（AES-256-GCM，主密碼經 PBKDF2-SHA256 60 萬次強化），加密後才上傳
+  ・主密碼不存在任何地方；程式碼裡也沒有任何帳號密碼（GitHub 公開也沒關係）
+  ・雲端放在 Cloudflare 私人空間（KV），還要通行碼才讀得到 → 主密碼＋通行碼兩道鎖
+  ・閒置 1 分鐘自動上鎖；切到別的 App 馬上上鎖；上鎖時記憶體裡的資料全部清掉
+  ・不載入任何外部程式（Content-Security-Policy 擋掉），Excel 匯入／匯出也是自己寫的，不用外部套件
+-->
+<div id="lock"><div class="lkb" id="lkb"><h2>🔐 密碼本</h2><p>載入中…</p></div></div>
+<div class="wrap" id="app"></div>
+
+<script>
+'use strict';
+const VER='v1';
+const W='https://dashboard-sync.manny76528.workers.dev';
+const ITER=600000, IDLE_MS=60000;
+const LS_BLOB='pw_blob_v1', LS_DIRTY='pw_dirty_v1', LS_SYNC='syncKey_v1';
+const te=new TextEncoder(), td=new TextDecoder();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)||'';}catch(e){return'';}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}}};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const unb64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;};
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function days(t){if(!t)return 0;const a=new Date(t+'T00:00:00'),b=new Date(today()+'T00:00:00');return Math.round((b-a)/864e5);}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+// ── 分類（預設 10 類＋其他；可以在設定裡改名、新增）──
+const CAT0=[['bank','🏦','銀行'],['sec','📈','證券投資'],['pay','💳','支付載具'],['acct','📧','帳號'],['soc','💬','社群'],['gov','🏛','證件'],['trv','✈️','交通旅遊'],['shop','🛒','購物生活'],['home','🏠','家裡裝置'],['work','💻','工作系統'],['other','🗂','其他']];
+const SECRET_RE=/密碼|驗證碼|pin|圖形|密鑰|passcode|password/i;
+
+// ── 狀態（只在解鎖時有值；上鎖就清掉）──
+let KEY=null, SALT=null, V=null, BASE=null, CLOUD='?', SYNCING=false;
+let Q='', FC='', FO='', OPEN=null, SHOW=new Set(), OVS=[], idleT=null, lockAt=0, tickT=null, FORM=null;
+
+// ═════════ 加密 ═════════
+async function deriveKey(pw,salt){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function sealWith(obj,key,salt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(obj))));
+  return {v:1,alg:'AES-256-GCM',kdf:'PBKDF2-SHA256-'+ITER,salt:b64(salt),iv:b64(iv),ct:b64(ct)};}
+async function openWith(blob,key){return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},key,unb64(blob.ct))));}
+async function hex(s){const b=await crypto.subtle.digest('SHA-256',te.encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');}
+
+// ═════════ 雲端（Cloudflare KV，經由 Worker）═════════
+function syncKey(){return ls.get(LS_SYNC);}
+async function cloudGet(){const k=syncKey();if(!k)return{st:'nokey'};
+  try{const r=await fetch(W+'/vault?t='+Date.now(),{headers:{'X-Sync-Key':k},cache:'no-store'});
+    if(r.status===401)return{st:'nokey'};if(r.status===501)return{st:'nokv'};if(r.status===403)return{st:'nolock'};if(!r.ok)return{st:'err'};
+    const j=await r.json();return j.empty?{st:'empty'}:{st:'ok',blob:j.blob,ts:j.ts};}catch(e){return{st:'off'};}}
+async function cloudPut(blob,base){const k=syncKey();if(!k)return{st:'nokey'};
+  try{const r=await fetch(W+'/vault',{method:'PUT',headers:{'X-Sync-Key':k,'Content-Type':'application/json'},body:JSON.stringify({blob,base})});
+    if(r.status===409){const j=await r.json();return{st:'conflict',cur:j.cur};}
+    if(r.status===401)return{st:'nokey'};if(r.status===501)return{st:'nokv'};if(r.status===403)return{st:'nolock'};if(!r.ok)return{st:'err'};
+    const j=await r.json();return{st:'ok',ts:j.ts};}catch(e){return{st:'off'};}}
+function localGet(){try{return JSON.parse(ls.get(LS_BLOB)||'null');}catch(e){return null;}}
+function localSet(blob,ts){ls.set(LS_BLOB,JSON.stringify({blob,ts}));}
+
+// ═════════ 合併（兩台裝置都改過時）═════════
+function merge(a,b){const out=JSON.parse(JSON.stringify(a));const dels=Object.assign({},b.dels||{},a.dels||{});out.dels=dels;
+  const m=new Map();[...(b.entries||[]),...(a.entries||[])].forEach(e=>{const o=m.get(e.id);if(!o||(e.upd||0)>=(o.upd||0))m.set(e.id,e);});
+  out.entries=[...m.values()].filter(e=>!dels[e.id]||dels[e.id]<(e.upd||0));
+  out.owners=[...new Set([...(a.owners||[]),...(b.owners||[])])];
+  const cm=new Map();[...(b.cats||[]),...(a.cats||[])].forEach(c=>cm.set(c[0],c));out.cats=[...cm.values()];
+  out.snooze=Object.assign({},b.snooze||{},a.snooze||{});out.upd=Date.now();return out;}
+
+// ═════════ 存檔 ═════════
+async function save(msg){if(!KEY||!V)return;V.upd=Date.now();const blob=await sealWith(V,KEY,SALT);localSet(blob,BASE);ls.set(LS_DIRTY,'1');if(msg)toast(msg);render();await push();}
+async function push(){if(!KEY||!V||SYNCING)return;SYNCING=true;try{
+  for(let n=0;n<3;n++){const loc=localGet();if(!loc)break;const r=await cloudPut(loc.blob,BASE);CLOUD=r.st;
+    if(r.st==='ok'){BASE=r.ts;localSet(loc.blob,BASE);ls.set(LS_DIRTY,'');break;}
+    if(r.st==='conflict'){let other;try{other=await openWith(r.cur.blob,KEY);}catch(e){toast('另一台裝置換過主密碼，請重新解鎖');lock();return;}
+      V=merge(V,other);BASE=r.cur.ts;const blob=await sealWith(V,KEY,SALT);localSet(blob,BASE);continue;}
+    break;}
+  }finally{SYNCING=false;render();}}
+
+// ═════════ 鎖定／解鎖 ═════════
+function lock(){try{if(FORM&&V&&FORM.dirty){V.draft=formCollect();sealWith(V,KEY,SALT).then(b=>{localSet(b,BASE);ls.set(LS_DIRTY,'1');}).catch(()=>{});}}catch(e){}
+  KEY=null;V=null;SALT=null;OPEN=null;SHOW.clear();FORM=null;OVS.forEach(o=>o.el.remove());OVS=[];Q='';
+  $('#app').innerHTML='';clearTimeout(idleT);clearInterval(tickT);showLock();}
+function bump(){if(!KEY)return;lockAt=Date.now()+IDLE_MS;clearTimeout(idleT);idleT=setTimeout(()=>{if(KEY)lock();},IDLE_MS);}
+['pointerdown','keydown','scroll','touchstart','input'].forEach(ev=>document.addEventListener(ev,bump,{passive:true,capture:true}));
+let PICKING=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&KEY&&Date.now()>PICKING)lock();});
+window.addEventListener('pagehide',()=>{if(KEY&&Date.now()>PICKING)lock();});
+
+let LOADED=null, FAILS=0, WAIT=0;
+async function showLock(){$('#lock').classList.remove('hide');document.title='🔐 密碼本';
+  const box=$('#lkb');box.innerHTML='<h2>🔐 密碼本</h2><p>載入中…</p>';
+  const c=await cloudGet();CLOUD=c.st;const loc=localGet();
+  let blob=null,ts=null;
+  if(c.st==='ok'){blob=c.blob;ts=c.ts;if(loc&&ls.get(LS_DIRTY)==='1'&&loc.blob)LOADED={cloud:c,local:loc};else LOADED=null;}
+  else if(loc&&loc.blob){blob=loc.blob;ts=loc.ts;}
+  const needKey=c.st==='nokey'&&!syncKey();
+  if(!blob&&c.st!=='ok'&&c.st!=='empty'&&c.st!=='nokv'&&!needKey&&c.st!=='nokey'){box.innerHTML=`<h2>🔐 密碼本</h2><p>連不上雲端，這台也還沒有資料。請確認網路後重新整理。</p><button class="big" onclick="location.reload()">重新整理</button>`;return;}
+  if(!blob&&c.st==='nokey'){box.innerHTML=`<h2>🔐 密碼本</h2><p>這台還沒有<b>資料密碼</b>（同步用，跟資產、健身那些系統同一組）。先輸入它，才能從雲端拿到你的密碼本。</p>
+    <label>資料密碼</label><input class="pin" id="lk-s" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')doSyncPw()"><div class="err" id="lk-e"></div><button class="big" id="lk-go" onclick="doSyncPw()">下一步</button>`;
+    setTimeout(()=>{const x=$('#lk-s');if(x)x.focus();},50);return;}
+  const setup=!blob;
+  const kh=needKey||c.st==='nokey'?`<label>資料密碼（同步用，跟其他系統同一組）</label><input class="pin" id="lk-s" type="password" autocomplete="off">`:'';
+  const nokv=c.st==='nokv'?`<div class="warnbox">⚠️ Cloudflare 私人空間還沒設定好（VAULT）。可以先用，資料會加密存在這台；設定好後會自動上傳。</div>`:'';
+  if(setup){box.innerHTML=`<h2>🔐 建立密碼本</h2><p>先設定一組<b>主密碼</b>。它是唯一的鑰匙：不會存在任何地方，<b>忘了就救不回來</b>，請另外抄在紙上收好。</p>${kh}
+    <label>主密碼（至少 12 個字）</label><input class="pin" id="lk-p" type="password" autocomplete="new-password" oninput="strUI(this.value)">
+    <div class="str"><i id="lk-b"></i></div><div class="strl" id="lk-l">建議 4 個不相關的詞，或 16 個字以上</div>
+    <label>再輸入一次</label><input class="pin" id="lk-p2" type="password" autocomplete="new-password">
+    <div class="warnbox">不要用任何你在別的地方用過的密碼，也不要跟資產系統的密碼一樣。</div>
+    <div class="err" id="lk-e"></div><button class="big" id="lk-go" onclick="doSetup()">建立</button>${nokv}`;}
+  else{box.innerHTML=`<h2>🔐 密碼本</h2><p>輸入主密碼解鎖</p>${kh}<input class="pin" id="lk-p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doUnlock()">
+    <div class="err" id="lk-e"></div><button class="big" id="lk-go" onclick="doUnlock()">解鎖</button>${nokv}
+    <div class="mu" style="font-size:12px;margin-top:12px;text-align:center">${c.st==='ok'?'☁️ 已連上雲端':c.st==='off'?'📴 離線：用這台上次的資料':c.st==='nokv'?'':c.st==='nolock'?'⚠️ Worker 還沒設通行碼':'雲端連線有問題（'+esc(c.st)+'）'}</div>`;}
+  showLock.blob=blob;showLock.ts=ts;
+  setTimeout(()=>{const p=$('#lk-s')||$('#lk-p');if(p)p.focus();},50);}
+function strength(pw){let sc=0;const L=pw.length;if(L>=12)sc++;if(L>=16)sc++;if(L>=20)sc++;
+  const cls=[/[a-z]/,/[A-Z]/,/[0-9]/,/[^A-Za-z0-9]/].filter(r=>r.test(pw)).length+(/[^\x00-\x7f]/.test(pw)?1:0);if(cls>=2)sc++;if(cls>=3)sc++;
+  if(/^(.)\1+$/.test(pw)||/^\d+$/.test(pw)||/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|password)/i.test(pw))sc=Math.min(sc,1);
+  return L<12?Math.min(sc,1):sc;}
+function strUI(pw){const s=strength(pw),c=['#dc2626','#dc2626','#f59e0b','#eab308','#16a34a','#15803d'][s],t=['太短或太好猜','太弱','普通','還可以','強','很強'][s];
+  const b=$('#lk-b');if(b){b.style.width=(s/5*100)+'%';b.style.background=c;}const l=$('#lk-l');if(l){l.textContent=pw?t+(pw.length<12?`（還差 ${12-pw.length} 個字）`:''):'建議 4 個不相關的詞，或 16 個字以上';l.style.color=pw?c:'';}}
+async function ensureSyncKey(){const s=$('#lk-s');if(s&&s.value){ls.set(LS_SYNC,await hex('sync:'+s.value));return true;}return !!syncKey();}
+async function doSyncPw(){const v=$('#lk-s').value;if(!v)return;$('#lk-go').disabled=true;ls.set(LS_SYNC,await hex('sync:'+v));const c=await cloudGet();
+  if(c.st==='nokey'){ls.set(LS_SYNC,'');$('#lk-e').textContent='資料密碼不對';$('#lk-go').disabled=false;return;}showLock();}
+async function doSetup(){const p=$('#lk-p').value,p2=$('#lk-p2').value,e=$('#lk-e');
+  if(p.length<12){e.textContent='主密碼至少 12 個字';return;}if(strength(p)<3){e.textContent='主密碼太好猜了，換一組長一點、混合英文數字的';return;}
+  if(p!==p2){e.textContent='兩次輸入不一樣';return;}
+  $('#lk-go').disabled=true;e.textContent='';$('#lk-go').textContent='加密中…';
+  await ensureSyncKey();{const c0=await cloudGet();CLOUD=c0.st;if(c0.st==='nokey'&&$('#lk-s')){ls.set(LS_SYNC,'');e.textContent='資料密碼不對';$('#lk-go').disabled=false;$('#lk-go').textContent='建立';return;}}
+  SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(p,SALT);
+  V={v:1,entries:[],owners:['我'],cats:CAT0.map(x=>x.slice()),dels:{},snooze:{},created:today(),upd:Date.now()};BASE=null;
+  const c=await cloudGet();if(c.st==='ok'){toast('雲端已經有密碼本了，請用那組主密碼解鎖');KEY=null;V=null;showLock();return;}
+  enter();await save('🔐 密碼本建好了');}
+async function doUnlock(){const e=$('#lk-e');if(Date.now()<WAIT){e.textContent=`錯太多次，請等 ${Math.ceil((WAIT-Date.now())/1000)} 秒`;return;}
+  const p=$('#lk-p').value;if(!p)return;$('#lk-go').disabled=true;$('#lk-go').textContent='解鎖中…';
+  if($('#lk-s')&&$('#lk-s').value){await ensureSyncKey();const c=await cloudGet();CLOUD=c.st;
+    if(c.st==='nokey'){ls.set(LS_SYNC,'');e.textContent='資料密碼不對';$('#lk-go').disabled=false;$('#lk-go').textContent='解鎖';return;}
+    if(c.st==='ok'){showLock.blob=c.blob;showLock.ts=c.ts;}}
+  const blob=showLock.blob;try{const salt=unb64(blob.salt),k=await deriveKey(p,salt),v=await openWith(blob,k);
+    KEY=k;SALT=salt;V=v;BASE=showLock.ts;FAILS=0;
+    if(LOADED&&LOADED.local&&LOADED.local.blob){try{const lv=await openWith(LOADED.local.blob,k);V=merge(lv,V);}catch(x){}}
+    V.cats=V.cats&&V.cats.length?V.cats:CAT0.map(x=>x.slice());V.owners=V.owners&&V.owners.length?V.owners:['我'];V.dels=V.dels||{};V.snooze=V.snooze||{};
+    enter();if(ls.get(LS_DIRTY)==='1'||LOADED){const b=await sealWith(V,KEY,SALT);localSet(b,BASE);ls.set(LS_DIRTY,'1');push();}
+    if(V.draft){const d=V.draft;delete V.draft;setTimeout(()=>{openForm(d.id||null,d);toast('已恢復剛剛沒存的內容');},200);}
+    else setTimeout(ask180,400);
+  }catch(x){FAILS++;if(FAILS>=5){WAIT=Date.now()+30000;FAILS=0;}e.textContent='主密碼不對';$('#lk-go').disabled=false;$('#lk-go').textContent='解鎖';$('#lk-p').select();}}
+function enter(){$('#lock').classList.add('hide');bump();clearInterval(tickT);tickT=setInterval(()=>{const t=$('#lkt');if(t&&KEY){const s=Math.max(0,Math.ceil((lockAt-Date.now())/1000));t.textContent='🔒 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}},1000);
+  if(!history.state||!history.state.pw){history.replaceState({pw:1,d:0},'');}render();setTimeout(()=>{if(matchMedia('(min-width:760px)').matches){const s=$('#q');if(s)s.focus();}},80);}
+
+// ═════════ 工具 ═════════
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+function cat(id){return (V.cats||CAT0).find(c=>c[0]===id)||['other','🗂','其他'];}
+function secretVals(){const a=[];(V.entries||[]).forEach(e=>(e.f||[]).forEach(f=>{if(f.s&&f.v)a.push({e,f});}));return a;}
+function root(v){return String(v).toLowerCase().replace(/[^a-z]/g,'');}
+function simCount(v,selfId){if(!v)return 0;const r=root(v);let n=0;secretVals().forEach(({f})=>{if(f.id===selfId)return;if(f.v===v||(r.length>=4&&root(f.v)===r))n++;});return n;}
+function maxAge(e){let m=-1;(e.f||[]).forEach(f=>{if(f.s&&f.v){const d=days(f.t);if(d>m)m=d;}});return m;}
+function masked(v){v=String(v||'');if(v.length<=2)return '••';return v[0]+'•'.repeat(Math.min(6,Math.max(2,v.length-2)))+v[v.length-1];}
+function gen(n=16){const cs='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?';const r=crypto.getRandomValues(new Uint32Array(n));let s='';for(let i=0;i<n;i++)s+=cs[r[i]%cs.length];
+  if(!/[0-9]/.test(s)||!/[A-Z]/.test(s)||!/[a-z]/.test(s)||!/[^A-Za-z0-9]/.test(s))return gen(n);return s;}
+let clipT=null;
+async function copyV(btn,v){try{await navigator.clipboard.writeText(v);}catch(e){const t=document.createElement('textarea');t.value=v;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(x){}t.remove();}
+  if(btn){btn.classList.add('ok');btn.textContent='已複製';setTimeout(()=>{btn.classList.remove('ok');btn.textContent='複製';},1600);}
+  toast('已複製，30 秒後自動清掉剪貼簿');clearTimeout(clipT);clipT=setTimeout(()=>{try{if(document.hasFocus())navigator.clipboard.writeText('');}catch(e){}},30000);}
+
+// ═════════ 搜尋 ═════════
+function hay(e){const c=cat(e.c);return [e.n,e.o,c[2],e.note,e.url,...(e.f||[]).map(f=>f.l),...(e.f||[]).filter(f=>!f.s).map(f=>f.v)].join(' ').toLowerCase();}
+function list(){const q=Q.trim().toLowerCase().split(/\s+/).filter(Boolean);let L=(V.entries||[]).filter(e=>(!FC||e.c===FC)&&(!FO||e.o===FO));
+  if(FC==='__age')L=(V.entries||[]).filter(e=>maxAge(e)>=120);
+  if(q.length)L=L.filter(e=>{const h=hay(e);return q.every(t=>h.includes(t));});
+  return L.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||String(a.n).localeCompare(String(b.n),'zh-Hant')||String(a.o).localeCompare(String(b.o),'zh-Hant'));}
+
+// ═════════ 畫面 ═════════
+function render(){if(!KEY||!V)return;const app=$('#app');const L=list();
+  const cats=(V.cats||CAT0).filter(c=>(V.entries||[]).some(e=>e.c===c[0]));
+  const aged=(V.entries||[]).filter(e=>maxAge(e)>=120).length;
+  const sy=CLOUD==='ok'?'':CLOUD==='nokv'?'<div class="bn sync" onclick="toast(\'Cloudflare 私人空間（VAULT）還沒設定好，資料先加密存在這台\')">⚠️ 還沒上傳雲端：Cloudflare 私人空間還沒設定好</div>':CLOUD==='off'||CLOUD==='err'?'<div class="bn sync" onclick="push()">📴 還沒同步到雲端（連線問題），點一下重試</div>':CLOUD==='nokey'?'<div class="bn sync">⚠️ 這台沒有資料密碼，無法同步</div>':CLOUD==='nolock'?'<div class="bn sync">⚠️ Worker 還沒設通行碼（SYNC_KEY_HASH），資料先加密存在這台</div>':'';
+  let h=`<div class="top"><h1>🔐 密碼本</h1><span class="ver">${VER}</span><span class="sp"></span><span class="lockt" id="lkt"></span><button class="ib" onclick="openSet()">⚙️</button><button class="ib" onclick="lock()">🔒</button></div>
+  <div class="srch"><span>🔍</span><input id="q" placeholder="搜尋：銀行、名字、誰的、帳號…" value="${esc(Q)}" autocomplete="off" spellcheck="false" oninput="Q=this.value;renderList()" onkeydown="if(event.key==='Escape'){Q='';this.value='';renderList();}">${Q?`<button class="x" onclick="Q='';$('#q').value='';renderList();$('#q').focus()">✕</button>`:''}<span class="n" id="qn">${L.length} 筆</span></div>
+  <div class="chips"><button class="chip ${!FC?'on':''}" onclick="FC='';render()">全部</button>${cats.map(c=>`<button class="chip ${FC===c[0]?'on':''}" onclick="FC=FC==='${c[0]}'?'':'${c[0]}';render()">${c[1]} ${esc(c[2])}</button>`).join('')}</div>
+  <div class="chips"><button class="chip sm ${!FO?'on':''}" onclick="FO='';render()">全家人</button>${(V.owners||[]).filter(o=>(V.entries||[]).some(e=>e.o===o)).map(o=>`<button class="chip sm ${FO===o?'on':''}" onclick="FO=FO===${esc(JSON.stringify(o))}?'':${esc(JSON.stringify(o))};render()">${esc(o)}</button>`).join('')}</div>
+  ${sy}${aged&&FC!=='__age'?`<div class="bn age" onclick="FC='__age';render()">🕒 有 ${aged} 筆的密碼超過 120 天沒換，點這裡看</div>`:''}${FC==='__age'?`<div class="bn info" onclick="FC='';render()">🕒 只顯示超過 120 天沒換的・點這裡回到全部</div>`:''}
+  <div id="lst"></div><button class="fab" onclick="openForm()">＋ 新增</button>`;
+  app.innerHTML=h;renderList();}
+function renderList(){if(!KEY||!V)return;const L=list(),box=$('#lst');if(!box)return;const n=$('#qn');if(n)n.textContent=L.length+' 筆';
+  if(!(V.entries||[]).length){box.innerHTML=`<div class="empty">還沒有資料<br><br><button class="sb pri" onclick="openForm()">＋ 新增第一筆</button>　<button class="sb" onclick="openImport()">📥 匯入 Excel</button></div>`;return;}
+  if(!L.length){box.innerHTML=`<div class="empty">找不到「${esc(Q)}」</div>`;return;}
+  let h='';if(Q.trim()||FC||FO)h=L.map(card).join('');
+  else{(V.cats||CAT0).forEach(c=>{const g=L.filter(e=>e.c===c[0]);if(g.length)h+=`<div class="gh">${c[1]} ${esc(c[2])} <small>${g.length}</small></div>`+g.map(card).join('');});
+    const known=new Set((V.cats||CAT0).map(c=>c[0]));const rest=L.filter(e=>!known.has(e.c));if(rest.length)h+=`<div class="gh">🗂 其他 <small>${rest.length}</small></div>`+rest.map(card).join('');}
+  box.innerHTML=h;const s=$('#qn');}
+function card(e){const c=cat(e.c),op=OPEN===e.id,a=maxAge(e),sec=(e.f||[]).filter(f=>f.s&&f.v),sim=sec.some(f=>simCount(f.v,f.id)>0);
+  const sum=(e.f||[]).filter(f=>f.v).map(f=>f.l.replace(/密碼$/,'')).slice(0,4).join('・');
+  let h=`<div class="cd ${op?'op':''}" id="c-${e.id}"><div class="ch" onclick="tog('${e.id}')"><span class="em">${c[1]}</span><div class="nm"><b>${esc(e.n)}</b><span class="ow ${e.o==='我'?'me':''}">${esc(e.o||'我')}</span>${e.fav?' <span class="fav">★</span>':''}<div class="s">${esc(sum||'（沒有欄位）')}</div></div>
+    ${a>=180?`<span class="bdg a2">🕒 ${a} 天</span>`:a>=120?`<span class="bdg a1">🕒 ${a} 天</span>`:''}${sim&&!op?'<span class="bdg sim">⚠️ 很像</span>':''}</div>`;
+  if(op){h+=`<div class="cb">`+(e.f||[]).filter(f=>f.v).map(f=>frow(e,f)).join('');
+    if(e.url)h+=`<a class="lnk" href="${esc(/^https?:\/\//i.test(e.url)?e.url:'https://'+e.url)}" target="_blank" rel="noopener noreferrer">🔗 開啟網站 ↗</a>`;
+    if(e.note)h+=`<div class="nt">${esc(e.note)}</div>`;
+    h+=`<div class="acts"><button class="sb pri" onclick="openForm('${e.id}')">✏️ 編輯</button><button class="sb" onclick="favT('${e.id}')">${e.fav?'☆ 取消常用':'⭐ 常用'}</button><button class="sb" onclick="delE('${e.id}')">🗑 刪除</button></div></div>`;}
+  return h+'</div>';}
+function frow(e,f){const k=e.id+':'+f.id,sh=SHOW.has(k),d=days(f.t),sim=f.s?simCount(f.v,f.id):0;
+  const val=f.s?(sh?esc(f.v):'••••••••'):(sh?esc(f.v):esc(masked(f.v)));
+  let h=`<div class="fr"><div class="l">${esc(f.l)}${f.s&&f.t?`<small style="${d>=180?'color:#b91c1c':d>=120?'color:#b45309':''}">${d<=0?'今天開始算':d+' 天前改'}</small>`:''}${sim?`<small style="color:#9a3412">⚠️ 跟 ${sim} 組很像</small>`:''}</div>
+    <div class="v ${f.s&&!sh?'dots':''}">${val}</div><div class="bt"><button class="sb" onclick="eye('${k}')">${sh?'🙈':'👁'}</button><button class="sb cp" onclick="cpF(this,'${e.id}','${f.id}')">複製</button></div></div>`;
+  if(f.h&&f.h.length)h+=`<div class="hs"><div class="mu" style="font-size:12px;font-weight:700;cursor:pointer" onclick="eye('${k}:h')">🕘 舊的${esc(f.l)}（${f.h.length}）${SHOW.has(k+':h')?'▴':'▾'}</div>${SHOW.has(k+':h')?f.h.map((x,i)=>`<div class="hr"><span class="v">${esc(x.v)}</span><span class="mu" style="font-size:11px">${x.t?esc(x.t)+' 前':''}</span><button class="sb cp" onclick="cpH(this,'${e.id}','${f.id}',${i})">複製</button></div>`).join(''):''}</div>`;
+  return h;}
+function tog(id){OPEN=OPEN===id?null:id;SHOW.clear();renderList();if(OPEN)setTimeout(()=>{const c=document.getElementById('c-'+id);if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});},30);}
+function eye(k){SHOW.has(k)?SHOW.delete(k):SHOW.add(k);renderList();}
+function getE(id){return (V.entries||[]).find(e=>e.id===id);}
+function cpF(btn,eid,fid){const e=getE(eid),f=e&&(e.f||[]).find(x=>x.id===fid);if(f)copyV(btn,f.v);}
+function cpH(btn,eid,fid,i){const e=getE(eid),f=e&&(e.f||[]).find(x=>x.id===fid);if(f&&f.h&&f.h[i])copyV(btn,f.h[i].v);}
+function favT(id){const e=getE(id);if(!e)return;e.fav=!e.fav;e.upd=Date.now();save();}
+function delE(id){const e=getE(id);if(!e)return;if(!confirm(`刪除「${e.n}（${e.o||'我'}）」？\n刪掉就找不回來了`))return;V.entries=V.entries.filter(x=>x.id!==id);V.dels[id]=Date.now();OPEN=null;save('已刪除');}
+
+// ═════════ 面板（返回鍵會先關面板）═════════
+function ov(html,onclose){const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="sh">${html}</div>`;el.addEventListener('click',ev=>{if(ev.target===el)closeOv();});document.body.appendChild(el);
+  OVS.push({el,onclose});history.pushState({pw:1,ov:OVS.length},'');return el;}
+function closeOv(fromPop){const o=OVS.pop();if(!o)return;o.el.remove();if(o.onclose)o.onclose();if(!fromPop){window._skipPop=true;history.back();}}
+window.addEventListener('popstate',()=>{if(window._skipPop){window._skipPop=false;return;}if(OVS.length){if(FORM&&FORM.dirty&&OVS.length===1&&!confirm('還沒儲存，確定離開？')){history.pushState({pw:1,ov:OVS.length},'');return;}closeOv(true);}});
+
+// ═════════ 新增／編輯 ═════════
+const QUICK=['證券帳號','證券密碼','卡片 1 密碼','卡片 2 密碼','理財密碼','圖形密碼','信箱','電話'];
+function openForm(id,draft){const e=id?getE(id):null;const src=draft||(e?JSON.parse(JSON.stringify(e)):{n:'',c:FC&&FC!=='__age'?FC:'bank',o:FO||'我',url:'',note:'',f:[{id:rid(),l:'帳號',v:'',s:false},{id:rid(),l:'密碼',v:'',s:true}]});
+  FORM={id:id||null,orig:e?JSON.parse(JSON.stringify(e)):null,d:src,dirty:!!draft,focus:null};
+  const el=ov('<div id="fm"></div>',()=>{FORM=null;});paintForm();setTimeout(()=>{const n=$('#f-n');if(n&&!id)n.focus();},60);return el;}
+function formCollect(){const d=FORM.d;const g=s=>{const x=document.querySelector(s);return x?x.value:'';};
+  if($('#f-n')){d.n=g('#f-n');d.url=g('#f-u');d.note=g('#f-note');(d.f||[]).forEach(f=>{const a=document.querySelector(`[data-fl="${f.id}"]`),b=document.querySelector(`[data-fv="${f.id}"]`);if(a)f.l=a.value;if(b)f.v=b.value;});}
+  return Object.assign({id:FORM.id},JSON.parse(JSON.stringify(d)));}
+function paintForm(){const d=FORM.d,box=$('#fm');if(!box)return;
+  const dup=(V.entries||[]).filter(x=>x.id!==FORM.id&&d.n&&x.n.replace(/\s/g,'').toLowerCase()===d.n.replace(/\s/g,'').toLowerCase());
+  box.innerHTML=`<div class="shh"><button class="sb" onclick="closeOv()">取消</button><b>${FORM.id?'編輯':'新增一筆'}</b><button class="sb pri" onclick="saveForm()">儲存</button></div>
+  <div class="lb">名稱</div><input class="in" id="f-n" value="${esc(d.n)}" placeholder="例：台新銀行" autocomplete="off" oninput="FORM.dirty=true;FORM.d.n=this.value;dupHint()">
+  <div id="f-dup">${dupHtml(dup)}</div>
+  <div class="lb">分類</div><div class="chips" style="flex-wrap:wrap">${(V.cats||CAT0).map(c=>`<button class="chip ${d.c===c[0]?'on':''}" onclick="formCollect();FORM.d.c='${c[0]}';FORM.dirty=true;paintForm()">${c[1]} ${esc(c[2])}</button>`).join('')}</div>
+  <div class="lb">誰的</div><div class="chips" style="flex-wrap:wrap">${(V.owners||['我']).map(o=>`<button class="chip ${d.o===o?'on':''}" onclick='formCollect();FORM.d.o=${esc(JSON.stringify(o))};FORM.dirty=true;paintForm()'>${esc(o)}</button>`).join('')}<button class="chip" onclick="addOwner(true)">＋</button></div>
+  <div class="lb">網址（選填，點了直接開）</div><input class="in" id="f-u" value="${esc(d.url||'')}" placeholder="例：richart.tw" autocomplete="off" oninput="FORM.dirty=true">
+  <div id="f-fs">${(d.f||[]).map(fEdit).join('')}</div>
+  <div class="lb">＋ 再加一組</div><div class="chips" style="flex-wrap:wrap">${QUICK.map(q=>`<button class="chip sm" onclick="addField('${q}')">${q}</button>`).join('')}<button class="chip sm" onclick="addField()">自己取名…</button></div>
+  <div class="lb">備註</div><textarea class="in" id="f-note" placeholder="例：數位帳戶，綁定 App" oninput="FORM.dirty=true">${esc(d.note||'')}</textarea>
+  <button class="big" onclick="saveForm()">💾 儲存（加密後上傳）</button>`;
+  (d.f||[]).forEach(f=>{if(f.s)fStr(f.id);});
+  if(FORM.focus){const x=document.querySelector(`[data-fv="${FORM.focus}"]`);if(x){x.focus();x.scrollIntoView({block:'center'});}FORM.focus=null;}}
+function dupHtml(dup){return dup.length?`<div class="hint i">ℹ️ 已經有：${dup.map(x=>esc(x.n+'（'+(x.o||'我')+'）')).join('、')}</div>`:'';}
+function dupHint(){const d=FORM.d;const dup=(V.entries||[]).filter(x=>x.id!==FORM.id&&d.n&&x.n.replace(/\s/g,'').toLowerCase()===d.n.replace(/\s/g,'').toLowerCase());$('#f-dup').innerHTML=dupHtml(dup);}
+function fEdit(f){return `<div class="fe" id="fe-${f.id}"><div class="t"><input class="lbl" data-fl="${f.id}" value="${esc(f.l)}" oninput="FORM.dirty=true;const F=FORM.d.f.find(x=>x.id==='${f.id}');F.l=this.value;" autocomplete="off">
+    <label class="tg"><input type="checkbox" ${f.s?'checked':''} onchange="formCollect();const F=FORM.d.f.find(x=>x.id==='${f.id}');F.s=this.checked;FORM.dirty=true;paintForm()">是密碼</label><button class="sb" onclick="rmField('${f.id}')">✕</button></div>
+    <div class="row"><input class="in" data-fv="${f.id}" type="${f.s&&!f.sh?'password':'text'}" value="${esc(f.v)}" autocomplete="off" spellcheck="false" oninput="FORM.dirty=true;const F=FORM.d.f.find(x=>x.id==='${f.id}');F.v=this.value;${f.s?`fStr('${f.id}')`:''}">
+    ${f.s?`<button class="sb" onclick="formCollect();const F=FORM.d.f.find(x=>x.id==='${f.id}');F.sh=!F.sh;paintForm()">${f.sh?'🙈':'👁'}</button><button class="sb" onclick="formCollect();const F=FORM.d.f.find(x=>x.id==='${f.id}');F.v=gen();F.sh=true;FORM.dirty=true;paintForm()">🎲 產生</button>`:''}</div>
+    ${f.s?`<div class="str"><i id="fs-${f.id}"></i></div><div id="fw-${f.id}"></div>`:''}</div>`;}
+function fStr(id){const f=FORM.d.f.find(x=>x.id===id);if(!f)return;const s=f.v?Math.max(1,strength(f.v)):0;const b=document.getElementById('fs-'+id);if(b){b.style.width=(s/5*100)+'%';b.style.background=['#e2e8f0','#dc2626','#f59e0b','#eab308','#16a34a','#15803d'][s];}
+  const n=simCount(f.v,id),w=document.getElementById('fw-'+id);if(w)w.innerHTML=n?`<div class="hint w">⚠️ 跟另外 ${n} 組密碼很像，建議換一組（按 🎲 產生）</div>`:'';}
+function addField(l){formCollect();if(l==null){l=prompt('欄位名稱（例：提款卡密碼、客服密碼）','');if(!l)return;}FORM.d.f.push({id:rid(),l,v:'',s:SECRET_RE.test(l)});FORM.dirty=true;FORM.focus=FORM.d.f[FORM.d.f.length-1].id;paintForm();}
+function rmField(id){formCollect();const f=FORM.d.f.find(x=>x.id===id);if(f&&f.v&&!confirm(`刪掉「${f.l}」這一欄？`))return;FORM.d.f=FORM.d.f.filter(x=>x.id!==id);FORM.dirty=true;paintForm();}
+function addOwner(inForm){const n=(prompt('新增「誰的」（例：老婆、媽媽）','')||'').trim();if(!n)return;if(!V.owners.includes(n))V.owners.push(n);if(inForm){formCollect();FORM.d.o=n;FORM.dirty=true;paintForm();}else{save();openSet(true);}}
+async function saveForm(){const d=formCollect();d.n=(d.n||'').trim();if(!d.n){toast('請輸入名稱');$('#f-n').focus();return;}
+  const now=Date.now(),T=today();const old=FORM.orig;
+  const f=(d.f||[]).filter(x=>String(x.v||'').length||old).map(x=>{const o=old&&(old.f||[]).find(y=>y.id===x.id);const r={id:x.id,l:(x.l||'').trim()||'欄位',v:x.v||'',s:!!x.s,t:o?o.t:T,h:o&&o.h?o.h.slice():[]};
+    if(o&&o.v!==r.v){if(o.v)r.h.unshift({v:o.v,t:T});r.h=r.h.slice(0,10);r.t=T;}if(!r.t)r.t=T;delete r.sh;return r;}).filter(x=>x.v||x.h.length);
+  const e={id:FORM.id||rid(),n:d.n,c:d.c||'other',o:d.o||'我',url:(d.url||'').trim(),note:d.note||'',fav:old?!!old.fav:false,f,ct:old?old.ct:T,upd:now};
+  if(FORM.id){const i=V.entries.findIndex(x=>x.id===FORM.id);if(i>=0)V.entries[i]=e;else V.entries.push(e);}else V.entries.push(e);
+  if(!V.owners.includes(e.o))V.owners.push(e.o);
+  FORM.dirty=false;closeOv();OPEN=e.id;SHOW.clear();await save('✓ 已加密存好');}
+
+// ═════════ 180 天詢問 ═════════
+function ask180(){if(!V)return;const T=today();if(V.ask180===T)return;const M=new Map();
+  (V.entries||[]).forEach(e=>(e.f||[]).forEach(f=>{if(f.s&&f.v&&days(f.t)>=180&&!(V.snooze[f.id]&&V.snooze[f.id]>T)){if(!M.has(e.id))M.set(e.id,{e,fs:[]});M.get(e.id).fs.push(f);}}));if(!M.size)return;
+  const L=[...M.values()];
+  ov(`<div class="shh"><span style="min-width:56px"></span><b>🕒 這些密碼超過 180 天了</b><button class="sb" onclick="V.ask180=today();closeOv();save()">晚點</button></div>
+  <p class="mu" style="font-size:13.5px;margin:0 0 8px">要不要換掉？按「去換」→ 在編輯畫面按 🎲 產生一組新的 → 到那個網站把密碼改成新的。</p>
+  ${L.map(({e,fs})=>`<div class="rw2" id="a180-${e.id}"><div class="f"><b>${esc(e.n)}</b><span class="ow ${e.o==='我'?'me':''}">${esc(e.o)}</span><div class="mu" style="font-size:12.5px">${esc(fs.map(f=>f.l).join('、'))}・${Math.max(...fs.map(f=>days(f.t)))} 天沒換</div></div><button class="sb pri" onclick="closeOv();openForm('${e.id}');FORM.focus='${fs[0].id}';paintForm()">去換</button><button class="sb" onclick="${fs.map(f=>`V.snooze['${f.id}']=addDays(7);`).join('')}document.getElementById('a180-${e.id}').remove();save();if(!document.querySelector('.ov .rw2'))closeOv()">7 天後再問</button></div>`).join('')}
+  <button class="big" style="background:#64748b" onclick="V.ask180=today();closeOv();save()">今天先不要</button>`);}
+
+// ═════════ 設定 ═════════
+function openSet(re){if(re&&OVS.length)closeOv();const cnt=o=>(V.entries||[]).filter(e=>e.o===o).length,cc=c=>(V.entries||[]).filter(e=>e.c===c).length;
+  ov(`<div class="shh"><span style="min-width:56px"></span><b>⚙️ 設定</b><button class="sb" onclick="closeOv()">關閉</button></div>
+  <div class="lb">誰的</div>${(V.owners||[]).map((o,i)=>`<div class="rw2"><div class="f"><b>${esc(o)}</b> <span class="mu" style="font-size:12px">${cnt(o)} 筆</span></div><button class="sb" onclick="renOwner(${i})">改名</button>${cnt(o)||o==='我'?'':`<button class="sb" onclick="delOwner(${i})">刪除</button>`}</div>`).join('')}
+  <button class="sb" style="margin-top:8px" onclick="addOwner(false)">＋ 新增</button>
+  <div class="lb">分類</div>${(V.cats||CAT0).map((c,i)=>`<div class="rw2"><div class="f"><b>${c[1]} ${esc(c[2])}</b> <span class="mu" style="font-size:12px">${cc(c[0])} 筆</span></div><button class="sb" onclick="renCat(${i})">改名</button></div>`).join('')}
+  <button class="sb" style="margin-top:8px" onclick="addCat()">＋ 新增分類</button>
+  <div class="lb">資料</div>
+  <div class="rw2"><div class="f"><b>📥 匯入 Excel</b><div class="mu" style="font-size:12px">用「密碼本匯入」格式的 .xlsx</div></div><button class="sb" onclick="closeOv();openImport()">選檔案</button></div>
+  <div class="rw2"><div class="f"><b>💾 下載加密備份</b><div class="mu" style="font-size:12px">一個加密檔，要主密碼才打得開</div></div><button class="sb" onclick="dlBackup()">下載</button></div>
+  <div class="rw2"><div class="f"><b>📤 匯出 Excel（明文）</b><div class="mu" style="font-size:12px">要再輸入主密碼；用完請馬上刪掉</div></div><button class="sb" onclick="exportX()">匯出</button></div>
+  <div class="rw2"><div class="f"><b>🔑 更換主密碼</b></div><button class="sb" onclick="chgPw()">更換</button></div>
+  <div class="lb">同步</div><div class="mu" style="font-size:13px;line-height:1.7">雲端：${CLOUD==='ok'?'☁️ Cloudflare 私人空間・已同步':CLOUD==='nokv'?'⚠️ Cloudflare 私人空間還沒設定好':CLOUD==='nolock'?'⚠️ Worker 還沒設通行碼':'📴 '+esc(CLOUD)}<br>共 ${(V.entries||[]).length} 筆・閒置 1 分鐘自動上鎖・密碼本 ${VER}</div>`);}
+function renOwner(i){const o=V.owners[i];const n=(prompt(`把「${o}」改成：`,o)||'').trim();if(!n||n===o)return;if(V.owners.includes(n)&&!confirm(`「${n}」已經有了，要合併嗎？`))return;
+  (V.entries||[]).forEach(e=>{if(e.o===o){e.o=n;e.upd=Date.now();}});V.owners=V.owners.map(x=>x===o?n:x).filter((x,j,a)=>a.indexOf(x)===j);if(FO===o)FO=n;save();openSet(true);}
+function delOwner(i){V.owners.splice(i,1);save();openSet(true);}
+function renCat(i){const c=V.cats[i];const n=(prompt('分類名稱：',c[2])||'').trim();if(!n)return;const em=(prompt('圖示（一個 emoji）：',c[1])||c[1]).trim();V.cats[i]=[c[0],em||c[1],n];save();openSet(true);}
+function addCat(){const n=(prompt('新分類名稱：','')||'').trim();if(!n)return;const em=(prompt('圖示（一個 emoji）：','📁')||'📁').trim();V.cats.splice(V.cats.length-1,0,['c'+rid().slice(0,6),em,n]);save();openSet(true);}
+async function dlBackup(){const blob=await sealWith(V,KEY,SALT);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({pwbackup:1,blob,ts:Date.now()})],{type:'application/json'}));a.download='密碼本加密備份-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('已下載（要主密碼才打得開）');}
+async function chgPw(){const p1=prompt('新的主密碼（至少 12 個字）');if(p1==null)return;if(p1.length<12||strength(p1)<3){alert('太短或太好猜，請換一組 12 個字以上、混合英文數字的');return;}
+  const p2=prompt('再輸入一次新的主密碼');if(p1!==p2){alert('兩次不一樣');return;}
+  const old=(prompt('最後確認：請輸入「目前的」主密碼')||'');try{await openWith(await sealWith({x:1},KEY,SALT),KEY);const k0=await deriveKey(old,SALT);await openWith(localGet().blob,k0);}catch(e){alert('目前的主密碼不對');return;}
+  SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(p1,SALT);closeOv();await save('🔑 主密碼換好了；其他裝置下次要用新的主密碼解鎖');}
+
+// ═════════ Excel 讀寫（自己寫的，不用外部套件）═════════
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('不是 xlsx 檔');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nl));const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true);const data=u.subarray(lo+30+ln+lx,lo+30+ln+lx+cs);
+    out[name]={meth,data};p+=46+nl+xl+cl;}
+  const get=async name=>{const f=out[name];if(!f)return null;if(f.meth===0)return td.decode(f.data);const ds=new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text();};
+  return {names:Object.keys(out),get};}
+function colIdx(r){const m=/^([A-Z]+)/.exec(r);let n=0;for(const ch of m[1])n=n*26+(ch.charCodeAt(0)-64);return n-1;}
+async function readXlsx(buf){const z=await unzip(buf);const P=new DOMParser();let ss=[];const sx=await z.get('xl/sharedStrings.xml');
+  if(sx){const d=P.parseFromString(sx,'application/xml');ss=[...d.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));}
+  let sheet='xl/worksheets/sheet1.xml';if(!z.names.includes(sheet))sheet=z.names.find(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+  const d=P.parseFromString(await z.get(sheet),'application/xml');const rows=[];
+  [...d.getElementsByTagName('row')].forEach(r=>{const row=[];[...r.getElementsByTagName('c')].forEach(c=>{const ref=c.getAttribute('r'),t=c.getAttribute('t');let v='';
+    if(t==='s'){const x=c.getElementsByTagName('v')[0];v=x?ss[+x.textContent]||'':'';}else if(t==='inlineStr'){v=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');}else{const x=c.getElementsByTagName('v')[0];v=x?x.textContent:'';}
+    row[ref?colIdx(ref):row.length]=v;});rows.push(row);});return rows;}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){const parts=[],cen=[];let off=0;files.forEach(([name,str])=>{const nb=te.encode(name),db=te.encode(str),c=crc32(db);
+    const lh=new Uint8Array(30+nb.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint32(14,c,true);lv.setUint32(18,db.length,true);lv.setUint32(22,db.length,true);lv.setUint16(26,nb.length,true);lh.set(nb,30);
+    const ch=new Uint8Array(46+nb.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,c,true);cv.setUint32(20,db.length,true);cv.setUint32(24,db.length,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);ch.set(nb,46);
+    parts.push(lh,db);cen.push(ch);off+=lh.length+db.length;});
+  const cs=cen.reduce((a,b)=>a+b.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function xlsxBlob(rows){const x=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const cn=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+  const sd=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>v===''||v==null?'':`<c r="${cn(ci)}${ri+1}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')+'</row>').join('');
+  return zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="密碼本" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sd}</sheetData></worksheet>`]]);}
+function toRows(){const mx=Math.max(1,...(V.entries||[]).map(e=>(e.f||[]).length+(e.f||[]).reduce((a,f)=>a+(f.h||[]).length,0)));const hdr=['名稱','分類','誰的','網址','備註'];for(let k=1;k<=mx;k++)hdr.push('欄位'+k+'名稱','欄位'+k);
+  return [hdr,...list().map(e=>{const r=[e.n,cat(e.c)[2],e.o,e.url||'',e.note||''];(e.f||[]).forEach(f=>r.push(f.l,f.v));(e.f||[]).forEach(f=>(f.h||[]).forEach(h=>r.push('舊-'+f.l,h.v)));return r;})];}
+async function exportX(){const p=prompt('匯出的 Excel 是明文（看得到所有密碼）。\n請輸入主密碼確認：');if(p==null)return;try{await openWith(localGet().blob,await deriveKey(p,SALT));}catch(e){alert('主密碼不對');return;}
+  const keepQ=Q,keepC=FC,keepO=FO;Q='';FC='';FO='';const rows=toRows();Q=keepQ;FC=keepC;FO=keepO;
+  const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(rows));a.download='密碼本-'+today()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('已匯出，用完請馬上刪掉');}
+function catByName(n){n=String(n||'').trim();if(!n)return 'other';const c=(V.cats||CAT0).find(c=>c[2]===n||c[2].includes(n)||n.includes(c[2]));return c?c[0]:'other';}
+function openImport(){const el=ov(`<div class="shh"><button class="sb" onclick="closeOv()">取消</button><b>📥 匯入 Excel</b><span style="min-width:56px"></span></div>
+  <p class="mu" style="font-size:13.5px;line-height:1.7;margin:0">選「密碼本匯入」格式的 .xlsx：第一列是標題（名稱、分類、誰的、網址、備註、欄位1名稱、欄位1…）。<br>檔案只在這台裝置上讀取，<b>不會上傳</b>；匯入的資料會加密後才存。</p>
+  <input type="file" id="imf" accept=".xlsx" class="in" style="margin-top:12px" onclick="PICKING=Date.now()+120000"><div id="imp"></div>`);
+  el.querySelector('#imf').addEventListener('change',async ev=>{PICKING=0;bump();const f=ev.target.files[0];if(!f)return;try{const rows=await readXlsx(await f.arrayBuffer());impPreview(rows);}catch(x){$('#imp').innerHTML=`<div class="hint w">讀不到這個檔案：${esc(x.message||x)}</div>`;}});}
+let IMP=null;
+function impPreview(rows){const H=(rows[0]||[]).map(x=>String(x||'').trim());const ix=k=>H.indexOf(k);const T=today();
+  if(ix('名稱')<0){$('#imp').innerHTML='<div class="hint w">第一列要有「名稱」這個標題</div>';return;}
+  const out=[];rows.slice(1).forEach(r=>{const n=String(r[ix('名稱')]||'').trim();if(!n)return;const e={id:rid(),n,c:catByName(r[ix('分類')]),o:String(r[ix('誰的')]||'').trim()||'我',url:String(r[ix('網址')]||'').trim(),note:String(r[ix('備註')]||'').trim(),fav:false,f:[],ct:T,upd:Date.now()};
+    const pairs=[];H.forEach((h,i)=>{const m=/^欄位(\d+)名稱$/.exec(h);if(m){const vi=H.indexOf('欄位'+m[1]);pairs.push([String(r[i]||'').trim(),vi>=0?String(r[vi]==null?'':r[vi]):'']);}});
+    pairs.forEach(([l,v])=>{if(!l||v==='')return;if(/^舊-/.test(l)){const L=l.slice(2);let f=e.f.find(x=>x.l===L);if(!f){f={id:rid(),l:L,v:'',s:SECRET_RE.test(L),t:T,h:[]};e.f.push(f);}f.h.push({v,t:''});return;}
+      e.f.push({id:rid(),l,v,s:SECRET_RE.test(l),t:T,h:[]});});
+    e.f.forEach(f=>{if(!f.v&&f.h.length){f.v=f.h.shift().v;}});out.push(e);});
+  const ex=new Set((V.entries||[]).map(e=>e.n+'|'+e.o+'|'+(e.f||[]).map(f=>f.l+'='+f.v).join(',')));const dups=out.filter(e=>ex.has(e.n+'|'+e.o+'|'+e.f.map(f=>f.l+'='+f.v).join(',')));
+  IMP=out;const byC={};out.forEach(e=>{const c=cat(e.c);byC[c[1]+' '+c[2]]=(byC[c[1]+' '+c[2]]||0)+1;});const byO={};out.forEach(e=>byO[e.o]=(byO[e.o]||0)+1);
+  $('#imp').innerHTML=`<div class="hint i" style="margin-top:12px">讀到 <b>${out.length}</b> 筆・密碼一律從今天（${T}）開始算天數${dups.length?`・其中 ${dups.length} 筆跟現有的一模一樣，會略過`:''}</div>
+  <div class="lb">分類</div><div class="mu" style="font-size:13px;line-height:1.8">${Object.entries(byC).map(([k,v])=>esc(k)+' '+v).join('　')}</div>
+  <div class="lb">誰的</div><div class="mu" style="font-size:13px;line-height:1.8">${Object.entries(byO).map(([k,v])=>esc(k)+' '+v).join('　')}</div>
+  <div class="lb">清單（密碼不顯示）</div><div style="max-height:34vh;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:4px 10px">${out.map(e=>`<div class="rw2"><span>${cat(e.c)[1]}</span><div class="f"><b style="font-size:13.5px">${esc(e.n)}</b><span class="ow ${e.o==='我'?'me':''}">${esc(e.o)}</span><div class="mu" style="font-size:11.5px">${esc(e.f.map(f=>f.l+(f.h.length?'（＋舊'+f.h.length+'）':'')).join('・')||'只有備註')}</div></div></div>`).join('')}</div>
+  <button class="big" onclick="doImport()">匯入 ${out.length-dups.length} 筆</button>`;IMP.dups=new Set(dups.map(e=>e.id));}
+async function doImport(){if(!IMP)return;const add=IMP.filter(e=>!IMP.dups.has(e.id));add.forEach(e=>{V.entries.push(e);if(!V.owners.includes(e.o))V.owners.push(e.o);});IMP=null;closeOv();await save(`📥 已匯入 ${add.length} 筆，加密存好了`);}
+
+// ═════════ 開始 ═════════
+showLock();
+</script>
+</body>
+</html>
