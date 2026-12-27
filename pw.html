@@ -68,6 +68,7 @@ input,textarea{font-family:inherit}
 .fab{position:fixed;right:18px;bottom:22px;background:var(--ac);color:#fff;border:none;border-radius:99px;padding:13px 20px;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(79,70,229,.35);z-index:6}
 /* 鎖定畫面 */
 #lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.home{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:9px 14px;font-size:14.5px;font-weight:800;color:#334155;box-shadow:0 2px 8px rgba(15,23,42,.06)}
 .lkb{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:24px 22px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
 .lkb h2{margin:0 0 4px;font-size:20px}
 .lkb p{margin:0 0 14px;color:var(--mu);font-size:13.5px;line-height:1.6}
@@ -109,7 +110,8 @@ textarea.in{min-height:64px;resize:vertical;line-height:1.5}
 </style>
 </head>
 <body>
-<!-- ══ 🔐 密碼本 v2（2026/12/27）══
+<!-- ══ 🔐 密碼本 v3（2026/12/27）══
+  v3：修好「只從雲端打開過、還沒存過檔的裝置」設 PIN／換主密碼／匯出時一直說主密碼錯；刪除要兩次確認＋刪除密碼；鎖定畫面可以直接回主目錄
   v2：每台裝置可以設 4 碼快速解鎖（錯 5 次或超過 7 天要重新輸入主密碼）；輸入主密碼的地方一律遮住
   安全設計：
   ・所有資料用你的「主密碼」在這台裝置上加密（AES-256-GCM，主密碼經 PBKDF2-SHA256 60 萬次強化），加密後才上傳
@@ -118,12 +120,12 @@ textarea.in{min-height:64px;resize:vertical;line-height:1.5}
   ・閒置 1 分鐘自動上鎖；切到別的 App 馬上上鎖；上鎖時記憶體裡的資料全部清掉
   ・不載入任何外部程式（Content-Security-Policy 擋掉），Excel 匯入／匯出也是自己寫的，不用外部套件
 -->
-<div id="lock"><div class="lkb" id="lkb"><h2>🔐 密碼本</h2><p>載入中…</p></div></div>
+<div id="lock"><button class="home" onclick="goHome()">🏠 回主目錄</button><div class="lkb" id="lkb"><h2>🔐 密碼本</h2><p>載入中…</p></div></div>
 <div class="wrap" id="app"></div>
 
 <script>
 'use strict';
-const VER='v2';
+const VER='v4';
 const W='https://dashboard-sync.manny76528.workers.dev';
 const ITER=600000, IDLE_MS=60000;
 const LS_BLOB='pw_blob_v1', LS_DIRTY='pw_dirty_v1', LS_SYNC='syncKey_v1';
@@ -195,7 +197,9 @@ const LS_PIN='pw_pin_v1',PIN_DAYS=7,PIN_MAX=5;
 function pinRec(){try{return JSON.parse(ls.get(LS_PIN)||'null');}catch(e){return null;}}
 function pinOk(blob){const r=pinRec();return !!(r&&blob&&r.vs===blob.salt&&Date.now()<r.exp&&(r.fails||0)<PIN_MAX);}
 function pinTouch(){const r=pinRec();if(r){r.exp=Date.now()+PIN_DAYS*864e5;r.fails=0;ls.set(LS_PIN,JSON.stringify(r));}}
-async function pinSet(master,pin){const raw=await deriveRaw(master,SALT);const test=await aesOf(raw);await openWith(localGet().blob,test);
+// 確認主密碼：用目前的鑰匙加密一小段，再用輸入的主密碼算出的鑰匙解開；解得開就是對的（不需要這台有本機副本）
+async function checkMaster(pw){const probe=await sealWith({ok:1},KEY,SALT);try{await openWith(probe,await deriveKey(pw,SALT));return true;}catch(e){return false;}}
+async function pinSet(master,pin){if(!(await checkMaster(master)))throw new Error('bad master');const raw=await deriveRaw(master,SALT);
   const ps=crypto.getRandomValues(new Uint8Array(16)),pk=await aesOf(await deriveRaw(pin,ps)),iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},pk,raw));raw.fill(0);
   ls.set(LS_PIN,JSON.stringify({v:1,ps:b64(ps),iv:b64(iv),ct:b64(ct),vs:b64(SALT),exp:Date.now()+PIN_DAYS*864e5,fails:0}));}
@@ -223,6 +227,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&KEY&&Date.
 window.addEventListener('pagehide',()=>{if(KEY&&Date.now()>PICKING)lock();});
 
 let LOADED=null, FAILS=0, WAIT=0;
+function goHome(){try{document.querySelectorAll('#lkb input').forEach(i=>i.value='');}catch(e){}location.replace('index.html');}
 async function showLock(){$('#lock').classList.remove('hide');document.title='🔐 密碼本';
   const box=$('#lkb');box.innerHTML='<h2>🔐 密碼本</h2><p>載入中…</p>';
   const c=await cloudGet();CLOUD=c.st;const loc=localGet();
@@ -245,7 +250,7 @@ async function showLock(){$('#lock').classList.remove('hide');document.title='�
     <div class="err" id="lk-e"></div><button class="big" id="lk-go" onclick="doSetup()">建立</button>${nokv}`;}
   else if(!kh&&pinOk(blob)&&!showLock.useMaster){const r=pinRec();box.innerHTML=`<h2>🔐 密碼本</h2><p>輸入這台的 4 碼 PIN</p>
     <input class="pin" id="lk-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" style="text-align:center;font-size:28px;letter-spacing:14px" oninput="if(this.value.replace(/\\D/g,'').length===4)doPin()">
-    <div class="err" id="lk-e">${r.fails?`已經錯 ${r.fails} 次，錯 ${PIN_MAX} 次就要用主密碼`:''}</div><button class="big" id="lk-go" onclick="doPin()">解鎖</button>
+    <div class="err" id="lk-e">${r.fails?`上次連續錯 ${r.fails} 次（錯 ${PIN_MAX} 次就要用主密碼）`:''}</div><button class="big" id="lk-go" onclick="doPin()">解鎖</button>
     <div style="text-align:center;margin-top:12px"><button class="sb" onclick="showLock.useMaster=1;showLock()">改用主密碼</button></div>
     <div class="mu" style="font-size:12px;margin-top:10px;text-align:center">${c.st==='ok'?'☁️ 已連上雲端':c.st==='off'?'📴 離線：用這台上次的資料':''}・PIN 到 ${new Date(r.exp).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})} 前有效</div>`;
     showLock.blob=blob;showLock.ts=ts;setTimeout(()=>{const p=$('#lk-pin');if(p)p.focus();},50);return;}
@@ -283,8 +288,9 @@ async function doUnlock(){const e=$('#lk-e');if(Date.now()<WAIT){e.textContent=`
 async function doPin(){const e=$('#lk-e'),inp=$('#lk-pin');const pin=(inp.value||'').replace(/\D/g,'');if(pin.length!==4)return;inp.disabled=true;$('#lk-go').disabled=true;e.textContent='解鎖中…';
   const blob=showLock.blob;try{const k=await pinOpen(pin),v=await openWith(blob,k);KEY=k;SALT=unb64(blob.salt);V=v;BASE=showLock.ts;const r=pinRec();r.fails=0;ls.set(LS_PIN,JSON.stringify(r));await afterUnlock();}
   catch(x){const r=pinRec();if(r){r.fails=(r.fails||0)+1;if(r.fails>=PIN_MAX){pinOff();showLock.useMaster=1;toast('PIN 錯 5 次，這台的快速解鎖已關掉，請用主密碼');showLock();return;}ls.set(LS_PIN,JSON.stringify(r));}
-    e.textContent=`PIN 不對（已經錯 ${r?r.fails:'?'} 次，錯 ${PIN_MAX} 次就要用主密碼）`;inp.disabled=false;$('#lk-go').disabled=false;inp.value='';inp.focus();}}
+    e.textContent=`PIN 不對（連續錯 ${r?r.fails:'?'} 次；連續錯 ${PIN_MAX} 次就要用主密碼，解鎖成功會歸零）`;inp.disabled=false;$('#lk-go').disabled=false;inp.value='';inp.focus();}}
 async function afterUnlock(){const k=KEY;{
+    if(!localGet()&&showLock.blob)localSet(showLock.blob,BASE);
     if(LOADED&&LOADED.local&&LOADED.local.blob){try{const lv=await openWith(LOADED.local.blob,k);V=merge(lv,V);}catch(x){}}
     V.cats=V.cats&&V.cats.length?V.cats:CAT0.map(x=>x.slice());V.owners=V.owners&&V.owners.length?V.owners:['我'];V.dels=V.dels||{};V.snooze=V.snooze||{};
     enter();if(ls.get(LS_DIRTY)==='1'||LOADED){const b=await sealWith(V,KEY,SALT);localSet(b,BASE);ls.set(LS_DIRTY,'1');push();}
@@ -356,7 +362,13 @@ function getE(id){return (V.entries||[]).find(e=>e.id===id);}
 function cpF(btn,eid,fid){const e=getE(eid),f=e&&(e.f||[]).find(x=>x.id===fid);if(f)copyV(btn,f.v);}
 function cpH(btn,eid,fid,i){const e=getE(eid),f=e&&(e.f||[]).find(x=>x.id===fid);if(f&&f.h&&f.h[i])copyV(btn,f.h[i].v);}
 function favT(id){const e=getE(id);if(!e)return;e.fav=!e.fav;e.upd=Date.now();save();}
-function delE(id){const e=getE(id);if(!e)return;if(!confirm(`刪除「${e.n}（${e.o||'我'}）」？\n刪掉就找不回來了`))return;V.entries=V.entries.filter(x=>x.id!==id);V.dels[id]=Date.now();OPEN=null;save('已刪除');}
+const DEL_H='8d1d777d259d245f58edca4760bbd72f0f6b93c0df5a70ed326c58242db874a8';
+async function delE(id){const e=getE(id);if(!e)return;const nm=`「${e.n}（${e.o||'我'}）」`;
+  if(!confirm(`刪除${nm}？`))return;
+  if(!confirm(`再確認一次：真的要刪除${nm}？\n刪掉就找不回來了`))return;
+  const v=await pwDialog('🗑 刪除確認',[{l:'刪除密碼',pin:1}],`最後一步：輸入刪除密碼，才會刪除${esc(nm)}。`);if(!v)return;
+  if(await hex('pwdel:'+v[0])!==DEL_H){alert('刪除密碼不對，沒有刪除');return;}
+  if(!getE(id))return;V.entries=V.entries.filter(x=>x.id!==id);V.dels[id]=Date.now();OPEN=null;save('已刪除');}
 
 // ═════════ 面板（返回鍵會先關面板）═════════
 function ov(html,onclose){const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="sh">${html}</div>`;el.addEventListener('click',ev=>{if(ev.target===el)closeOv();});document.body.appendChild(el);
@@ -428,7 +440,7 @@ function openSet(re){if(re&&OVS.length)closeOv();const cnt=o=>(V.entries||[]).fi
   <div class="rw2"><div class="f"><b>💾 下載加密備份</b><div class="mu" style="font-size:12px">一個加密檔，要主密碼才打得開</div></div><button class="sb" onclick="dlBackup()">下載</button></div>
   <div class="rw2"><div class="f"><b>📤 匯出 Excel（明文）</b><div class="mu" style="font-size:12px">要再輸入主密碼；用完請馬上刪掉</div></div><button class="sb" onclick="exportX()">匯出</button></div>
   <div class="rw2"><div class="f"><b>🔑 更換主密碼</b></div><button class="sb" onclick="chgPw()">更換</button></div>
-  <div class="lb">這台裝置</div>${pinOk(localGet()&&localGet().blob)?`<div class="rw2"><div class="f"><b>📱 4 碼快速解鎖：開著</b><div class="mu" style="font-size:12px">到 ${new Date(pinRec().exp).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})} 前有效；每次用主密碼解鎖會再延 7 天</div></div><button class="sb" onclick="setupPin()">換 PIN</button><button class="sb" onclick="offPin()">關掉</button></div>`:`<div class="rw2"><div class="f"><b>📱 4 碼快速解鎖</b><div class="mu" style="font-size:12px">只在這台有效；錯 5 次或 7 天沒用主密碼就要重新輸入主密碼</div></div><button class="sb pri" onclick="setupPin()">設定</button></div>`}
+  <div class="lb">這台裝置</div>${pinOk({salt:b64(SALT)})?`<div class="rw2"><div class="f"><b>📱 4 碼快速解鎖：開著</b><div class="mu" style="font-size:12px">到 ${new Date(pinRec().exp).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})} 前有效；每次用主密碼解鎖會再延 7 天</div></div><button class="sb" onclick="setupPin()">換 PIN</button><button class="sb" onclick="offPin()">關掉</button></div>`:`<div class="rw2"><div class="f"><b>📱 4 碼快速解鎖</b><div class="mu" style="font-size:12px">只在這台有效；錯 5 次或 7 天沒用主密碼就要重新輸入主密碼</div></div><button class="sb pri" onclick="setupPin()">設定</button></div>`}
   <div class="lb">同步</div><div class="mu" style="font-size:13px;line-height:1.7">雲端：${CLOUD==='ok'?'☁️ Cloudflare 私人空間・已同步':CLOUD==='nokv'?'⚠️ Cloudflare 私人空間還沒設定好':CLOUD==='nolock'?'⚠️ Worker 還沒設通行碼':'📴 '+esc(CLOUD)}<br>共 ${(V.entries||[]).length} 筆・閒置 1 分鐘自動上鎖・密碼本 ${VER}</div>`);}
 function renOwner(i){const o=V.owners[i];const n=(prompt(`把「${o}」改成：`,o)||'').trim();if(!n||n===o)return;if(V.owners.includes(n)&&!confirm(`「${n}」已經有了，要合併嗎？`))return;
   (V.entries||[]).forEach(e=>{if(e.o===o){e.o=n;e.upd=Date.now();}});V.owners=V.owners.map(x=>x===o?n:x).filter((x,j,a)=>a.indexOf(x)===j);if(FO===o)FO=n;save();openSet(true);}
@@ -437,7 +449,7 @@ function renCat(i){const c=V.cats[i];const n=(prompt('分類名稱：',c[2])||''
 function addCat(){const n=(prompt('新分類名稱：','')||'').trim();if(!n)return;const em=(prompt('圖示（一個 emoji）：','📁')||'📁').trim();V.cats.splice(V.cats.length-1,0,['c'+rid().slice(0,6),em,n]);save();openSet(true);}
 async function dlBackup(){const blob=await sealWith(V,KEY,SALT);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({pwbackup:1,blob,ts:Date.now()})],{type:'application/json'}));a.download='密碼本加密備份-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('已下載（要主密碼才打得開）');}
 async function chgPw(){const v=await pwDialog('🔑 更換主密碼',[{l:'目前的主密碼',ok:x=>x?'':'請輸入目前的主密碼'},{l:'新的主密碼（至少 12 個字）',ok:x=>x.length<12||strength(x)<3?'新的主密碼太短或太好猜':''},{l:'再輸入一次新的主密碼',ok:(x,a)=>x===a[1]?'':'兩次新的主密碼不一樣'}],'換好之後，其他裝置下次要用新的主密碼解鎖；4 碼快速解鎖也要重新設定。');if(!v)return;
-  try{await openWith(localGet().blob,await deriveKey(v[0],SALT));}catch(e){alert('目前的主密碼不對，沒有更換');return;}
+  if(!(await checkMaster(v[0]))){alert('目前的主密碼不對，沒有更換');return;}
   SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(v[1],SALT);pinOff();if(OVS.length)closeOv();await save('🔑 主密碼換好了；其他裝置下次要用新的主密碼解鎖');}
 
 // ═════════ Excel 讀寫（自己寫的，不用外部套件）═════════
@@ -473,7 +485,7 @@ function xlsxBlob(rows){const x=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'
     ['xl/worksheets/sheet1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sd}</sheetData></worksheet>`]]);}
 function toRows(){const mx=Math.max(1,...(V.entries||[]).map(e=>(e.f||[]).length+(e.f||[]).reduce((a,f)=>a+(f.h||[]).length,0)));const hdr=['名稱','分類','誰的','網址','備註'];for(let k=1;k<=mx;k++)hdr.push('欄位'+k+'名稱','欄位'+k);
   return [hdr,...list().map(e=>{const r=[e.n,cat(e.c)[2],e.o,e.url||'',e.note||''];(e.f||[]).forEach(f=>r.push(f.l,f.v));(e.f||[]).forEach(f=>(f.h||[]).forEach(h=>r.push('舊-'+f.l,h.v)));return r;})];}
-async function exportX(){const v=await pwDialog('📤 匯出 Excel（明文）',[{l:'主密碼',ok:x=>x?'':'請輸入主密碼'}],'匯出的 Excel <b>看得到所有密碼</b>，用完請馬上刪掉。');if(!v)return;try{await openWith(localGet().blob,await deriveKey(v[0],SALT));}catch(e){alert('主密碼不對');return;}
+async function exportX(){const v=await pwDialog('📤 匯出 Excel（明文）',[{l:'主密碼',ok:x=>x?'':'請輸入主密碼'}],'匯出的 Excel <b>看得到所有密碼</b>，用完請馬上刪掉。');if(!v)return;if(!(await checkMaster(v[0]))){alert('主密碼不對');return;}
   const keepQ=Q,keepC=FC,keepO=FO;Q='';FC='';FO='';const rows=toRows();Q=keepQ;FC=keepC;FO=keepO;
   const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(rows));a.download='密碼本-'+today()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('已匯出，用完請馬上刪掉');}
 function catByName(n){n=String(n||'').trim();if(!n)return 'other';const c=(V.cats||CAT0).find(c=>c[2]===n||c[2].includes(n)||n.includes(c[2]));return c?c[0]:'other';}

@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v119';
+const DASH_VER='v120';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25277,6 +25277,29 @@ tr.v111-kid>td:first-child{padding-left:28px!important}tr.v111-kid{background:#f
 .v119-gp{position:relative;background:#f3f4fe;border:1px solid #c7d2fe;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#475569}
 .v119-gp b{display:block;color:#3730a3;font-size:14px;margin-bottom:2px}
 .v119-ug{position:absolute;right:12px;top:10px;font-size:12px;color:#6366f1;cursor:pointer;font-weight:600}
+#v120lb{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.v120lb-box{background:#fff;border-radius:14px;width:min(420px,100%);padding:18px 20px;box-shadow:0 20px 50px rgba(15,23,42,.25);font-size:13px;color:#1e293b}
+.v120lb-h{font-size:16px;font-weight:800;margin-bottom:12px;color:#1e3a8a}
+.v120lb-r{display:flex;justify-content:space-between;margin-bottom:12px;color:#64748b}.v120lb-r b{color:#1e293b;font-size:14px}
+.v120lb-box label{display:block;font-size:12px;color:#64748b;margin:0 0 4px;font-weight:700}
+.v120lb-box input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;outline:none}
+.v120lb-box input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+#v120lb-n{font-size:20px;font-weight:700}
+.v120lb-d{margin:10px 0 14px;padding:10px 12px;border-radius:8px;background:#f1f5f9;color:#64748b;font-size:14px}
+.v120lb-d.dn,.v120lb-d.up{color:#1e293b}.v120lb-d b{font-size:17px;color:#1e3a8a}
+.v120lb-c{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.v120lb-c button{padding:5px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+.v120lb-c button.on{background:#eff6ff;border-color:#2563eb;color:#1e3a8a}
+.v120lb-f{display:flex;gap:8px;align-items:center;margin-top:16px}
+.v120lb-f button{padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:#334155}
+.v120lb-f .v120lb-ok{background:#2563eb;border-color:#2563eb;color:#fff}
+.v120lb-f .v120lb-adv{border:none;background:none;color:#64748b;font-size:12px;padding:8px 0;text-decoration:underline}
+#v120ft{margin:0}
+.v120-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.v120-tabs button{padding:8px 16px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font-size:13px;font-weight:800;color:#64748b;cursor:pointer}
+.v120-tabs button.on{background:#eff6ff;border-color:#2563eb;color:#1e3a8a}
+#v120ft #family-src-card{position:static!important;width:auto}
+#v120ft .v120-pn>.trend-page-card{margin:0}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26561,6 +26584,108 @@ function v119Ungrad(m){const sp=getFamilyDB().accounts[m]?.special;if(!sp||!sp.g
     if(!v106IsSp(m)||c.querySelector('.v119-rp'))return;const br=c.querySelector('.v113-br'),bar=br&&br.querySelector('.v53-bar');if(!bar)return;const pct=(c.querySelector('.v113-pc b')||{}).textContent||'';const rp=v119Repay(m);if(rp==null)return;
     bar.insertAdjacentHTML('beforebegin',`<div class="v119-lb"><span>存股目標</span><span>${_ae(pct)}</span></div>`);
     bar.insertAdjacentHTML('afterend',`<div class="v119-lb v119-rp"><span>還本進度</span><span>${rp}%</span></div><div class="v53-bar v119-rb"><i style="width:${rp}%"></i></div>`);});}catch(e){console.warn('v119 cards',e);}return r;};})();
+
+// ══ v120（2026/12/27）
+// ① 週五快照補拍日期錯誤：週五那天沒打開網頁 → 之後打開會「補拍」，但原本補拍的那筆記成「打開那天」的日期（例如 12/27），
+//    家族帳戶的市值趨勢也一樣 → 改成記在「上週五」那一天；如果週末才補拍，股價跟週五收盤一樣，數字完全正確
+//    （補拍時間、週五 15:00 規則都沒改；只修日期）
+//    已經記錯的：週六、週日的快照，前一個週五沒有快照的 → 移回週五；搬過的會記在 db.snapMoved，別台裝置同步過來也會照搬，不會重複
+function _v120Ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function _v120Dow(ymd){const [y,m,d]=ymd.split('-').map(Number);return new Date(y,m-1,d).getDay();}
+function _v120Add(ymd,n){const [y,m,d]=ymd.split('-').map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()+n);return _v120Ymd(t);}
+function v120ApplyMoves(D){D=D||db;if(!D)return 0;let n=0;const M=Object.assign({},D.snapMoved||{});
+  // 先找出還沒搬的週末快照
+  (D.snapshots||[]).forEach(s=>{const ym=String(s.ym||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(ym)||M[ym])return;const w=_v120Dow(ym);if(w!==6&&w!==0)return;
+    const fri=_v120Add(ym,w===6?-1:-2);if(!(D.snapshots||[]).some(x=>x.ym===fri))M[ym]=fri;});
+  Object.entries(M).forEach(([from,to])=>{
+    const S=D.snapshots||[],i=S.findIndex(x=>x.ym===from);if(i>=0){if(S.some(x=>x.ym===to))S.splice(i,1);else{S[i].ym=to;S[i].makeupOn=from;}n++;}
+    Object.values((D.family&&D.family.accounts)||{}).forEach(a=>{const H=a.mktHistory||[],j=H.findIndex(r=>r.date===from);if(j<0)return;if(H.some(r=>r.date===to))H.splice(j,1);else H[j].date=to;n++;});});
+  if(Object.keys(M).length)D.snapMoved=M;
+  if(n){(D.snapshots||[]).sort((a,b)=>String(a.ym).localeCompare(String(b.ym)));Object.values((D.family&&D.family.accounts)||{}).forEach(a=>(a.mktHistory||[]).sort((x,y)=>x.date.localeCompare(y.date)));}
+  return n;}
+// 補拍時：照原本的流程拍，拍完把「今天」那筆改成上週五
+let _v120Force=null;
+(function(){const o=checkMakeupSnapshot;checkMakeupSnapshot=function(){try{const t=new Date(),w=t.getDay(),back=w===5?7:((w-5+7)%7||7);const f=new Date(t);f.setDate(t.getDate()-back);
+    const fk=_v120Ymd(f);if(!localStorage.getItem('snap_done_'+fk)&&!(db.snapshots||[]).some(s=>(s.ym||'').startsWith(fk)))_v120Force=fk;}catch(e){}
+  return o.apply(this,arguments);};})();
+(function(){const o=recordSnapshot;recordSnapshot=async function(){const fk=_v120Force;_v120Force=null;
+  if(!fk)return o.apply(this,arguments);
+  const tk=new Date().toISOString().slice(0,10),keep=JSON.parse(JSON.stringify((db.snapshots||[]).find(s=>s.ym===tk)||null));
+  const keepF={};Object.entries((db.family&&db.family.accounts)||{}).forEach(([m,a])=>{const r=(a.mktHistory||[]).find(x=>x.date===tk);if(r)keepF[m]=JSON.parse(JSON.stringify(r));});
+  const r=await o.apply(this,arguments);
+  try{const S=db.snapshots||[],i=S.findIndex(s=>s.ym===tk);if(i>=0&&tk!==fk){const s=S[i];s.ym=fk;s.makeupOn=tk;if(keep)S.push(keep);}
+    Object.entries((db.family&&db.family.accounts)||{}).forEach(([m,a])=>{const H=a.mktHistory||[],j=H.findIndex(x=>x.date===tk);if(j<0||tk===fk)return;H[j].date=fk;if(keepF[m])H.push(keepF[m]);});
+    S.sort((a,b)=>String(a.ym).localeCompare(String(b.ym)));Object.values((db.family&&db.family.accounts)||{}).forEach(a=>(a.mktHistory||[]).sort((x,y)=>x.date.localeCompare(y.date)));
+    save();console.log('📸 補拍的快照記在 '+fk+'（實際補拍日 '+tk+'）');}catch(e){console.warn('v120 relabel',e);}
+  return r;};})();
+// 雲端合併之後也再套一次（別台還沒更新的裝置推上來的舊日期會被搬回去）
+(function(){const o=mergeSnapHistory;mergeSnapHistory=function(t,x){const r=o.apply(this,arguments);try{if(x&&x.snapMoved){t.snapMoved=Object.assign({},x.snapMoved,t.snapMoved||{});}v120ApplyMoves(t);}catch(e){}return r;};})();
+try{if(v120ApplyMoves(db)){save();console.log('📸 週末補拍的快照已移回週五');}}catch(e){console.warn('v120 move',e);}
+
+// ② 家族帳戶歷史紀錄的價格出現「61.800000000000004」→ 價格一律存到小數 4 位
+function v120FixPx(){let n=0;try{const f=getFamilyDB();Object.values(f.accounts||{}).forEach(a=>{(a.log||[]).forEach(l=>{if(l.price!=null&&+l.price&&String(l.price).length>8){const v=Math.round(+l.price*1e4)/1e4;if(v!==l.price){l.price=v;n++;}}});
+    (a.holdings||[]).forEach(h=>(h.transactions||[]).forEach(t=>{if(t.price!=null&&+t.price&&String(t.price).length>8){const v=Math.round(+t.price*1e4)/1e4;if(v!==t.price){t.price=v;n++;}}}));});}catch(e){}return n;}
+try{if(v120FixPx())save();}catch(e){}
+(function(){const o=renderFamilyPage;renderFamilyPage=function(){try{if(v120FixPx())save();}catch(e){}return o.apply(this,arguments);};})();
+
+// ══ v120 ②：LINE Bank 校正餘額 ══
+// 點 LINE Bank 的金額（任何地方呼叫 editCash 開 LINE Bank）→ 改跳「校正餘額」：輸入真實餘額 → 顯示短少／多出 → 選備註 → 寫進 LINE Bank 金流明細（db.lbAdjLogs）
+// 其他帳戶照舊；校正視窗下面留「完整編輯（交割款）」可以開原本的視窗
+const V120_NOTES=['繳信用卡','轉帳出去','提款','利息','其他'];
+(function(){const o=editCash;editCash=function(id){try{const lb=_v87Lb();if(lb&&id===lb.id){v120LbOpen();return;}}catch(e){}return o.apply(this,arguments);};})();
+function v120LbClose(){const m=document.getElementById('v120lb');if(m)m.remove();}
+function v120LbOpen(){const lb=_v87Lb();if(!lb)return;v120LbClose();const cur=Math.round(_b6Bal(lb));
+  const m=document.createElement('div');m.id='v120lb';m.onclick=e=>{if(e.target===m)v120LbClose();};
+  m.innerHTML=`<div class="v120lb-box" role="dialog" aria-label="校正 LINE Bank 餘額">
+    <div class="v120lb-h">⚖️ 校正 LINE Bank 餘額</div>
+    <div class="v120lb-r"><span>網頁上的餘額</span><b>$${cur.toLocaleString()}</b></div>
+    <label for="v120lb-n">真實餘額（看 LINE Bank App 上的數字）</label>
+    <input id="v120lb-n" type="number" inputmode="numeric" step="1" placeholder="${cur}">
+    <div id="v120lb-d" class="v120lb-d">輸入後會顯示差多少</div>
+    <label>備註（點一個，或自己打）</label>
+    <div class="v120lb-c">${V120_NOTES.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join('')}</div>
+    <input id="v120lb-t" type="text" maxlength="20" placeholder="例如：繳信用卡">
+    <div class="v120lb-f"><button type="button" class="v120lb-adv" onclick="v120LbClose();openCashModal('${lb.id}')">完整編輯（交割款）</button><span style="flex:1"></span><button type="button" onclick="v120LbClose()">取消</button><button type="button" class="v120lb-ok" id="v120lb-ok">確認校正</button></div></div>`;
+  document.body.appendChild(m);
+  const n=m.querySelector('#v120lb-n'),t=m.querySelector('#v120lb-t'),d=m.querySelector('#v120lb-d');
+  const upd=()=>{const v=n.value===''?null:Math.round(+n.value);if(v==null||isNaN(v)){d.className='v120lb-d';d.textContent='輸入後會顯示差多少';return;}const df=v-cur;
+    d.className='v120lb-d '+(df<0?'dn':df>0?'up':'');d.innerHTML=df<0?`短少 <b>$${Math.abs(df).toLocaleString()}</b>`:df>0?`多出 <b>$${df.toLocaleString()}</b>`:'一樣，不用校正';};
+  n.oninput=upd;
+  m.querySelectorAll('.v120lb-c button').forEach(b=>b.onclick=()=>{m.querySelectorAll('.v120lb-c button').forEach(x=>x.classList.toggle('on',x===b));t.value=b.dataset.t==='其他'?'':b.dataset.t;if(b.dataset.t==='其他')t.focus();});
+  t.oninput=()=>m.querySelectorAll('.v120lb-c button').forEach(x=>x.classList.toggle('on',x.dataset.t===t.value));
+  n.onkeydown=t.onkeydown=e=>{if(e.key==='Enter')v120LbSave();if(e.key==='Escape')v120LbClose();};
+  m.querySelector('#v120lb-ok').onclick=v120LbSave;setTimeout(()=>n.focus(),30);}
+function v120LbSave(){const lb=_v87Lb(),m=document.getElementById('v120lb');if(!lb||!m)return;const n=m.querySelector('#v120lb-n'),d=m.querySelector('#v120lb-d');
+  if(n.value===''||isNaN(+n.value)){d.className='v120lb-d dn';d.textContent='請先輸入真實餘額';n.focus();return;}
+  const before=Math.round(_b6Bal(lb)),after=Math.round(+n.value),diff=after-before;
+  if(!diff){v120LbClose();toast('餘額一樣，不用校正');return;}
+  const note=(m.querySelector('#v120lb-t').value||'').trim().slice(0,20);
+  lb.cash=Math.round((after-(lb.d1||0)-(lb.d2||0))*100)/100;
+  _v87Since();(db.lbAdjLogs=db.lbAdjLogs||[]).push({id:uid(),date:_twToday(),ts:Date.now(),amt:diff,before,after,note,kind:'fix'});
+  v120LbClose();save();try{render();}catch(e){}try{renderAssetsPage();}catch(e){}try{v87Render();}catch(e){}
+  toast(`已校正：${diff<0?'短少':'多出'} $${Math.abs(diff).toLocaleString()}${note?'・'+note:''}`);}
+
+// ══ v120 ③：家族帳戶完整模式 → 分頁（📈 市值趨勢｜💧 錢從哪裡來｜📋 歷史紀錄）══
+// 只搬原本的三張卡到分頁裡（id 不變，原本的畫圖、篩選、遮金額都照舊），一次只顯示一張
+let _v120Tab=(()=>{try{return localStorage.getItem('v120_famtab')||'trend';}catch(e){return'trend';}})();
+function v120FamTabs(){const wrap=document.getElementById('family-src-wrap');if(!wrap)return;
+  const src=document.getElementById('family-src-card'),lb=document.getElementById('family-log-body'),cs=document.getElementById('crslot-fam');
+  const hist=lb&&lb.closest('.trend-page-card'),trend=cs&&cs.closest('.trend-page-card');if(!hist||!trend)return;
+  let box=document.getElementById('v120ft');
+  if(!box){box=document.createElement('div');box.id='v120ft';box.innerHTML='<div class="v120-tabs" role="tablist"></div><div class="v120-pn" data-k="trend"></div><div class="v120-pn" data-k="src"></div><div class="v120-pn" data-k="log"></div>';wrap.parentNode.insertBefore(box,wrap);}
+  const pn=k=>box.querySelector(`.v120-pn[data-k="${k}"]`);
+  if(trend.parentNode!==pn('trend'))pn('trend').appendChild(trend);
+  if(src&&src.parentNode!==pn('src'))pn('src').appendChild(src);
+  if(hist.parentNode!==pn('log'))pn('log').appendChild(hist);
+  wrap.style.display='none';
+  const hasSrc=!!(src&&src.style.display!=='none'&&src.innerHTML.trim());
+  const T=[['trend','📈 市值趨勢'],['src','💧 錢從哪裡來'],['log','📋 歷史紀錄']].filter(t=>t[0]!=='src'||hasSrc);
+  const k=T.some(t=>t[0]===_v120Tab)?_v120Tab:'trend';
+  box.querySelector('.v120-tabs').innerHTML=T.map(t=>`<button type="button" role="tab" aria-selected="${t[0]===k}" class="${t[0]===k?'on':''}" onclick="v120FamTab('${t[0]}')">${t[1]}</button>`).join('');
+  box.querySelectorAll('.v120-pn').forEach(p=>p.style.display=p.dataset.k===k?'':'none');}
+function v120FamTab(k){_v120Tab=k;try{localStorage.setItem('v120_famtab',k);}catch(e){}v120FamTabs();if(k==='trend'){try{renderFamilyTrendChart(window._curFamilyAcc);}catch(e){}}}
+(function(){const o=renderFamilyPage;renderFamilyPage=function(){const r=o.apply(this,arguments);try{v120FamTabs();}catch(e){console.warn('v120 tabs',e);}return r;};})();
+(function(){const o=v87Entries;v87Entries=function(){const r=o.apply(this,arguments);try{(r.E||[]).forEach(e=>{if(e.adj&&e.adj.kind==='fix')e.label='校正'+(e.adj.note?'・'+e.adj.note:'');});}catch(x){}return r;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
