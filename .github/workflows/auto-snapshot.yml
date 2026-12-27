@@ -98,11 +98,16 @@ jobs:
           const TRADE=process.env.TRADE,JOBS=(process.env.JOBS||'').split(',').filter(Boolean);
           const log=(...a)=>console.log('['+new Date().toISOString().slice(11,19)+']',...a);
           async function gh(method,path,body){const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${path}${method==='GET'?'?t='+Date.now():''}`,{method,headers:{'Authorization':'token '+TOKEN,'Accept':'application/vnd.github.v3+json','User-Agent':'auto-snapshot','Content-Type':'application/json'},body});return{status:r.status,text:await r.text()};}
+          // 檔案超過 1MB 時，GitHub 的 contents API 不給內容（content 是空的）→ 改用 git/blobs 拿完整內容（2026/12/28 修：12/19 起檔案超過 1MB，雲端快照一直失敗）
+          async function ghFull(){const r=await gh('GET',FILE);if(r.status!==200)return r;const j=JSON.parse(r.text);
+            if(!(j.content||'').replace(/\n/g,'')&&j.sha){const b=await fetch(`${API}/repos/${OWNER}/${REPO}/git/blobs/${j.sha}`,{headers:{'Authorization':'token '+TOKEN,'Accept':'application/vnd.github.v3+json','User-Agent':'auto-snapshot'}});
+              if(!b.ok)throw new Error('讀不到完整資料（blob '+b.status+'）');const bj=await b.json();j.content=(bj.content||'').replace(/\n/g,'');j.encoding='base64';}
+            if(!j.content)throw new Error('雲端資料是空的');return{status:200,text:JSON.stringify(j)};}
           function openDb(text){let j=JSON.parse(text);let o=JSON.parse(Buffer.from((j.content||'').replace(/\n/g,''),'base64').toString('utf8'));
             if(o&&o.enc==='v1'){const key=Buffer.from(KEY,'hex');const raw=Buffer.from(o.ct,'base64');const d=crypto.createDecipheriv('aes-256-gcm',key,Buffer.from(o.iv,'base64'));d.setAuthTag(raw.subarray(raw.length-16));o=JSON.parse(Buffer.concat([d.update(raw.subarray(0,raw.length-16)),d.final()]).toString('utf8'));}return o;}
           (async()=>{
             if(!/^[0-9a-f]{64}$/i.test(KEY))throw new Error('沒有 DATA_KEY');
-            const remote0=openDb((await gh('GET',FILE)).text);
+            const remote0=openDb((await ghFull()).text);
             log('雲端資料：持股',(remote0.investments||[]).length,'筆、快照',(remote0.snapshots||[]).length,'筆');
             const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:1440,height:900},timezoneId:'Asia/Taipei'});
             await ctx.addInitScript(k=>{try{localStorage.setItem('master_auth_v1','1');localStorage.setItem('master_auth_ts',String(Date.now()));localStorage.setItem('encKey_v1',k);localStorage.setItem('encOn_v1','1');localStorage.setItem('syncKey_v1','github-actions');localStorage.setItem('b8pop_'+new Date(Date.now()+8*3600000).toISOString().slice(0,10),'1');}catch(e){}},KEY);
@@ -113,7 +118,7 @@ jobs:
                 if(u.startsWith(W)){const path=decodeURIComponent(u.slice(W.length+1).split('?')[0]);
                   if(path==='price'||path==='index')return route.continue();
                   if(path!==FILE)return route.fulfill({status:404,contentType:'application/json',body:'{}'});   // 只碰股票資料這一個檔
-                  if(m==='GET'){const r=await gh('GET',FILE);return route.fulfill({status:r.status,contentType:'application/json',body:r.text});}
+                  if(m==='GET'){const r=await ghFull();return route.fulfill({status:r.status,contentType:'application/json',body:r.text});}
                   if(m==='PUT'){if(!allowPut)return route.fulfill({status:503,contentType:'application/json',body:'{"message":"wait"}'});const r=await gh('PUT',FILE,q.postData());puts++;if(r.status>=300){putErr++;log('存檔回應',r.status);}return route.fulfill({status:r.status,contentType:'application/json',body:r.text});}
                   return route.fulfill({status:405,body:'{}'});}
                 if(process.env.LOCAL_ASSETS){const b=u.split('?')[0].split('/').pop();const f=process.env.LOCAL_ASSETS+'/'+b;if(b&&fs.existsSync(f))return route.fulfill({path:f});if(/\/(price|index)/.test(u))return route.fulfill({status:200,contentType:'application/json',body:'{"price":28100.5}'});}
@@ -144,7 +149,7 @@ jobs:
             allowPut=true;await page.evaluate(()=>{save();});
             for(let i=0;i<60;i++){await page.waitForTimeout(1000);const d=await page.evaluate(()=>typeof isDirty==='function'?isDirty():false).catch(()=>true);if(puts>0&&!d)break;}
             if(!puts||putErr)throw new Error(`存回雲端失敗（存了 ${puts} 次、失敗 ${putErr} 次）`);
-            const remote1=openDb((await gh('GET',FILE)).text);
+            const remote1=openDb((await ghFull()).text);
             log('✅ 已存回雲端：快照',(remote0.snapshots||[]).length,'→',(remote1.snapshots||[]).length,'筆');
             if(errs.length)log('網頁訊息：',errs.slice(0,3).join(' | '));
             await browser.close();
