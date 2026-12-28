@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1176</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1177</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2757,6 +2757,61 @@ function cp75Save(n){const w=cpWaves()[n-1];if(!w)return;cp75Set(w.c,document.ge
 (function(){const o=autoDoneEx;autoDoneEx=function(){try{const s=CUR&&sess(CUR);if(OPEN&&s&&s.prog&&!s.prog.free&&!s.end){const P=cpItemFor(s,OPEN),it=(s.items||[]).find(x=>x.ex===OPEN);
     if(P&&!P.cardio&&+P.sets&&it&&!it.done){const n=(it.sets||[]).filter(z=>+z.r).length;if(n<+P.sets){cleanEx();touch(s);save();OPEN=null;try{localStorage.removeItem('ft_open');}catch(e){}return;}}}}catch(e){console.warn('v1176',e);}
   return o.apply(this,arguments);};})();
+
+// ══ v1177（2026/12/28）超級組＋「器材有人用」一起用時的修正
+//   ① 超級組勾著、按「🔀 器材有人用・先練別的」→ 兩個動作一起排到後面；輪回來時兩個一起從第 1 組輪流
+//   ② 只有其中一個在等器材（先單做另一個）→ 勾選框改成「⏸ 超級組暫停」＋「✓ 器材空了・恢復輪流」
+//   ③ 超級組進行中也看得到「🔀 器材有人用・先練別的」
+//   ④ 修正：等器材的關卡排到最後之後，超級組的勾選框／卡片會找錯關卡（畫面順序跟課表順序不一樣）
+(function(){const o=cpHero;cpHero=function(){try{const map=document.querySelector('.cp-map');if(map&&!map.dataset.ci78){[...map.children].filter(x=>x.classList.contains('cp-n')).forEach((n,i)=>n.dataset.ci=i);map.dataset.ci78=1;}}catch(e){}return o.apply(this,arguments);};})();
+function _c78N(map,i){return map.querySelector(`:scope>.cp-n[data-ci="${i}"]`)||[...map.children].filter(x=>x.classList.contains('cp-n'))[i];}
+const _c78Open=(s,i,P)=>{const st=cpState(s,i,P);return st!=='done'&&st!=='skip';};
+// 狀態：'on' 正在輪流｜'pause' 一個在等器材、先單做另一個｜'wait' 兩個一起在等器材｜null 其他
+function cp78State(s){if(!s||!s.prog||s.prog.free||s.end||!cp68On(s))return null;const p=cp68Pair(s);if(!p)return null;const L=s.prog.later||[],ci=cpCurIdx(s);
+  const oA=_c78Open(s,p.i,p.PA),oB=_c78Open(s,p.j,p.PB);if(!oA||!oB)return(ci===p.i||ci===p.j)&&(oA||oB)?null:null;
+  if(ci!==p.i&&ci!==p.j)return L.includes(p.i)&&L.includes(p.j)?{st:'wait',p}:null;
+  const ot=ci===p.i?p.j:p.i;if(L.includes(ot)&&!L.includes(ci))return{st:'pause',p,ci,ot};return{st:'on',p,ci,ot};}
+cp68Active=function(s){try{const r=cp78State(s||sess(CUR));return r&&r.st==='on'?r.p:null;}catch(e){return null;}};
+function cp78Resume(){const s=sess(CUR),r=cp78State(s);if(!r||r.st!=='pause')return;const L=s.prog.later||[],k=L.indexOf(r.ot);if(k>=0)L.splice(k,1);
+  try{if(OPEN){cleanEx();OPEN=null;localStorage.removeItem('ft_open');}}catch(e){OPEN=null;}
+  touch(s);save();render();const p=r.p,nA=_cp68N(s,p.A),nB=_cp68N(s,p.B);cp68Open(nA<=nB?p.A:p.B,false);toast('⚡ 恢復超級組・輪流做（先補 '+esc((db.ex[nA<=nB?p.A:p.B]||{}).n||'')+'）');}
+// ① 選別的動作 → 兩個一起排到後面
+(function(){const o=cpSwapTo;cpSwapTo=function(j){let pre=null;try{const s=sess(CUR);pre=cp78State(s);}catch(e){}
+  const r=o.apply(this,arguments);
+  try{if(pre&&(pre.st==='on'||pre.st==='pause')&&j!==pre.p.i&&j!==pre.p.j){const s=sess(CUR),p=pre.p,L=s.prog.later=s.prog.later||[];
+    [p.i,p.j].forEach(k=>{const x=L.indexOf(k);if(x>=0)L.splice(x,1);});L.push(p.i,p.j);touch(s);save();render();
+    toast(`🔀 超級組兩個一起排到後面・器材空了一起從第 1 組開始`);}}catch(e){console.warn('v1177 swap',e);}return r;};})();
+// 畫面（取代 v1168 的 cp68Paint）
+cp68Paint=function(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||s.prog.free||s.end)return;const p=cp68Pair(s);if(!p)return;const map=document.querySelector('.cp-map');if(!map)return;
+  const nA=_c78N(map,p.i),nB=_c78N(map,p.j);if(!nA||!nB)return;const on=cp68On(s),R7=cp78State(s);
+  const sA=cpState(s,p.i,p.PA),sB=cpState(s,p.j,p.PB),first=(nA.compareDocumentPosition(nB)&Node.DOCUMENT_POSITION_FOLLOWING)?nA:nB;
+  const nm=id=>esc((db.ex[id]||{}).n||'');
+  if(!map.querySelector('.cp68-tg')&&!(sA==='done'&&sB==='done')){let h;
+    if(R7&&R7.st==='pause'){const me=R7.ci===p.i?p.A:p.B,ot=R7.ci===p.i?p.B:p.A;
+      h=`<div class="cp68-tg on pz"><span class="bx" onclick="cp68Set(0)">✓</span><div style="flex:1;min-width:0"><b>⏸ 超級組暫停：${nm(ot)} 器材有人用</b><small>先單做 ${nm(me)}（照一般休息）</small>
+        <button class="cp78-rs" onclick="event.stopPropagation();cp78Resume()">✓ 器材空了・恢復輪流</button></div></div>`;}
+    else if(R7&&R7.st==='wait')h=`<div class="cp68-tg on pz" onclick="cp68Set(0)"><span class="bx">✓</span><div><b>⏳ 超級組等器材中：${nm(p.A)}＋${nm(p.B)}</b><small>排到後面了・器材空了兩個一起從第 1 組輪流</small></div></div>`;
+    else h=`<div class="cp68-tg${on?' on':''}" onclick="cp68Set(${on?0:1})"><span class="bx">${on?'✓':''}</span><div><b>⚡ 超級組：${nm(p.A)}＋${nm(p.B)} 輪流做</b><small>${on?'兩個動作中間不休息・一輪做完休息 90 秒':'勾起來可以省時間（下次會記得）'}</small></div></div>`;
+    first.insertAdjacentHTML('beforebegin',h);}
+  if(R7&&R7.st==='wait'&&first===nB&&nA.previousElementSibling!==nB)nB.after(nA);
+  const act=cp68Active(s);if(!act)return;const ci=R7.ci,nC=ci===p.i?nA:nB,nO=ci===p.i?nB:nA;nO.style.display='none';const cd=nC.querySelector('.cp-cd');if(!cd)return;
+  if(!OPEN||(OPEN!==p.A&&OPEN!==p.B)){setTimeout(()=>{if(V==='sess'&&!OPEN)cp68Open(_cp68N(s,p.A)>_cp68N(s,p.B)&&_cp68N(s,p.B)<+p.PB.sets?p.B:p.A,false);},0);return;}
+  const tA=+p.PA.sets,tB=+p.PB.sets,NA=_cp68N(s,p.A),NB=_cp68N(s,p.B),R=Math.max(tA,tB),rd=Math.min(R,Math.min(NA,NB)+1),allOk=NA>=tA&&NB>=tB;
+  const blk=(id,P,n,t)=>{const e=db.ex[id]||{},cur=OPEN===id,x=_cp68It(s,id),ok=x?(x.sets||[]).filter(z=>+z.r):[];
+    if(cur)return`<div class="cp68-ex cur"><div class="cp68-h"><b>${esc(e.n||P.n)}</b><span class="cp68-d">${_cp68Dots(n,t)}</span><span class="cp68-now">← 現在做這個</span></div><div class="cp-tg">${n<t?`第 ${n+1} 組：${_cpR(P)} 下${cpTgtW(P,n)?' @ '+cpTgtW(P,n):''}`:`${t} 組都做完了 👍`}</div>${exRow(s,{id,...e})}</div>`;
+    return`<div class="cp68-ex" onclick="cp68Turn('${id}')"><div class="cp68-h"><b>${esc(e.n||P.n)}</b><span class="cp68-d">${_cp68Dots(n,t)}</span>${n<t?'<span class="cp68-sw">點這裡換過來</span>':''}</div><div class="mu">${ok.length?ok.map(z=>(+z.w||'自重')+(z.u==='lb'?'P':'')+'×'+z.r).join('・'):`${t}×${_cpR(P)}${cpTgtW(P,0)?' @ '+cpTgtW(P,0):''}`}</div></div>`;};
+  const L=s.prog.later||[],back=L.includes(ci)&&!NA&&!NB?`<div class="cp-back">⏳ 剛剛器材有人用・空了就開始<span onclick="event.stopPropagation();cpSwap()">還沒空，再換</span></div>`:'';
+  cd.classList.add('cp68');cd.innerHTML=`${back}<div class="cp68-top">⚡ 超級組・第 ${rd} 輪／共 ${R} 輪</div>${blk(p.A,p.PA,NA,tA)}${blk(p.B,p.PB,NB,tB)}
+    <div class="cp68-rest">${nm(p.A)} → ${nm(p.B)} 中間不休息・一輪做完休息 ${CP68_REST} 秒</div>
+    <button class="btn ${allOk?'pri':'gh'}" style="width:100%;margin-top:8px" onclick="cp68Done()">✓ 超級組${allOk?'做完了':'結束（兩個都算完成）'}</button>
+    <div class="cp78-sw" onclick="cpSwap()">🔀 器材有人用・先練別的</div>`;
+  try{v18RestPaint();}catch(e){}}catch(e){console.warn('cp68',e);}};
+// 超級組進行中按「器材有人用」：標題寫兩個動作
+(function(){const o=cpSwap;cpSwap=function(){const r=o.apply(this,arguments);try{const R7=cp78State(sess(CUR));if(R7&&R7.st==='on'){const h=document.querySelector('#cps .pks-in>b');
+  if(h)h.textContent='超級組的器材有人用？先練哪一個';const m=document.querySelector('#cps .pks-in>.mu');if(m)m.textContent='選別的動作 → 超級組兩個一起排到後面；選超級組的另一個 → 先單做它';}}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.cp68-tg.pz{border-style:dashed;background:#fff}
+.cp78-rs{display:block;margin-top:8px;padding:8px 12px;border:none;border-radius:10px;background:#0d9488;color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+.cp78-sw{margin-top:10px;text-align:center;font-size:13px;color:#475569;font-weight:700;cursor:pointer}`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
