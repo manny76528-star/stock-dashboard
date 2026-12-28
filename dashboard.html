@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v122';
+const DASH_VER='v123';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -26699,6 +26699,27 @@ function v120FamTab(k){_v120Tab=k;try{localStorage.setItem('v120_famtab',k);}cat
       if(j.sha)_ghSha=j.sha;const n=mergeAppendOnly(db,remote);if(n){try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){}try{render();}catch(e){}}
       console.log('🛡 上傳前先合併雲端（別台改過）：異動 '+n+' 筆');}}}}catch(e){console.warn('v122 合併雲端失敗',e);}
     return ok;};})();
+
+
+// ══ v123（2026/12/28）研究報告「匯入用摘要」格式寬鬆一點（勝一 1773 報告河流圖變成兩條斜直線）
+// 原因：報告摘要沒照範本，系統讀不到 →
+//   ・河流圖月收盤／近四季EPS 寫成「一個月一行、2021/01｜60.0元」→ 系統只認「2021/01=60｜2021/02=55」→ 報告期間沒有月收盤、倍數線變直線
+//   ・河流圖倍數線 寫成 6 行「14倍=120.7元」→ 系統只讀到最後一行 → 改用本益比分位的倍數畫
+//   ・預估EPS 寫了 2026、2027 兩行 → 系統拿到後面那行（2027 的 8.3~11.5）
+//   ・「看好／擔心：」合在一起 → 系統認不得，看好、擔心都是空的
+// 改法：讀摘要前先整理成範本格式（同一欄位多行合成一行、｜改 =、去掉 倍／元、預估EPS 取第一行、看好／擔心 依 ✔ 分開）；照範本寫的報告完全不受影響
+function v123Norm(txt){let t=String(txt==null?'':txt);if(!/河流圖|預估\s*EPS|看好/.test(t))return t;t=t.replace(/\|/g,'｜');
+  const KEYS=['河流圖月收盤','河流圖近四季EPS','河流圖倍數線'],acc={},out=[];let fwd=0;
+  t.split('\n').forEach(ln=>{const s=ln.trim(),m=s.match(/^([^：:]{1,14})[：:](.*)$/);if(!m){out.push(ln);return;}
+    const kk=m[1].replace(/\s/g,'');let v=m[2].trim();const K=KEYS.find(x=>x===kk);
+    if(K){v=v.replace(/(\d{4}\s*[\/\-]\s*\d{1,2})\s*｜\s*(-?\d)/g,'$1=$2').replace(/(\d+(?:\.\d+)?)\s*倍\s*([=＝])/g,'$1$2').replace(/(\d)\s*元/g,'$1');
+      if(!acc[K]){acc[K]=[];out.push({K});}v.split('｜').map(x=>x.trim()).filter(x=>x&&x!=='…'&&x!=='...').forEach(x=>{if(!acc[K].includes(x))acc[K].push(x);});return;}
+    if(kk==='預估EPS'){if(fwd++)return;}
+    if(/^看好[／\/]擔心$/.test(kk)){const mk=v.split('｜').pop()||'';out.push((/✔/.test(mk)?'看好：':'擔心：')+v);return;}
+    out.push(ln);});
+  return out.map(x=>typeof x==='string'?x:`${x.K}：${acc[x.K].join('｜')}`).join('\n');}
+(function(){const o=rsParse;rsParse=function(text){try{text=v123Norm(text);}catch(e){}return o.call(this,text);};})();
+(function(){const o=rsRep;rsRep=function(r){const R=o.apply(this,arguments);try{if(R&&typeof R.sum==='string'){const n=v123Norm(R.sum);if(n!==R.sum)R.sum=n;}}catch(e){}return R;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
