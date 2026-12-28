@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v121';
+const DASH_VER='v122';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -26686,6 +26686,19 @@ function v120FamTabs(){const wrap=document.getElementById('family-src-wrap');if(
 function v120FamTab(k){_v120Tab=k;try{localStorage.setItem('v120_famtab',k);}catch(e){}v120FamTabs();if(k==='trend'){try{renderFamilyTrendChart(window._curFamilyAcc);}catch(e){}}}
 (function(){const o=renderFamilyPage;renderFamilyPage=function(){const r=o.apply(this,arguments);try{v120FamTabs();}catch(e){console.warn('v120 tabs',e);}return r;};})();
 (function(){const o=v87Entries;v87Entries=function(){const r=o.apply(this,arguments);try{(r.E||[]).forEach(e=>{if(e.adj&&e.adj.kind==='fix')e.label='校正'+(e.adj.note?'・'+e.adj.note:'');});}catch(x){}return r;};})();
+
+
+// ══ v122（2026/12/28）刪掉的觀察股又跑回來（第二個原因）
+// 原因：上傳前的「同步保護」會先讀雲端，但只拿了雲端的版本號，沒有把雲端的新變化併進來
+//      → 手上是舊資料的裝置（例如手機瀏覽器開過的電腦版）一存檔，就直接用舊資料蓋掉雲端：別台刪掉的觀察股、刪除記錄都被蓋回來
+// 改法：同步保護讀雲端時，如果雲端在這台上次同步之後被別台改過，先把雲端合併進來（快照、基金紀錄、觀察股刪除記錄、個股研究…）再上傳
+//      跟原本「SHA 衝突重試」的做法一樣，只是提早做；雲端沒被別台改過就完全照舊
+(function(){const o=window._cloudGuardCheck;if(typeof o!=='function')return;
+  window._cloudGuardCheck=async function(){const before=(typeof _ghSha!=='undefined')?_ghSha:null;const ok=await o.apply(this,arguments);
+    try{if(ok&&_ghSha&&_ghSha!==before){const r=await fetch(GH_API+'?t='+Date.now());if(r.ok){const j=await r.json();if(j&&j.content){const remote=_decodeGh(j.content);
+      if(j.sha)_ghSha=j.sha;const n=mergeAppendOnly(db,remote);if(n){try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){}try{render();}catch(e){}}
+      console.log('🛡 上傳前先合併雲端（別台改過）：異動 '+n+' 筆');}}}}catch(e){console.warn('v122 合併雲端失敗',e);}
+    return ok;};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
 //   原因：今天頁在主程式一載入就先畫一次（那時新的三級提醒還沒接上），1.5 秒後才重畫
