@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1180</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1181</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2844,11 +2844,15 @@ function lt81Prev(s,exId){try{if(!s||!s.prog||s.prog.free)return null;const D=cp
 function lt81Paint(){try{if(V!=='sess'||!OPEN)return;const s=sess(CUR);if(!s||!s.prog||s.prog.free)return;const ed=document.querySelector('.ed');if(!ed||ed.dataset.lt81)return;
   const e=db.ex[OPEN];if(!e)return;const P=lt81Prev(s,OPEN);if(!P)return;ed.dataset.lt81=1;
   const sh=ed.querySelector('.sh');if(sh)sh.insertAdjacentHTML('beforebegin',`<div class="lt81t">上次＝${md(P.date)} ${esc(P.dn)}</div>`);
-  [...ed.querySelectorAll(':scope>.st')].forEach((r,i)=>{if(i>0)r.classList.add('lt81b');const x=P.sets[i];if(x){r.insertAdjacentHTML('afterend',`<div class="lt81">└ 上次 ${esc(exSetTxt(e,x))}</div>`);const ri=r.querySelector('.r-in');if(ri)ri.placeholder=String(+x.r);}});}catch(e){console.warn('v1180',e);}}
+  [...ed.querySelectorAll(':scope>.st')].forEach((r,i)=>{if(i>0)r.classList.add('lt81b');const x=P.sets[i];if(x){r.insertAdjacentHTML('afterend',`<div class="lt81"><span>上次 ${esc(exSetTxt(e,x))}</span></div>`);const ri=r.querySelector('.r-in');if(ri)ri.placeholder=String(+x.r);}});}catch(e){console.warn('v1180',e);}}
 (function(){const o=render;render=function(){const r=o.apply(this,arguments);lt81Paint();return r;};})();
-(function(){const st=document.createElement('style');st.textContent=`.lt81t{font-size:11px;color:#94a3b8;margin:2px 0 2px}
+(function(){const st=document.createElement('style');st.textContent=`.lt81t{font-size:11px;color:#1e40af;margin:2px 0 2px}
 .ed .st.lt81b{border-top:1px dashed #e2e8f0;padding-top:7px;margin-top:4px}
-.lt81{font-size:11px;color:#94a3b8;margin:-4px 0 4px 32px;line-height:1.3}`;document.head.appendChild(st);})();
+.lt81{font-size:11.5px;margin:-3px 0 5px 32px;line-height:1.3}.lt81 span{background:#eff6ff;color:#1e40af;border-radius:6px;padding:1px 7px;display:inline-block}`;document.head.appendChild(st);})();
+
+// v1181：重量防呆（比上次最重差超過 30% 提醒）在教練課表也改跟「同一個課表日的上一次」比
+//   避免禮拜二主要課表的深蹲，被拿去跟禮拜五恢復課表較輕的深蹲比而誤報；找不到同課表日就照舊用最近一次
+(function(){const o=wg66Ref;wg66Ref=function(s,it){try{const P=lt81Prev(s,it.ex);if(P){let b=null;P.sets.forEach(x=>{if(+x.r&&+x.w){const k=wKg(x);if(!b||k>b.kg)b={kg:k,x};}});if(b)return b;}}catch(e){}return o.apply(this,arguments);};})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
