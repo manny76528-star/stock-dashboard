@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1178</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1179</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2828,6 +2828,11 @@ cp68Paint=function(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||
   const out=[head,'（照實際做的順序；器材被佔有調換，括號是課表上的順序）'];
   S.forEach((b,n)=>{const f=b.L[0].replace(/^\d+\. /,`${n+1}. `),moved=b.i!==n;out.push(moved?f.replace(/^(\d+\. [^（]*)/,`$1（課表第 ${b.i+1} 個）`):f);out.push(...b.L.slice(1));});
   return out.concat(tail).join('\n');}catch(e){console.warn('v1178 rep',e);return t;}};})();
+
+// ══ v1179（2026/12/30）破紀錄：估 1RM 拿掉「超過 15 下當 15 下」的上限
+//    原本 15×17 跟 15×15 換算一樣（平手不算破紀錄）；改成照實際次數換算：重量 ×（1＋次數÷30）
+//    動作頁的破紀錄、估 1RM、走勢線、週報／結業證書的破紀錄次數都一起照這個算 ══
+e1rm=function(w,r){r=+r||0;w=+w||0;if(!w||!r)return 0;return r===1?w:w*(1+r/30);};
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
