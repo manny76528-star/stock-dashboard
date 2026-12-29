@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1179</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1180</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2833,6 +2833,22 @@ cp68Paint=function(){try{if(V!=='sess')return;const s=sess(CUR);if(!s||!s.prog||
 //    原本 15×17 跟 15×15 換算一樣（平手不算破紀錄）；改成照實際次數換算：重量 ×（1＋次數÷30）
 //    動作頁的破紀錄、估 1RM、走勢線、週報／結業證書的破紀錄次數都一起照這個算 ══
 e1rm=function(w,r){r=+r||0;w=+w||0;if(!w||!r)return 0;return r===1?w:w*(1+r/30);};
+
+// ══ v1180（2026/12/30）教練課表：每一組下面小字顯示「上次這組做多少」
+//   上次＝同一個課表日的上一次（例如今天下肢A → 上一次下肢A；禮拜五恢復日的深蹲不會拿來比）
+//   上一次同課表日剛好沒做這個動作 → 往前找同課表日有做的那次
+//   樣式：組與組之間一條虛線，小字「└ 上次 83×11」貼在那組下面；上面一行寫是哪一天 ══
+function lt81Prev(s,exId){try{if(!s||!s.prog||s.prog.free)return null;const D=cpDay(s),dn=D&&D.name;if(!dn)return null;const k=s.date+(s.start||'');
+  const L=(db.sessions||[]).filter(x=>x.id!==s.id&&x.prog&&!x.prog.free&&(x.date+(x.start||''))<k&&((cpDay(x)||{}).name===dn)).sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
+  for(const x of L){const it=(x.items||[]).find(i=>i.ex===exId),ok=it?(it.sets||[]).filter(z=>+z.r):[];if(ok.length)return{date:x.date,sets:ok,dn};}}catch(e){}return null;}
+function lt81Paint(){try{if(V!=='sess'||!OPEN)return;const s=sess(CUR);if(!s||!s.prog||s.prog.free)return;const ed=document.querySelector('.ed');if(!ed||ed.dataset.lt81)return;
+  const e=db.ex[OPEN];if(!e)return;const P=lt81Prev(s,OPEN);if(!P)return;ed.dataset.lt81=1;
+  const sh=ed.querySelector('.sh');if(sh)sh.insertAdjacentHTML('beforebegin',`<div class="lt81t">上次＝${md(P.date)} ${esc(P.dn)}</div>`);
+  [...ed.querySelectorAll(':scope>.st')].forEach((r,i)=>{if(i>0)r.classList.add('lt81b');const x=P.sets[i];if(x){r.insertAdjacentHTML('afterend',`<div class="lt81">└ 上次 ${esc(exSetTxt(e,x))}</div>`);const ri=r.querySelector('.r-in');if(ri)ri.placeholder=String(+x.r);}});}catch(e){console.warn('v1180',e);}}
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);lt81Paint();return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.lt81t{font-size:11px;color:#94a3b8;margin:2px 0 2px}
+.ed .st.lt81b{border-top:1px dashed #e2e8f0;padding-top:7px;margin-top:4px}
+.lt81{font-size:11px;color:#94a3b8;margin:-4px 0 4px 32px;line-height:1.3}`;document.head.appendChild(st);})();
 
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
