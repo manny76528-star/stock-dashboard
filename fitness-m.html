@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1181</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1182</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2854,6 +2854,50 @@ function lt81Paint(){try{if(V!=='sess'||!OPEN)return;const s=sess(CUR);if(!s||!s
 //   避免禮拜二主要課表的深蹲，被拿去跟禮拜五恢復課表較輕的深蹲比而誤報；找不到同課表日就照舊用最近一次
 (function(){const o=wg66Ref;wg66Ref=function(s,it){try{const P=lt81Prev(s,it.ex);if(P){let b=null;P.sets.forEach(x=>{if(+x.r&&+x.w){const k=wKg(x);if(!b||k>b.kg)b={kg:k,x};}});if(b)return b;}}catch(e){}return o.apply(this,arguments);};})();
 
+// ══ v1182（2026/12/30）集點卡跟著課表版本變（K1）：教練課表從一週 4 練改成 5 練（多了週三後三角補強日）
+//   每一週要練哪幾天＝那一週結束前最新的課表版本（例如 12/30 更新的 v2 → 第 3 週起算 5 練）
+//   集點卡欄位＝這個挑戰期間出現過的所有課表日（照星期排）；那一週課表還沒有的日子顯示「—」，不算缺、不扣分
+//   總章數、🏅、這週還差幾練、結業證書、暫停／鎖定提示，都改照每週實際要練的天數算 ══
+function cp82Vers(){return cpD().vers.slice().sort((a,b)=>a.v-b.v);}
+function cp82VerAt(c,w){const end=addDays(c.start,w*7-1),vs=cp82Vers();let v=null;vs.forEach(x=>{if((x.d||'')<=end)v=x;});
+  if(!v)v=vs[0]||null;try{const wv=cpWVer(c);if(wv&&v&&v.v>wv.v)v=wv;}catch(e){}return v;}
+function cp82Req(c,w){const v=cp82VerAt(c,w);return v?v.days:[];}
+function cp82Cols(c){const M=new Map();for(let w=1;w<=c.weeks;w++)cp82Req(c,w).forEach(d=>{if(!M.has(d.name))M.set(d.name,d);});
+  const k=d=>{const x=d.wd==null?9:d.wd;return x===0?7:x;};return[...M.values()].sort((a,b)=>k(a)-k(b));}
+function cp82Need(c,w){const R=cp82Req(c,w).length,v0=cp82VerAt(c,1),L0=v0?v0.days.length:R;if(c.need==null||c.need>=L0)return R;return Math.max(1,R-(L0-c.need));}
+function cp82Got(c,S,upto){S=S||cpStamps(c);let g=0;for(let w=1;w<=(upto||c.weeks);w++){const R=cp82Req(c,w);g+=R.filter(d=>S[w]&&S[w].has(d.name)).length;}return g;}
+function cp82Tot(c,upto){let t=0;for(let w=1;w<=(upto||c.weeks);w++)t+=cp82Req(c,w).length;return t;}
+function cp82Left(c,S,W){const R=cp82Req(c,W);return R.filter(d=>!(S[W]&&S[W].has(d.name)));}
+(function(){const prev=cpPassport;cpPassport=function(){let h=prev.apply(this,arguments);try{const c=cpCh(),V=cpCur();if(!h||!c||!V)return h;
+  // 先跑原本的（含改名 ✏️、結業證書按鈕等外掛），再把格子、章數、這週還差換成照每週課表算的
+  const T=today(),W=Math.min(c.weeks,Math.max(1,cpWeekOf(c,T))),grad=T>cpEnd(c),S=cpStamps(c),COLS=cp82Cols(c),tot=cp82Tot(c),got=cp82Got(c,S);
+  const cell=(w,d,R)=>{const ok=S[w]&&S[w].has(d.name);if(ok)return`<span class="cp-st ok">✓</span>`;if(!R.some(x=>x.name===d.name))return`<span class="cp-st na">—</span>`;
+    if(w<W||(grad&&w<=c.weeks))return`<span class="cp-st miss">✗</span>`;if(w===W)return`<span class="cp-st now">·</span>`;return`<span class="cp-st">·</span>`;};
+  const rows=[];for(let w=1;w<=c.weeks;w++){const R=cp82Req(c,w),L=R.length,n=R.filter(d=>S[w]&&S[w].has(d.name)).length,need=cp82Need(c,w);
+    const tag=n>=L?'🏅':n>=need&&w<=W?`${n}/${L} ✓`:w===W&&!grad?'進行中':w<W||grad?`<span style="color:#ef4444">${n}/${L}</span>`:'';
+    rows.push(`<div class="cp-wk${w===W&&!grad?' on':''}"><b>第${w}週</b>${COLS.map(d=>cell(w,d,R)).join('')}<span class="tg">${tag}</span></div>`);}
+  const hasNa=COLS.some(d=>{for(let w=1;w<=c.weeks;w++)if(!cp82Req(c,w).some(x=>x.name===d.name))return true;return false;});
+  const grid=`<div class="cp-wk hd"><b></b>${COLS.map(d=>`<span>${esc(cp82Short(d.name))}</span>`).join('')}<span class="tg"></span></div>${rows.join('')}${hasNa?'<div class="cp82-na">「—」＝那週課表還沒有這天，不算缺</div>':''}`;
+  const left=cp82Left(c,S,W),dl=dayDiff(addDays(c.start,W*7-1),T)+1,RW=cp82Req(c,W).length;
+  const tip=grad?'':left.length?`<div class="cp-tip">🔥 這週還差 <b>${left.length} 練</b>（${left.map(d=>esc(d.name)).join('、')}），還有 ${dl} 天</div>`:`<div class="cp-tip ok">🏅 這週 ${RW} 練全部完成！</div>`;
+  h=h.replace(/已蓋 \d+ \/ \d+ 章/,`已蓋 ${got} / ${tot} 章`);
+  h=h.replace(/<div class="cp-wk hd">[\s\S]*?(?=<div class="cp-tip|<div class="cp-lk)/,grid);
+  h=h.replace(/<div class="cp-tip[^"]*">[\s\S]*?<\/div>/,tip);
+  return h;}catch(e){console.warn('v1182 pass',e);return h;}};})();
+function cp82Short(n){let s=cpShort(n);if(s.length<=3)return s;const m=s.match(/(補強|恢復|有氧|伸展|核心)日?$/);if(m)return m[1];s=s.replace(/日$/,'');return s.length>3?s.slice(0,3):s;}
+function cp82Line(c){const S=cpStamps(c),W=Math.max(1,Math.min(c.weeks,cpWeekOf(c,today()))),left=cp82Left(c,S,W);return{W,got:cp82Got(c,S),tot:cp82Tot(c),left};}
+// 結業證書／各波統計：章數照每週實際要練的天數
+(function(){const o=certData;certData=function(){const r=o.apply(this,arguments);try{if(r&&r.c){r.tot=cp82Tot(r.c,r.W);r.got=cp82Got(r.c,null,r.W);}}catch(e){}return r;};})();
+(function(){const o=cpWStat;cpWStat=function(c){const r=o.apply(this,arguments);try{if(r&&r.V){r.tot=cp82Tot(c);r.got=cp82Got(c);}}catch(e){}return r;};})();
+// 暫停卡、鎖定視窗的那一行
+(function(){const o=render;render=function(){const r=o.apply(this,arguments);try{const p=document.querySelector('.cp-pause .mu'),c=cpCh();if(p&&c){const L=cp82Line(c);p.textContent=`第 ${L.W} 週・已蓋 ${L.got}/${L.tot} 章${L.left.length?`・這週還差 ${L.left.length} 練`:''}`;}}catch(e){}return r;};})();
+(function(){const o=cpLock;cpLock=function(){const r=o.apply(this,arguments);try{const c=cpActive(),el=document.querySelector('#cps .pks-in>.mu');if(c&&el){const L=cp82Line(c);
+  el.innerHTML=`第 ${L.W} 週・已蓋 ${L.got} / ${L.tot} 章${L.left.length?`・這週還差 <b style="color:#0f172a">${L.left.length} 練</b>（${L.left.map(d=>esc(d.name)).join('、')}）`:'・這週已經練滿 🏅'}`;}}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.cp-st.na{background:transparent!important;border:none!important;color:#cbd5e1!important;font-weight:400}
+.cp82-na{font-size:11.5px;color:#94a3b8;margin:4px 2px 0}`;document.head.appendChild(st);})();
+// v1182：貼課表時「47kg 保留3下餘力」這種重量後面直接空格接備註（沒有逗號），原本整段被當成備註、目標重量變空白 → 把開頭的重量拆出來
+(function(){const o=cpParse;cpParse=function(text){const r=o.apply(this,arguments);try{(r.days||[]).forEach(d=>d.items.forEach(it=>{if(it.cardio||it.bw||(it.w&&it.w.length))return;
+  const m=String(it.note||'').match(/^(\d+(?:\.\d+)?)\s*(kg|公斤|磅|lbs?|LB)\s*[，,、；;]?\s*(.*)$/i);if(!m)return;it.w=[+m[1]];it.u=/磅|lb/i.test(m[2])?'lb':'kg';it.note=m[3]||'';}));}catch(e){}return r;};})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
