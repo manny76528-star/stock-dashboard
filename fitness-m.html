@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1182</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1183</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2898,6 +2898,12 @@ function cp82Line(c){const S=cpStamps(c),W=Math.max(1,Math.min(c.weeks,cpWeekOf(
 // v1182：貼課表時「47kg 保留3下餘力」這種重量後面直接空格接備註（沒有逗號），原本整段被當成備註、目標重量變空白 → 把開頭的重量拆出來
 (function(){const o=cpParse;cpParse=function(text){const r=o.apply(this,arguments);try{(r.days||[]).forEach(d=>d.items.forEach(it=>{if(it.cardio||it.bw||(it.w&&it.w.length))return;
   const m=String(it.note||'').match(/^(\d+(?:\.\d+)?)\s*(kg|公斤|磅|lbs?|LB)\s*[，,、；;]?\s*(.*)$/i);if(!m)return;it.w=[+m[1]];it.u=/磅|lb/i.test(m[2])?'lb':'kg';it.note=m[3]||'';}));}catch(e){}return r;};})();
+// ══ v1183（2026/12/30）「上次」小膠囊：同一個課表日找不到時，改找這個動作最近一次
+//   例：後三角補強日是 v2 新加的，第一次練時沒有「上一次補強日」→ 改顯示這個動作最近一次（例如舊課表 12/24 上肢B 做的反向飛鳥）
+//   上面那行會寫是哪一天、哪個課表日（自己的菜單就寫「自己的菜單」）；同課表日有紀錄時完全照舊 ══
+(function(){const o=lt81Prev;lt81Prev=function(s,exId){const r=o.apply(this,arguments);if(r)return r;try{if(!s||!s.prog||s.prog.free)return null;const k=s.date+(s.start||'');
+  const L=(db.sessions||[]).filter(x=>x.id!==s.id&&(x.date+(x.start||''))<k).sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
+  for(const x of L){const it=(x.items||[]).find(i=>i.ex===exId),ok=it?(it.sets||[]).filter(z=>+z.r):[];if(ok.length){let dn='自己的菜單';try{if(x.prog&&!x.prog.free)dn=(cpDay(x)||{}).name||x.prog.day||dn;}catch(e){}return{date:x.date,sets:ok,dn,other:1};}}}catch(e){}return null;};})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
