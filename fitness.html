@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1137</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1138</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1589,6 +1589,69 @@ function r4DEx(id){const e=db.ex[id];if(!e)return;const nw=r4DOf(id)===170?150:1
   if(e&&m&&e.g!=='abs'&&e.g!=='cardio'&&!e.bw){const v=r4DOf(id);m.insertAdjacentHTML('beforeend',`<div class="v34-mi r4d" onclick="document.getElementById('v34-mn').remove();r4DEx('${id}')">⏱ 最長休息 <b>${v===170?'2:50':'2分半'}</b> → ${v===170?'2分半':'2:50'}</div>`);}}catch(x){console.warn('r4d',x);}return r;};})();
 (function(){const st=document.createElement('style');st.textContent=`.v34-mi.r4d{border-top:1px solid #e2e8f0;color:#0f766e;white-space:nowrap}.v34-mi.r4d b{color:#0d9488}`;document.head.appendChild(st);})();
 try{render();}catch(e){}
+
+
+// ══ v1138（2026/12/31）電腦版 InBody：跟手機版 v1186 一樣
+//   ①每筆標量測機器（InBody／TANITA）②每筆放一張報告照片（壓縮→用資料密碼加密→上傳，跟身形照同一套）
+//   ③增減只跟同一台機器的上一次比；上面四張趨勢圖、總覽的體重體脂圖、週／月／年報，只用一台機器（篩選選的那台；選「全部」就用最近一次量的那台）
+//   ④以前的紀錄顯示「未標」，按「編輯」選機器、放照片後儲存；體重（自重動作訓練量）照舊用全部紀錄 ══
+const IB86_DEV=['InBody','TANITA'];
+let _ib86F=localStorage.getItem('ib86_fd')||'',_ib86AddDev=null,_ib86AddPh=null,_ib86EdDev=null,_ib86EdPh=undefined,_ib86EdId=null;
+const ib86D=x=>(x&&x.dev)||'';
+const _t86=m=>{try{if(typeof toast==='function')toast(m);else console.log(m);}catch(e){}};
+function ib86Main(){const L=(db.inbody||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));return L.length?ib86D(L[L.length-1]):'';}
+function ib86ChartDev(){return _ib86F&&_ib86F!=='-'?_ib86F:_ib86F==='-'?'':ib86Main();}
+function ib86Prev(x,dev){return (db.inbody||[]).filter(z=>z.id!==(x&&x.id)&&ib86D(z)===dev&&z.date<((x&&x.date)||'9999')).sort((a,b)=>a.date.localeCompare(b.date)).pop()||null;}
+function ib86With(fn,self,args,dev){const all=db.inbody,m=dev==null?ib86Main():dev;if(!all||!all.length)return fn.apply(self,args);db.inbody=all.filter(x=>ib86D(x)===m);try{return fn.apply(self,args);}finally{db.inbody=all;}}
+['agg','rpStats','drawT3','drawIbTr'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){return ib86With(o,this,arguments);};}catch(e){}});
+async function ib86Upload(file){const ek=window.encGetKey&&window.encGetKey();if(!ek)throw new Error('這台還沒輸入資料密碼，照片不能上傳');
+  const {bytes,w,h}=await phShrink(file),id=uid(),path=PH_DIR+id+'.json',env=await encSeal(bytes,ek);
+  const body={message:'fitness inbody photo',content:_b64(new TextEncoder().encode(env))};let ok=false,last='';
+  for(let k=0;k<4&&!ok;k++){if(k)await new Promise(r=>setTimeout(r,1000*k));try{const r=await fetch(CF_WORKER+'/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});ok=r.ok;last=r.status;}catch(e){last='連線失敗';}}
+  if(!ok)throw new Error('上傳失敗（'+last+'），等一下再試');_phCache[id]=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));return{id,path,w,h};}
+function ib86Zoom(ph,date,dev){if(!ph)return;const tmp={...ph,month:(date||today()).slice(0,7),date:date||today()};db.photos=db.photos||[];db.photos.push(tmp);
+  try{phZoom(ph.id);}finally{db.photos=db.photos.filter(x=>x!==tmp);}const t=document.querySelector('#phz .zt');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.textContent=`🧾 ${md(date||today())} ${dev||'InBody'} 報告 `;}
+function ib86ZoomId(id){const x=(db.inbody||[]).find(z=>z.id===id);if(x&&x.ph)ib86Zoom(x.ph,x.date,x.dev);}
+function ib86Thumb(el,ph){phUrl(ph).then(u=>{if(u&&el)el.style.backgroundImage=`url("${u}")`;}).catch(()=>{});}
+async function ib86Pick(inp,which){const f=inp.files&&inp.files[0];if(!f)return;const box=document.getElementById('ib86-'+which);if(box)box.innerHTML='<span class=mu>⏳ 壓縮、加密、上傳中…</span>';
+  try{const ph=await ib86Upload(f);if(which==='add')_ib86AddPh=ph;else _ib86EdPh=ph;_t86('📷 照片已上傳，記得按「儲存」');}catch(e){_t86('❌ '+e.message);alert(e.message);}ib86PhBox(which);}
+function ib86PhBox(which){const box=document.getElementById('ib86-'+which);if(!box)return;let ph;if(which==='add')ph=_ib86AddPh;else{const x=(db.inbody||[]).find(z=>z.id===_ib86EdId);ph=_ib86EdPh===undefined?(x&&x.ph)||null:_ib86EdPh;}
+  box.innerHTML=ph?`<span class="ib86-tb" id="ib86-tb-${which}" title="點一下放大"></span><label class="ib86-bt">換照片<input type="file" accept="image/*" hidden onchange="ib86Pick(this,'${which}')"></label><span class="ib86-rm" onclick="${which==='add'?'_ib86AddPh=null':'_ib86EdPh=null'};ib86PhBox('${which}')">移除</span>`
+    :`<label class="ib86-bt">📷 報告照片<input type="file" accept="image/*" hidden onchange="ib86Pick(this,'${which}')"></label>`;
+  if(ph){const el=document.getElementById('ib86-tb-'+which);ib86Thumb(el,ph);el.onclick=()=>ib86Zoom(ph,today(),which==='add'?_ib86AddDev:_ib86EdDev);}}
+function ib86Seg(cur,fn){return`<span class="ib86-seg">${IB86_DEV.map(d=>`<span class="${cur===d?'on':''}" onclick="${fn}('${d}')">${d}</span>`).join('')}</span>`;}
+function ib86SetAdd(d){_ib86AddDev=d;render();}
+function ib86SetEd(d){_ib86EdDev=d;document.querySelectorAll('.ibr.ed .ib86-seg span').forEach(s=>s.classList.toggle('on',s.textContent===d));}
+function ib86Hist(K){const all=(db.inbody||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),F=_ib86F,L=F==='-'?all.filter(x=>!ib86D(x)):F?all.filter(x=>ib86D(x)===F):all;
+  if(!L.length)return'<div class="empty">這台機器還沒有紀錄</div>';
+  return L.map(x=>{const dv=ib86D(x),p=ib86Prev(x,dv),ed=IBED===x.id;if(ed&&_ib86EdId!==x.id){_ib86EdId=x.id;_ib86EdDev=dv||ib86Main()||'InBody';_ib86EdPh=undefined;}
+    return`<div class="ibr${ed?' ed':''}"><div class="ibd"><div class=mu style="font-size:11px">${x.date.slice(0,4)}</div><div class="mono" style="font-size:18px;font-weight:900">${+x.date.slice(5,7)}/${x.date.slice(8)}</div><div class=mu style="font-size:11px">週${WK[dow(x.date)]}</div><div><span class="ib86-bd ${dv==='TANITA'?'tn':dv?'ib':'na'}">${dv||'未標'}</span></div></div>
+     <div class="ibc">${ed?`<div><div class=mu>日期</div><input type="date" id="e-date" class="ibin" style="width:140px" value="${x.date}"><div class=mu style="margin-top:6px">機器</div>${ib86Seg(_ib86EdDev,'ib86SetEd')}<div id="ib86-ed" class="ib86-phb" style="margin-top:6px"></div></div>`:''}${K.map(k=>{const v=x[k[0]],d=p&&v!==''&&v!=null&&p[k[0]]!==''&&p[k[0]]!=null?v-p[k[0]]:null;
+       return`<div><div class=mu>${k[1]}</div>${ed?`<input id="e-${k[0]}" class="ibin" inputmode="decimal" value="${v??''}">`:`<b class="mono" style="font-size:16px">${v===''||v==null?'—':(k[0]==='bmr'?fmt(v):v)}<span style="font-size:11.5px;font-weight:600;color:#64748b">${k[0]==='fat'?'%':k[0]==='bmr'?'':' kg'}</span></b>${d!=null&&d!==0?` <span class="${(k[0]==='fat'?d<0:d>0)?'up':'dn'}" style="font-size:11.5px">${d>0?'+':''}${d.toFixed(k[4])}</span>`:''}`}</div>`;}).join('')}
+      <div class="iba">${!ed&&x.ph?`<span class="ib86-th" data-ph="${x.id}" title="InBody 報告照片・點一下放大" onclick="ib86ZoomId('${x.id}')"></span>`:''}${ed?`<button class="tb pri" style="padding:6px 14px" onclick="saveIBE('${x.id}')">儲存</button><button class="lk" style="color:#64748b" onclick="IBED=null;_ib86EdId=null;render()">取消</button>`:`<button class="lk" onclick="IBED='${x.id}';render()">編輯</button><button class="lk red" onclick="if(confirm('刪除 ${x.date} 這筆？')){delRec('inbody','${x.id}');render();}">刪除</button>`}</div></div></div>`;}).join('');}
+(function(){const o=vIb;vIb=function(){const dev=ib86ChartDev(),r=ib86With(o,this,arguments,dev);try{
+  const K=[['wt','體重','kg','#0f172a',1],['mm','肌肉量','kg','#0891b2',1],['fat','體脂肪','%','#a855f7',1],['bmr','基礎代謝','kcal','#10b981',0]];
+  if(_ib86AddDev===null)_ib86AddDev=ib86Main()||'InBody';
+  const form=document.querySelector('#app .form');if(form){const first=form.firstElementChild;first.insertAdjacentHTML('afterend',`<div><label>量測機器</label>${ib86Seg(_ib86AddDev,'ib86SetAdd')}</div>`);
+    const btn=form.querySelector('button.tb.pri');if(btn)btn.insertAdjacentHTML('beforebegin',`<div><label>照片（選填）</label><div id="ib86-add" class="ib86-phb"></div></div>`);
+    const last=(db.inbody||[]).filter(z=>ib86D(z)===_ib86AddDev).sort((a,b)=>a.date.localeCompare(b.date)).pop();K.forEach(k=>{const i=document.getElementById('f-'+k[0]);if(i)i.placeholder=last&&last[k[0]]!==''&&last[k[0]]!=null?last[k[0]]:'';});ib86PhBox('add');}
+  const has=new Set((db.inbody||[]).map(ib86D)),chips=[['','全部'],...IB86_DEV.map(d=>[d,d]),...(has.has('')?[['-','未標']]:[])];
+  const cards=document.querySelectorAll('#app>.card'),hc=cards[cards.length-1];
+  if(hc){const ct=hc.querySelector('.ct');if(ct)ct.innerHTML=`歷史紀錄<span class=mu>小字是跟同一台機器的上一次比</span><span class="ib86-seg ib86-f" style="margin-left:auto">${chips.map(([k,t])=>`<span class="${_ib86F===k?'on':''}" onclick="_ib86F='${k}';localStorage.setItem('ib86_fd','${k}');render()">${t}</span>`).join('')}</span>`;
+    [...hc.children].forEach(c=>{if(c!==ct)c.remove();});hc.insertAdjacentHTML('beforeend',ib86Hist(K)+(has.has('')?'<div class=mu style="font-size:12px;margin-top:4px">「未標」＝以前存的、還沒選機器；按「編輯」選好機器儲存就行</div>':''));
+    hc.querySelectorAll('.ib86-th[data-ph]').forEach(el=>{const x=(db.inbody||[]).find(z=>z.id===el.dataset.ph);if(x&&x.ph)ib86Thumb(el,x.ph);});if(IBED)ib86PhBox('ed');}
+  const ibk=document.querySelector('#app .ibk');if(ibk)ibk.insertAdjacentHTML('beforebegin',`<div class=mu style="font-size:12px;margin:10px 2px 6px">📈 下面的趨勢圖只用「${dev||'未標'}」的紀錄${_ib86F?'':'（最近一次量的那台）'}，兩台機器的算法不同，混在一起會有落差</div>`);
+  }catch(e){console.warn('v1138 ib',e);}return r;};})();
+(function(){const o=addIB;addIB=function(){const before=new Set((db.inbody||[]).map(x=>x.id)),dev=_ib86AddDev,ph=_ib86AddPh;const r=o.apply(this,arguments);
+  try{const x=(db.inbody||[]).find(z=>!before.has(z.id));if(x){x.dev=dev||'InBody';if(ph)x.ph=ph;touch(x);save();_ib86AddPh=null;render();}}catch(e){console.warn('v1138 add',e);}return r;};})();
+(function(){const o=saveIBE;saveIBE=function(id){const dev=_ib86EdDev,ph=_ib86EdPh,same=_ib86EdId===id;const r=o.apply(this,arguments);
+  try{const x=(db.inbody||[]).find(z=>z.id===id);if(x&&same){if(dev)x.dev=dev;if(ph!==undefined){if(ph)x.ph=ph;else delete x.ph;}touch(x);save();}_ib86EdId=null;_ib86EdPh=undefined;render();}catch(e){console.warn('v1138 edit',e);}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.ib86-seg{display:inline-flex;gap:4px;vertical-align:middle}.ib86-seg span{border:1.5px solid #cbd5e1;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#475569;background:#fff;cursor:pointer;white-space:nowrap}
+.ib86-seg span.on{background:#0d9488;border-color:#0d9488;color:#fff}.ib86-f span{padding:3px 10px;font-size:12px}
+.ib86-bd{display:inline-block;border-radius:6px;padding:0 6px;font-size:10.5px;font-weight:700;margin-top:3px}.ib86-bd.ib{background:#ccfbf1;color:#115e59}.ib86-bd.tn{background:#ede9fe;color:#5b21b6}.ib86-bd.na{background:#e2e8f0;color:#64748b}
+.ib86-phb{display:flex;gap:8px;align-items:center}.ib86-bt{display:inline-block;border:1.5px solid #0d9488;color:#0f766e;border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fff;white-space:nowrap}
+.ib86-rm{color:#94a3b8;font-size:12px;cursor:pointer}.ib86-tb{width:34px;height:34px;border-radius:7px;background:#e2e8f0 center/cover no-repeat;cursor:zoom-in;border:1px solid #e2e8f0;display:inline-block}
+.ib86-th{width:34px;height:34px;border-radius:7px;background:#e2e8f0 center/cover no-repeat;cursor:zoom-in;border:1px solid #e2e8f0;display:inline-block;vertical-align:middle;margin-right:8px}`;document.head.appendChild(st);})();
 
 </script>
 </body>
