@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1186</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1187</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2924,14 +2924,15 @@ function lt84Use(i){try{const[s,it]=curIt();if(!s||!it||!it.sets[i])return;const
     if(fromPlan&&z.w!==''&&z.w!=null&&+z.w)z.w=Math.round((eu==='lb'?+z.w/LB:+z.w*LB)*2)/2;if(eu==='lb')z.u='lb';else delete z.u;}}}catch(e){}return z;};})();
 // ══ v1186（2026/12/31）InBody：①每筆可以標量測機器（InBody／TANITA）②每筆可以放一張報告照片（加密後才上傳，跟身形照同一套）
 //   ・增減只跟「同一台機器」的上一次比（兩台機器的肌肉量算法不同，混在一起比會有落差）
-//   ・週報／月報／年報、結業前後對照裡的 InBody 變化，也只用「最近一次量的那台機器」的紀錄
+//   ・週報／月報／年報、結業前後對照裡的 InBody 變化，也只用一台機器（v1187：歷史上面選的那台；沒有「全部」，不同機器不放在一起；沒選過就用最近一次量的那台）
 //   ・以前的紀錄先顯示「未標」，點進去就能選機器、加照片；體重（自重動作的訓練量）照舊用全部紀錄 ══
 const IB86_DEV=['InBody','TANITA'];
 let _ib86Dev=null,_ib86Ph=undefined,_ib86F=localStorage.getItem('ib86_f')||'';
 const ib86D=x=>(x&&x.dev)||'';
 function ib86Main(){const L=(db.inbody||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));return L.length?ib86D(L[L.length-1]):'';}
 function ib86Prev(x,dev){return (db.inbody||[]).filter(z=>z.id!==(x&&x.id)&&ib86D(z)===dev&&z.date<((x&&x.date)||'9999')).sort((a,b)=>a.date.localeCompare(b.date)).pop()||null;}
-function ib86With(fn,self,args){const all=db.inbody,m=ib86Main();if(!all||!all.length)return fn.apply(self,args);db.inbody=all.filter(x=>ib86D(x)===m);try{return fn.apply(self,args);}finally{db.inbody=all;}}
+function ib86Sel(){const has=(db.inbody||[]).some(x=>!ib86D(x));if(IB86_DEV.includes(_ib86F)||(_ib86F==='-'&&has))return _ib86F;const m=ib86Main();return m||(has?'-':'InBody');}
+function ib86With(fn,self,args){const all=db.inbody,sv=ib86Sel(),m=sv==='-'?'':sv;if(!all||!all.length)return fn.apply(self,args);db.inbody=all.filter(x=>ib86D(x)===m);try{return fn.apply(self,args);}finally{db.inbody=all;}}
 ['agg','cpBA','rpStats'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){return ib86With(o,this,arguments);};}catch(e){}});
 // 照片：壓縮→加密→上傳（跟身形照同一個資料夾、同一把資料密碼）
 async function ib86Upload(file){const ek=window.encGetKey&&window.encGetKey();if(!ek)throw new Error('這台還沒輸入資料密碼，照片不能上傳');
@@ -2957,8 +2958,8 @@ function ib86Labels(){const cur=IB?(db.inbody||[]).find(x=>x.id===IB):null,dev=_
     if(lab)lab.innerHTML=L[k]+s;inp.placeholder=last&&last[k]!==''&&last[k]!=null?last[k]:'';});
   const n=document.getElementById('ib86-cmp');if(n)n.textContent=prev?`↑ 增減跟上一次「${dev||'未標'}」${md(prev.date)} 比`:`這台${dev?'「'+dev+'」':''}還沒有更早的紀錄可以比`;}
 function ib86SetDev(d){_ib86Dev=d;document.querySelectorAll('.ib86-seg span').forEach(s=>s.classList.toggle('on',s.dataset.d===d));ib86Labels();}
-function ib86Hist(){const L=(db.inbody||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),F=_ib86F,S=L.filter(x=>!F||ib86D(x)===F);
-  const has=new Set(L.map(ib86D));const chips=['',...IB86_DEV,...(has.has('')?['未標']:[])].map(d=>{const k=d==='未標'?'-':d;return`<span data-f="${k}" class="${(F||'')===k?'on':''}" onclick="_ib86F='${k}';localStorage.setItem('ib86_f','${k}');render()">${d||'全部'}</span>`;}).join('');
+function ib86Hist(){const L=(db.inbody||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),F=ib86Sel(),S=L.filter(x=>ib86D(x)===F);
+  const has=new Set(L.map(ib86D));const chips=[...IB86_DEV,...(has.has('')?['未標']:[])].map(d=>{const k=d==='未標'?'-':d;return`<span data-f="${k}" class="${F===k?'on':''}" onclick="_ib86F='${k}';localStorage.setItem('ib86_f','${k}');render()">${d}</span>`;}).join('');
   const rows=(F==='-'?L.filter(x=>!ib86D(x)):S).map(x=>{const p=ib86Prev(x,ib86D(x));const d=k=>p&&x[k]!==''&&x[k]!=null&&p[k]!==''&&p[k]!=null?((+x[k])-(+p[k])):null;
       const dd=(k,n)=>{const z=d(k);return z===null?'':`<span style="color:${z>0?'#0891b2':'#94a3b8'}">${z>0?'+':''}${z.toFixed(n)}</span>`;};const dv=ib86D(x);
       return`<div class="li" onclick="IB='${x.id}';_ib86Dev=null;_ib86Ph=undefined;render()"><span class="d">${mdd(x.date)}<div><span class="ib86-bd ${dv==='TANITA'?'tn':dv?'ib':'na'}">${dv||'未標'}</span></div></span><div class="t mono" style="font-size:12.5px;line-height:1.6">體重 <b>${x.wt||'—'}</b> ${dd('wt',1)}　肌肉 <b>${x.mm||'—'}</b> ${dd('mm',1)}<br>體脂 <b>${x.fat||'—'}%</b> ${dd('fat',1)}　代謝 <b>${x.bmr||'—'}</b></div>${x.ph?`<span class="ib86-th" data-ph="${x.id}" onclick="event.stopPropagation();const r=(db.inbody||[]).find(z=>z.id==='${x.id}');ib86Zoom(r.ph,r.date,r.dev)"></span>`:'<span style="color:#cbd5e1">›</span>'}</div>`;}).join('');

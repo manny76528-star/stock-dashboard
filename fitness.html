@@ -272,7 +272,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:#f8fafc}td.num{text-align:right;f
 </style>
 </head>
 <body>
-<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1138</span>
+<div class="top"><b>🏋️ 健身數據</b><div class="tabs" id="tabs"></div><span class="sp"></span><span id="sync"></span><span class="mu" id="ver" style="font-size:11.5px">v1139</span>
  <button class="tb" onclick="impOpen()">📥 貼上匯入</button><button class="tb pri" onclick="emb('#new')">＋ 補記一次訓練</button><a href="fitness-m.html">📱 手機版</a><a href="index.html">🏠 主目錄</a></div>
 <div class="wrap" id="app"></div>
 <div id="emb" onclick="if(event.target===this)ftCloseEmbed()"><iframe id="embf"></iframe></div>
@@ -1593,16 +1593,17 @@ try{render();}catch(e){}
 
 // ══ v1138（2026/12/31）電腦版 InBody：跟手機版 v1186 一樣
 //   ①每筆標量測機器（InBody／TANITA）②每筆放一張報告照片（壓縮→用資料密碼加密→上傳，跟身形照同一套）
-//   ③增減只跟同一台機器的上一次比；上面四張趨勢圖、總覽的體重體脂圖、週／月／年報，只用一台機器（篩選選的那台；選「全部」就用最近一次量的那台）
+//   ③增減只跟同一台機器的上一次比；趨勢圖、歷史、總覽的體重體脂圖、週／月／年報，都只用選的那一台（沒有「全部」：不同機器不放在一起比；沒選過就用最近一次量的那台）
 //   ④以前的紀錄顯示「未標」，按「編輯」選機器、放照片後儲存；體重（自重動作訓練量）照舊用全部紀錄 ══
 const IB86_DEV=['InBody','TANITA'];
 let _ib86F=localStorage.getItem('ib86_fd')||'',_ib86AddDev=null,_ib86AddPh=null,_ib86EdDev=null,_ib86EdPh=undefined,_ib86EdId=null;
 const ib86D=x=>(x&&x.dev)||'';
 const _t86=m=>{try{if(typeof toast==='function')toast(m);else console.log(m);}catch(e){}};
 function ib86Main(){const L=(db.inbody||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));return L.length?ib86D(L[L.length-1]):'';}
-function ib86ChartDev(){return _ib86F&&_ib86F!=='-'?_ib86F:_ib86F==='-'?'':ib86Main();}
+function ib86Sel(){const has=(db.inbody||[]).some(x=>!ib86D(x));if(IB86_DEV.includes(_ib86F)||(_ib86F==='-'&&has))return _ib86F;const m=ib86Main();return m||(has?'-':'InBody');}
+function ib86ChartDev(){const v=ib86Sel();return v==='-'?'':v;}
 function ib86Prev(x,dev){return (db.inbody||[]).filter(z=>z.id!==(x&&x.id)&&ib86D(z)===dev&&z.date<((x&&x.date)||'9999')).sort((a,b)=>a.date.localeCompare(b.date)).pop()||null;}
-function ib86With(fn,self,args,dev){const all=db.inbody,m=dev==null?ib86Main():dev;if(!all||!all.length)return fn.apply(self,args);db.inbody=all.filter(x=>ib86D(x)===m);try{return fn.apply(self,args);}finally{db.inbody=all;}}
+function ib86With(fn,self,args,dev){const all=db.inbody,m=dev==null?ib86ChartDev():dev;if(!all||!all.length)return fn.apply(self,args);db.inbody=all.filter(x=>ib86D(x)===m);try{return fn.apply(self,args);}finally{db.inbody=all;}}
 ['agg','rpStats','drawT3','drawIbTr'].forEach(n=>{try{const o=window[n];if(typeof o!=='function')return;window[n]=function(){return ib86With(o,this,arguments);};}catch(e){}});
 async function ib86Upload(file){const ek=window.encGetKey&&window.encGetKey();if(!ek)throw new Error('這台還沒輸入資料密碼，照片不能上傳');
   const {bytes,w,h}=await phShrink(file),id=uid(),path=PH_DIR+id+'.json',env=await encSeal(bytes,ek);
@@ -1622,7 +1623,7 @@ function ib86PhBox(which){const box=document.getElementById('ib86-'+which);if(!b
 function ib86Seg(cur,fn){return`<span class="ib86-seg">${IB86_DEV.map(d=>`<span class="${cur===d?'on':''}" onclick="${fn}('${d}')">${d}</span>`).join('')}</span>`;}
 function ib86SetAdd(d){_ib86AddDev=d;render();}
 function ib86SetEd(d){_ib86EdDev=d;document.querySelectorAll('.ibr.ed .ib86-seg span').forEach(s=>s.classList.toggle('on',s.textContent===d));}
-function ib86Hist(K){const all=(db.inbody||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),F=_ib86F,L=F==='-'?all.filter(x=>!ib86D(x)):F?all.filter(x=>ib86D(x)===F):all;
+function ib86Hist(K){const all=(db.inbody||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),F=ib86Sel(),L=F==='-'?all.filter(x=>!ib86D(x)):all.filter(x=>ib86D(x)===F);
   if(!L.length)return'<div class="empty">這台機器還沒有紀錄</div>';
   return L.map(x=>{const dv=ib86D(x),p=ib86Prev(x,dv),ed=IBED===x.id;if(ed&&_ib86EdId!==x.id){_ib86EdId=x.id;_ib86EdDev=dv||ib86Main()||'InBody';_ib86EdPh=undefined;}
     return`<div class="ibr${ed?' ed':''}"><div class="ibd"><div class=mu style="font-size:11px">${x.date.slice(0,4)}</div><div class="mono" style="font-size:18px;font-weight:900">${+x.date.slice(5,7)}/${x.date.slice(8)}</div><div class=mu style="font-size:11px">週${WK[dow(x.date)]}</div><div><span class="ib86-bd ${dv==='TANITA'?'tn':dv?'ib':'na'}">${dv||'未標'}</span></div></div>
@@ -1635,12 +1636,12 @@ function ib86Hist(K){const all=(db.inbody||[]).slice().sort((a,b)=>b.date.locale
   const form=document.querySelector('#app .form');if(form){const first=form.firstElementChild;first.insertAdjacentHTML('afterend',`<div><label>量測機器</label>${ib86Seg(_ib86AddDev,'ib86SetAdd')}</div>`);
     const btn=form.querySelector('button.tb.pri');if(btn)btn.insertAdjacentHTML('beforebegin',`<div><label>照片（選填）</label><div id="ib86-add" class="ib86-phb"></div></div>`);
     const last=(db.inbody||[]).filter(z=>ib86D(z)===_ib86AddDev).sort((a,b)=>a.date.localeCompare(b.date)).pop();K.forEach(k=>{const i=document.getElementById('f-'+k[0]);if(i)i.placeholder=last&&last[k[0]]!==''&&last[k[0]]!=null?last[k[0]]:'';});ib86PhBox('add');}
-  const has=new Set((db.inbody||[]).map(ib86D)),chips=[['','全部'],...IB86_DEV.map(d=>[d,d]),...(has.has('')?[['-','未標']]:[])];
+  const has=new Set((db.inbody||[]).map(ib86D)),chips=[...IB86_DEV.map(d=>[d,d]),...(has.has('')?[['-','未標']]:[])],SEL=ib86Sel();
   const cards=document.querySelectorAll('#app>.card'),hc=cards[cards.length-1];
-  if(hc){const ct=hc.querySelector('.ct');if(ct)ct.innerHTML=`歷史紀錄<span class=mu>小字是跟同一台機器的上一次比</span><span class="ib86-seg ib86-f" style="margin-left:auto">${chips.map(([k,t])=>`<span class="${_ib86F===k?'on':''}" onclick="_ib86F='${k}';localStorage.setItem('ib86_fd','${k}');render()">${t}</span>`).join('')}</span>`;
+  if(hc){const ct=hc.querySelector('.ct');if(ct)ct.innerHTML=`歷史紀錄<span class=mu>只顯示選的那台，小字是跟這台的上一次比</span><span class="ib86-seg ib86-f" style="margin-left:auto">${chips.map(([k,t])=>`<span class="${SEL===k?'on':''}" onclick="_ib86F='${k}';localStorage.setItem('ib86_fd','${k}');render()">${t}</span>`).join('')}</span>`;
     [...hc.children].forEach(c=>{if(c!==ct)c.remove();});hc.insertAdjacentHTML('beforeend',ib86Hist(K)+(has.has('')?'<div class=mu style="font-size:12px;margin-top:4px">「未標」＝以前存的、還沒選機器；按「編輯」選好機器儲存就行</div>':''));
     hc.querySelectorAll('.ib86-th[data-ph]').forEach(el=>{const x=(db.inbody||[]).find(z=>z.id===el.dataset.ph);if(x&&x.ph)ib86Thumb(el,x.ph);});if(IBED)ib86PhBox('ed');}
-  const ibk=document.querySelector('#app .ibk');if(ibk)ibk.insertAdjacentHTML('beforebegin',`<div class=mu style="font-size:12px;margin:10px 2px 6px">📈 下面的趨勢圖只用「${dev||'未標'}」的紀錄${_ib86F?'':'（最近一次量的那台）'}，兩台機器的算法不同，混在一起會有落差</div>`);
+  const ibk=document.querySelector('#app .ibk');if(ibk)ibk.insertAdjacentHTML('beforebegin',`<div class=mu style="font-size:12px;margin:10px 2px 6px">📈 趨勢圖和歷史都只顯示「${dev||'未標'}」・兩台機器的算法不同，InBody 只跟 InBody 比、TANITA 只跟 TANITA 比（切換在下面「歷史紀錄」右上角）</div>`);
   }catch(e){console.warn('v1138 ib',e);}return r;};})();
 (function(){const o=addIB;addIB=function(){const before=new Set((db.inbody||[]).map(x=>x.id)),dev=_ib86AddDev,ph=_ib86AddPh;const r=o.apply(this,arguments);
   try{const x=(db.inbody||[]).find(z=>!before.has(z.id));if(x){x.dev=dev||'InBody';if(ph)x.ph=ph;touch(x);save();_ib86AddPh=null;render();}}catch(e){console.warn('v1138 add',e);}return r;};})();
