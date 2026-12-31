@@ -230,7 +230,7 @@ body.embed .top a.hm,body.embed .top a.pc{display:none}
 </style>
 </head>
 <body>
-<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1183</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
+<div class="top"><b id="ttl">🏋️ 健身</b><span id="sync"></span><span style="font-size:10px;color:#cbd5e1">v1185</span><span class="sp"></span><a class="pc" href="fitness.html?force=pc">📊 數據</a><a class="hm" href="index.html">🏠</a><button id="closeEmbed" style="display:none" onclick="parent.ftCloseEmbed&&parent.ftCloseEmbed()">✕ 關閉</button></div>
 <div class="wrap" id="app"></div>
 <div class="bar" id="bar" style="display:none"><div class="in" id="barIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -2904,6 +2904,24 @@ function cp82Line(c){const S=cpStamps(c),W=Math.max(1,Math.min(c.weeks,cpWeekOf(
 (function(){const o=lt81Prev;lt81Prev=function(s,exId){const r=o.apply(this,arguments);if(r)return r;try{if(!s||!s.prog||s.prog.free)return null;const k=s.date+(s.start||'');
   const L=(db.sessions||[]).filter(x=>x.id!==s.id&&(x.date+(x.start||''))<k).sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));
   for(const x of L){const it=(x.items||[]).find(i=>i.ex===exId),ok=it?(it.sets||[]).filter(z=>+z.r):[];if(ok.length){let dn='自己的菜單';try{if(x.prog&&!x.prog.free)dn=(cpDay(x)||{}).name||x.prog.day||dn;}catch(e){}return{date:x.date,sets:ok,dn,other:1};}}}catch(e){}return null;};})();
+// ══ v1184（2026/12/31）點「上次 57×10」小膠囊 → 這一組的重量直接改成上次的 57（單位也跟上次）
+//   只改這一次的這一組；課表預設重量不變，下次一樣先跳課表的重量。已經做完（有填次數）的組不能點，避免誤觸 ══
+function lt84Use(i){try{const[s,it]=curIt();if(!s||!it||!it.sets[i])return;const P=lt81Prev(s,OPEN),x=P&&P.sets[i];if(!x)return;if(+it.sets[i].r)return;
+  const z=it.sets[i];z.w=x.w===''||x.w==null?'':+x.w;if(x.u)z.u=x.u;else delete z.u;if('bw' in x)z.bw=x.bw;delete z.p;touch(s);save();render();
+  const t=wTxt(z,(db.ex[OPEN]||{}).bw);toast(`第 ${i+1} 組改成上次的 ${/^[\d.]+$/.test(t)?t+' kg':t.replace(/P$/,' 磅')}（只改這次）`);}catch(e){console.warn('v1184',e);}}
+(function(){const o=lt81Paint;lt81Paint=function(){const r=o.apply(this,arguments);try{const ed=document.querySelector('.ed');if(!ed)return r;
+  [...ed.querySelectorAll(':scope>.st')].forEach((row,i)=>{const h=row.nextElementSibling;if(!h||!h.classList.contains('lt81')||h.dataset.lt84)return;h.dataset.lt84=1;
+    if(row.classList.contains('ok'))return;const sp=h.querySelector('span');if(!sp)return;sp.classList.add('lt84');sp.setAttribute('role','button');sp.onclick=ev=>{ev.stopPropagation();lt84Use(i);};});}catch(e){}return r;};})();
+(function(){const st=document.createElement('style');st.textContent=`.lt81 span.lt84{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}.lt81 span.lt84:active{transform:scale(.94);background:#dbeafe}
+.lt81 span.lt84::after{content:' ⤴';font-size:10px;opacity:.7}`;document.head.appendChild(st);})();
+// ══ v1185（2026/12/31）教練課表：第 2 組起的單位跟著這次第 1 組（雙槓下胸切成 P，第 2 組卻變回 kg）
+//   原因：教練課表帶下一組時，單位一律照課表（課表寫「自重加5磅」→ 沒有重量 → 當成 kg），蓋掉你這次切的 P
+//   改法：這個動作這次已經有組了，就照這次的單位；課表寫的重量（例如 130磅）單位不同時會換算過去；接著上一組帶的數字不換算。第 1 組照舊用課表的單位
+//   另外：課表是自重（沒寫重量）的動作，這次你有加重，下一組接著帶同樣的加重（原本每組都歸 0）══
+(function(){const _n=nextSet;nextSet=function(s,it,i){const z=_n.apply(this,arguments);try{if(s&&s.prog&&!s.prog.free&&it&&(it.sets||[]).length){const eu=exU(s,it),zu=z.u||'kg';
+  {const P=cpItemFor(s,it.ex),pr=i>0&&it.sets[i-1];if(P&&P.bw&&!(P.w&&P.w.length)&&pr&&+pr.w>0&&!+z.w){z.w=+pr.w;z.p=1;}}// 自重動作這次有加重（例如 20P）→ 下一組接著帶 20P，不再歸 0
+  if(zu!==eu){const P=cpItemFor(s,it.ex),pv=i>0&&it.sets[i-1]&&it.sets[i-1].w!==''&&it.sets[i-1].w!=null,fromPlan=!!(P&&P.w&&P.w.length&&(P.w.length>1||!pv));
+    if(fromPlan&&z.w!==''&&z.w!=null&&+z.w)z.w=Math.round((eu==='lb'?+z.w/LB:+z.w*LB)*2)/2;if(eu==='lb')z.u='lb';else delete z.u;}}}catch(e){}return z;};})();
 // 啟動時第一次畫面比這段程式早畫好 → 載入完再畫一次，教練課表的開關／闖關地圖才會出現
 try{if(V==='home'||(V==='sess'&&sess(CUR)&&sess(CUR).prog))render();}catch(e){console.warn('cp boot',e);}
 </script>
