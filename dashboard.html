@@ -22387,7 +22387,7 @@ function f1Card(member,mi){
   return r;};})();
 
 // ══ v37（2026/11/10）：琁＆軒 分開顯示——券商、買入還是同一個「琁 & 軒」窗口；照每筆出資比例把股數（整數）和金額分到各自的存摺 ══
-const DASH_VER='v124';
+const DASH_VER='v125';
 function famSplitParent(){const f=getFamilyDB();return f.members.find(m=>{const a=f.accounts[m];return a&&a.defaultSplits&&a.defaultSplits.length>=2;})||null;}
 function famKids(){const p=famSplitParent();return p?(getFamilyDB().accounts[p].defaultSplits||[]).map(x=>x.name):[];}
 function famIsKid(m){const f=getFamilyDB();return !!m&&!f.members.includes(m)&&famKids().includes(m);}
@@ -25315,6 +25315,7 @@ tr.v111-kid>td:first-child{padding-left:28px!important}tr.v111-kid{background:#f
 .v124-f{display:flex;gap:8px;justify-content:flex-end}
 .v124-f button{padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:#334155}
 .v124-f button.ok{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.v124-n{font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px;margin:-4px 0 10px}
 </style>
 <script>
 // ══════════════════════════════════════════════════════════════
@@ -26738,29 +26739,32 @@ function v123Norm(txt){let t=String(txt==null?'':txt);if(!/河流圖|預估\s*EP
 
 
 // ══ v124（2026/12/31）持股卡「現股 12」可以點 → 轉成質押（張數上限＝目前現股）
+//   v125：持股備註寫「質押中」、但擔保品清單還沒登記的（例如 5534 長虹），「🔒 質押中 ›」也可以點 → 登記到擔保品（預設全部張數）
 //   確認後在擔保品清單「新增一筆」，備註寫日期（例如「12/31 轉質押 6 張」），質押頁維持率、持股卡標籤一起更新
 function v124Open(code){try{const inv=_v62Inv(code);if(!inv)return;const tot=calcInv(inv).tLots,pl=Math.min(v45PlLots(inv.code),tot),cs=Math.round((tot-pl)*1000)/1000;
-  if(!(cs>0))return toast('這檔沒有現股可以轉');v124Close();const st=Math.max(1,Math.min(cs,Math.round(cs/2)||1));
+  if(!(cs>0))return toast('這檔沒有現股可以轉');v124Close();const reg=v45PlLots(inv.code)<=0&&/質押/.test(String(inv.note||''));const st0=Math.max(1,Math.min(cs,Math.round(cs/2)||1));
   const m=document.createElement('div');m.id='v124m';m.onclick=e=>{if(e.target===m)v124Close();};
-  m.innerHTML=`<div class="v124-box" role="dialog" aria-label="轉成質押"><div class="v124-h">🔒 轉成質押・${_ae(inv.code)}</div>
-    <div class="v124-r"><span>現股可轉</span><b>${cs.toLocaleString()} 張</b></div>
-    <div class="v124-st"><button type="button" data-d="-1">−</button><input id="v124-n" type="number" inputmode="decimal" min="0" max="${cs}" step="1" value="${st}"><button type="button" data-d="1">＋</button></div>
+  m.innerHTML=`<div class="v124-box" role="dialog" aria-label="轉成質押"><div class="v124-h">🔒 ${reg?'登記到擔保品':'轉成質押'}・${_ae(inv.code)}</div>${reg?'<div class="v124-n">持股備註寫「質押中」，但擔保品清單還沒登記這檔</div>':''}
+    <div class="v124-r"><span>${reg?'還沒登記':'現股可轉'}</span><b>${cs.toLocaleString()} 張</b></div>
+    <div class="v124-st"><button type="button" data-d="-1">−</button><input id="v124-n" type="number" inputmode="decimal" min="0" max="${cs}" step="1" value="${reg?cs:st0}"><button type="button" data-d="1">＋</button></div>
     <div class="v124-c"><button type="button" data-v="1">1 張</button>${cs>=2?`<button type="button" data-v="${Math.round(cs/2*1000)/1000}">一半 ${Math.round(cs/2*1000)/1000}</button>`:''}<button type="button" data-v="${cs}">全部 ${cs}</button></div>
     <div class="v124-p" id="v124-p" aria-live="polite"></div>
-    <div class="v124-f"><button type="button" onclick="v124Close()">取消</button><button type="button" class="ok" id="v124-ok">確認轉質押</button></div></div>`;
+    <div class="v124-f"><button type="button" onclick="v124Close()">取消</button><button type="button" class="ok" id="v124-ok">${reg?'確認登記':'確認轉質押'}</button></div></div>`;
   document.body.appendChild(m);const n=m.querySelector('#v124-n'),p=m.querySelector('#v124-p');
   const clamp=v=>{v=Math.round((+v||0)*1000)/1000;return Math.max(0,Math.min(cs,v));};
   const upd=()=>{const raw=Math.round((+n.value||0)*1000)/1000,v=clamp(raw);m.querySelectorAll('.v124-c button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
-    p.innerHTML=raw>cs?`<span class="w">最多只能轉 ${cs} 張（目前現股）</span>`:v>0?`轉完：🔒 質押 ${(Math.round((pl+v)*1000)/1000).toLocaleString()}｜現股 ${(Math.round((cs-v)*1000)/1000).toLocaleString()}`:'<span class="w">請輸入要轉的張數</span>';};
+    p.innerHTML=raw>cs?`<span class="w">最多只能${reg?'登記':'轉'} ${cs} 張（${reg?'目前持有':'目前現股'}）</span>`:v>0?(reg?`登記後：擔保品清單 ${v.toLocaleString()} 張${cs-v>0?`｜還沒登記 ${(Math.round((cs-v)*1000)/1000).toLocaleString()} 張（會顯示成現股）`:''}`:`轉完：🔒 質押 ${(Math.round((pl+v)*1000)/1000).toLocaleString()}｜現股 ${(Math.round((cs-v)*1000)/1000).toLocaleString()}`):'<span class="w">請輸入要轉的張數</span>';};
   n.oninput=upd;n.onblur=()=>{if(+n.value>cs)n.value=cs;upd();};
   m.querySelectorAll('.v124-st button').forEach(b=>b.onclick=()=>{n.value=clamp((+n.value||0)+(+b.dataset.d));upd();});
   m.querySelectorAll('.v124-c button').forEach(b=>b.onclick=()=>{n.value=b.dataset.v;upd();});
   m.querySelector('#v124-ok').onclick=()=>{const raw=+n.value||0;if(raw>cs){n.value=cs;upd();return;}const v=clamp(raw);if(!(v>0)){upd();n.focus();return;}
-    db.pledgeAssets=db.pledgeAssets||[];const md=_twToday().slice(5).replace('-','/');db.pledgeAssets.push({id:uid(),code:String(inv.code).toUpperCase(),lots:v,note:`${md} 轉質押 ${v} 張`});
-    v124Close();save();try{render();}catch(e){}try{if(typeof renderPledgePage==='function')renderPledgePage();}catch(e){}toast(`🔒 ${inv.code} 轉質押 ${v} 張（擔保品清單已新增）`);};
+    db.pledgeAssets=db.pledgeAssets||[];const md=_twToday().slice(5).replace('-','/');db.pledgeAssets.push({id:uid(),code:String(inv.code).toUpperCase(),lots:v,note:`${md} ${reg?'登記擔保品':'轉質押'} ${v} 張`});
+    v124Close();save();try{render();}catch(e){}try{if(typeof renderPledgePage==='function')renderPledgePage();}catch(e){}toast(`🔒 ${inv.code} ${reg?'登記擔保品':'轉質押'} ${v} 張（擔保品清單已新增）`);};
   n.onkeydown=e=>{if(e.key==='Enter')m.querySelector('#v124-ok').click();if(e.key==='Escape')v124Close();};upd();setTimeout(()=>{n.focus();n.select();},30);}catch(e){console.warn('v124',e);}}
 function v124Close(){const m=document.getElementById('v124m');if(m)m.remove();}
 (function(){const o=v45PlTags;v45PlTags=function(inv,tot){const h=o.apply(this,arguments);try{if(!h||!inv||!(db.investments||[]).includes(inv))return h;
+  const oc=`onclick="event.stopPropagation();v124Open('${_ae(String(inv.code))}')"`;
+  if(v45PlLots(inv.code)<=0&&/質押/.test(String(inv.note||'')))return h.replace(/<span class="v45-pt pl"([^>]*)>(🔒 質押中)<\/span>/,(m0,a,t)=>`<span class="v45-pt pl v124-cs" role="button" title="擔保品清單還沒登記這檔：點一下登記" ${oc}>${t} ›</span>`);
   return h.replace(/<span class="v45-pt cs"([^>]*)>(現股[^<]*)<\/span>/,(m0,a,t)=>`<span class="v45-pt cs v124-cs"${a} role="button" title="點一下：把現股轉成質押" onclick="event.stopPropagation();v124Open('${_ae(String(inv.code))}')">${t} ›</span>`);}catch(e){return h;}};})();
 
 // ══ v98（2026/12/18）打開網頁時「要處理」會先閃一下舊的紅色「現金不足」
